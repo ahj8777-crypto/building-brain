@@ -1,0 +1,110 @@
+"""서울 25개 구 상업업무용 매매 실거래를 공공데이터포털 오픈API로 받아 site/deals.csv에 저장한다.
+인증키는 환경변수 DATA_GO_KR_KEY로만 받는다. 코드나 로그에 남기지 않는다.
+사용: python fetch_deals.py        최근 4개월만 다시 받기 (파일이 없으면 36개월 전부)
+      python fetch_deals.py --full  36개월 전부 다시 받기
+"""
+import csv, os, sys, time, urllib.error, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+
+BASE = os.environ.get("API_BASE", "https://apis.data.go.kr/1613000/RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade")
+OUT = os.environ.get("OUT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "deals.csv"))
+MONTHS, RECENT, PAGE = 36, 4, 1000
+WAIT = float(os.environ.get("WAIT", "0.15"))
+GU = {"11110": "종로구", "11140": "중구", "11170": "용산구", "11200": "성동구", "11215": "광진구", "11230": "동대문구",
+      "11260": "중랑구", "11290": "성북구", "11305": "강북구", "11320": "도봉구", "11350": "노원구", "11380": "은평구",
+      "11410": "서대문구", "11440": "마포구", "11470": "양천구", "11500": "강서구", "11530": "구로구", "11545": "금천구",
+      "11560": "영등포구", "11590": "동작구", "11620": "관악구", "11650": "서초구", "11680": "강남구", "11710": "송파구",
+      "11740": "강동구"}
+HEAD = ["시군구", "유형", "지번", "용도지역", "건축물주용도", "연면적(㎡)", "대지면적(㎡)", "거래금액(만원)",
+        "계약년월", "계약일", "건축년도", "거래유형"]
+
+
+class Fatal(Exception):
+    """다시 시도해도 소용없는 오류 (키 미등록, 한도 초과 등)"""
+
+
+def call(key, code, ym, page):
+    q = urllib.parse.urlencode({"serviceKey": key, "LAWD_CD": code, "DEAL_YMD": ym, "pageNo": page, "numOfRows": PAGE})
+    why = ""
+    for n in range(4):
+        if n:
+            time.sleep(WAIT * 20 * 2 ** n)
+        try:
+            req = urllib.request.Request(f"{BASE}?{q}", headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                root = ET.fromstring(r.read())
+        except urllib.error.HTTPError as e:
+            why = f"HTTP {e.code}"
+            if e.code in (401, 403):
+                raise Fatal(f"{why}: 인증키가 틀렸거나 '상업업무용 부동산 매매 실거래가 자료' 활용신청이 승인되지 않았습니다.")
+            continue
+        except (OSError, ET.ParseError) as e:  # 주소에 키가 들어 있으므로 예외 내용은 출력하지 않는다
+            why = type(e).__name__
+            continue
+        rc = (root.findtext(".//resultCode") or root.findtext(".//returnReasonCode") or "").strip()
+        if rc and set(rc) == {"0"}:
+            return root
+        why = f"응답코드 {rc or '없음'}"
+        if rc in ("20", "22", "30", "31", "32"):
+            raise Fatal(f"{why}: 20·30은 키나 활용신청, 22는 하루 호출 한도 문제입니다.")
+    raise RuntimeError(f"{GU[code]} {ym} 수집 실패 ({why})")
+
+
+def month(key, code, ym):
+    rows, page = [], 1
+    while True:
+        root = call(key, code, ym, page)
+        items = root.findall(".//item")
+        for it in items:
+            g = lambda t: (it.findtext(t) or "").strip()
+            # 건물 전체 거래만: 집합건물, 지분, 해제 거래는 뺀다
+            if g("buildingType") == "집합" or g("shareDealingType") not in ("", "-") or g("cdealType") or g("cdealDay"):
+                continue
+            rows.append([f"서울특별시 {GU[code]} {g('umdNm')}", g("buildingType"), g("jibun"), g("landUse"), g("buildingUse"),
+                         g("buildingAr"), g("plottageAr"), g("dealAmount"), ym, g("dealDay"), g("buildYear"), g("dealingGbn")])
+        if not items or page * PAGE >= int(root.findtext(".//totalCount") or 0):
+            return rows
+        page += 1
+        time.sleep(WAIT)
+
+
+def main():
+    key = urllib.parse.unquote(os.environ.get("DATA_GO_KR_KEY", "").strip())  # Encoding·Decoding 키 모두 허용
+    if not key:
+        print("DATA_GO_KR_KEY가 없어 수집을 건너뜁니다.")
+        return
+    now = datetime.now(timezone(timedelta(hours=9)))
+    t = now.year * 12 + now.month - 1
+    allm = [f"{(t - i) // 12}{(t - i) % 12 + 1:02d}" for i in range(MONTHS)]
+    old = []
+    if os.path.exists(OUT) and "--full" not in sys.argv:
+        with open(OUT, encoding="utf-8-sig", newline="") as f:
+            old = [r for r in csv.reader(f) if len(r) == len(HEAD) and r[8].isdigit()]
+    get = allm[:RECENT] if old else allm
+    new = []
+    for ym in get:
+        n = len(new)
+        for code in GU:
+            new += month(key, code, ym)
+            time.sleep(WAIT)
+        print(ym, len(new) - n, "건", flush=True)
+    rows = new + [r for r in old if r[8] in allm and r[8] not in get]
+    if not new:
+        raise RuntimeError("받은 거래가 0건이라 기존 파일을 그대로 둡니다.")
+    rows.sort(key=lambda r: (r[8], r[9].zfill(2), r[0], r[2]), reverse=True)
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["수집일", now.strftime("%Y.%m.%d")])
+        w.writerow(HEAD)
+        w.writerows(rows)
+    os.replace(tmp, OUT)
+    print(f"저장 완료: {len(rows)}건")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (Fatal, RuntimeError) as e:
+        sys.exit(f"오류: {e}")

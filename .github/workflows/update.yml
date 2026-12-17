@@ -1,0 +1,42 @@
+name: 실거래 갱신과 배포
+on:
+  schedule:
+    - cron: "23 21 * * *"   # 매일 한국시간 오전 6시 23분
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 실거래 받기 (일요일에는 36개월 전부)
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          if [ "$(TZ=Asia/Seoul date +%u)" = 7 ]; then python3 fetch_deals.py --full; else python3 fetch_deals.py; fi
+      - name: 실데이터가 있는지 확인 (예시 데이터는 배포하지 않음)
+        run: |
+          [ -f site/deals.csv ] || { echo "::error::실거래 데이터가 없습니다. DATA_GO_KR_KEY 비밀값을 등록하고 다시 실행하세요."; exit 1; }
+      - name: 바뀐 데이터 저장
+        run: |
+          git config user.name "deal-bot"
+          git config user.email "deal-bot@users.noreply.github.com"
+          git add site/deals.csv
+          git diff --cached --quiet || { git commit -m "실거래 갱신"; git push; }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
