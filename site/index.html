@@ -194,7 +194,7 @@ function parse(t){const R=csv(t.replace(/^\uFEFF/,'')),h=R.findIndex(r=>r.some(c
   if(!a[0]?.startsWith('서울')||!G[short(a[1]||'')])continue;
   if(v('t').includes('집합')||v('sh').includes('지분')||/\d/.test(v('x')))continue;
   const L=N(v('L')),p=N(v('p')),y=parseInt(v('y').replace(/\D/g,'').slice(0,6));if(!(L>0&&p>0&&y>200000))continue;
-  o.push({g:a[1],d:a.slice(2).join(' '),j:v('j'),z:v('z').replace(/지역$/,''),h:/^(단독|다가구)/.test(v('t'))?v('t'):'',L,A:N(v('A'))||0,p,y,c:parseInt(v('c'))||0})}
+  o.push({g:a[1],d:a.slice(2).join(' '),j:v('j'),z:v('z').replace(/지역$/,''),h:/^(단독|다가구)/.test(v('t'))?v('t'):'',L,A:N(v('A'))||0,p,y,c:+v('c')>1900?+v('c'):0})}
  return o}
 
 let D=[],S={},upd='',ALL=[],KIND='sample',seg='c',cur='강남구',page=0,last=0;
