@@ -48,6 +48,7 @@ h1{font-size:clamp(32px,4.4vw,52px)}
 .keys div span{display:block;font-size:14px;color:var(--mute)}.keys strong{font-size:27px;font-weight:600;line-height:1.3}
 #city{width:100%;display:block;touch-action:manipulation}
 #city g[role]{cursor:pointer;outline:none}#city g[role]:hover .f,#city g[role]:focus-visible .f{filter:brightness(1.2)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.seg[hidden]{display:none}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 #sel{border-top:1px solid var(--line);padding-top:18px}
 #sel p.big{font-size:21px;font-weight:600;margin:2px 0}
 @media(max-width:820px){#top{grid-template-columns:minmax(0,1fr);gap:0}#top>div:first-child{display:contents}#top>div:last-child{order:1}#sel{order:2;margin-top:20px}.keys{gap:8px 24px;margin:18px 0}.keys strong{font-size:22px}}
@@ -55,6 +56,7 @@ h1{font-size:clamp(32px,4.4vw,52px)}
 <section class="band" id="top">
 <div><h1>서울 빌딩, 지금 평당 얼마에 팔리나</h1>
 <p class="lead">건물이 높을수록 대지 평당가가 높고, 구릿빛이 진할수록 1년 새 많이 올랐어요. 구를 눌러보세요.</p>
+<div class="seg" id="seg" role="group" aria-label="건물 종류" hidden></div>
 <div class="keys num" id="keys"></div>
 <div id="sel" aria-live="polite"></div></div>
 <div><svg id="city" role="group" aria-label="서울 25개 구 대지 평당가"></svg></div>
@@ -87,7 +89,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <label>거래금액<select id="fP"><option value="0-9e9">전체</option><option value="0-50">50억 미만</option><option value="50-100">50억~100억</option><option value="100-300">100억~300억</option><option value="300-9e9">300억 이상</option></select></label>
 <label>정렬<select id="fS"><option value="d">최근 계약순</option><option value="a">금액 높은순</option><option value="u">평당가 높은순</option><option value="l">평당가 낮은순</option></select></label></div>
 <p class="small num" id="cnt" aria-live="polite"></p>
-<table class="stack num"><thead><tr><th>계약</th><th>위치</th><th>용도지역</th><th class="r">대지</th><th class="r">연면적</th><th class="r">준공</th><th class="r">거래금액</th><th class="r">대지 평당가</th></tr></thead><tbody id="tb"></tbody></table>
+<table class="stack num"><thead><tr><th>계약</th><th>위치</th><th>용도지역·유형</th><th class="r">대지</th><th class="r">연면적</th><th class="r">준공</th><th class="r">거래금액</th><th class="r">대지 평당가</th></tr></thead><tbody id="tb"></tbody></table>
 <div class="pg"><button id="prev">이전</button><span id="pn" class="num"></span><button id="next">다음</button></div></section>
 
 <style>
@@ -150,7 +152,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <footer class="band" style="background:var(--deep);padding-block:32px">
 <p class="small" id="src"></p>
 <details style="margin-top:14px"><summary style="cursor:pointer;min-height:44px;padding:8px 0">데이터 관리</summary>
-<p class="lead" style="margin:4px 0 14px">국토교통부 실거래가 공개시스템에서 받은 ‘상업·업무용 매매’ CSV를 고르세요. 여러 개를 한꺼번에 골라도 됩니다. 집합건물, 지분거래, 해제된 거래는 빼고 계산합니다. 불러온 자료는 이 브라우저에만 저장됩니다.</p>
+<p class="lead" style="margin:4px 0 14px">국토교통부 실거래가 공개시스템에서 받은 ‘상업·업무용 매매’나 ‘단독·다가구 매매’ CSV를 고르세요. 여러 개를 한꺼번에 골라도 됩니다. 집합건물, 지분거래, 해제된 거래는 빼고 계산합니다. 불러온 자료는 이 브라우저에만 저장됩니다.</p>
 <label style="max-width:460px">CSV 파일<input id="file" type="file" accept=".csv,text/csv" multiple></label>
 <p id="fO" role="status" style="margin:10px 0"></p><button id="reset">처음 데이터로 되돌리기</button></details></footer>
 
@@ -184,18 +186,18 @@ function csv(t){const R=[];let f='',w=[],q=false;for(let i=0;i<t.length;i++){con
  if(f||w.length){w.push(f);R.push(w)}return R}
 function parse(t){const R=csv(t.replace(/^\uFEFF/,'')),h=R.findIndex(r=>r.some(c=>c.trim()=='시군구')&&r.some(c=>c.includes('거래금액')));
  if(h<0)throw Error('‘시군구’와 ‘거래금액’ 열을 찾지 못했습니다. 상업·업무용 매매 CSV가 맞는지 확인해 주세요.');
- const H=R[h].map(c=>c.replace(/\s/g,'')),ix=(...a)=>H.findIndex(c=>a.some(x=>c.includes(x))),I={s:ix('시군구'),t:ix('유형'),j:ix('지번'),z:ix('용도지역'),A:ix('연면적'),L:ix('대지면적'),p:ix('거래금액'),y:ix('계약년월'),sh:ix('지분'),c:ix('건축년도'),x:ix('해제사유')};
- I.t=H.findIndex(c=>c=='유형');
+ const H=R[h].map(c=>c.replace(/\s/g,'')),ix=(...a)=>H.findIndex(c=>a.some(x=>c.includes(x))),I={s:ix('시군구'),t:ix('유형'),j:ix('지번','번지'),z:ix('용도지역'),A:ix('연면적'),L:ix('대지면적'),p:ix('거래금액'),y:ix('계약년월'),sh:ix('지분'),c:ix('건축년도'),x:ix('해제사유')};
+ I.t=H.findIndex(c=>c=='유형'||c=='주택유형');
  if([I.L,I.p,I.y].includes(-1))throw Error('대지면적, 거래금액, 계약년월 열이 필요합니다.');
  const N=v=>parseFloat(String(v??'').replace(/,/g,'')),o=[];
  for(const r of R.slice(h+1)){const v=k=>I[k]<0?'':(r[I[k]]??'').trim(),a=v('s').split(/\s+/);
   if(!a[0]?.startsWith('서울')||!G[short(a[1]||'')])continue;
   if(v('t').includes('집합')||v('sh').includes('지분')||/\d/.test(v('x')))continue;
   const L=N(v('L')),p=N(v('p')),y=parseInt(v('y').replace(/\D/g,'').slice(0,6));if(!(L>0&&p>0&&y>200000))continue;
-  o.push({g:a[1],d:a.slice(2).join(' '),j:v('j'),z:v('z').replace(/지역$/,''),L,A:N(v('A'))||0,p,y,c:parseInt(v('c'))||0})}
+  o.push({g:a[1],d:a.slice(2).join(' '),j:v('j'),z:v('z').replace(/지역$/,''),h:/^(단독|다가구)/.test(v('t'))?v('t'):'',L,A:N(v('A'))||0,p,y,c:parseInt(v('c'))||0})}
  return o}
 
-let D=[],S={},upd='',cur='강남구',page=0,last=0;
+let D=[],S={},upd='',ALL=[],KIND='sample',seg='c',cur='강남구',page=0,last=0;
 const ym=y=>Math.floor(y/100)*12+y%100-1,ymT=y=>Math.floor(y/100)+'.'+String(y%100).padStart(2,'0');
 const within=(a,f,t)=>a.filter(d=>{const k=last-ym(d.y);return k>=f&&k<t});
 const stat=a=>{const x=within(a,0,12).map(d=>d.u),y=within(a,12,24).map(d=>d.u);return{n:x.length,m:med(x),yo:x.length>4&&y.length>4?med(x)/med(y)-1:null}};
@@ -203,12 +205,16 @@ const yoT=s=>s.yo==null?'비교할 거래 부족':'1년 새 '+pct(s.yo);
 const opts=(a,all)=>(all?`<option value="">${all}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
 const keep=(e,h)=>{const v=e.value;e.innerHTML=h;if([...e.options].some(o=>o.value==v))e.value=v};
 
-function load(rows,kind){D=rows;last=0;for(const d of D){d.u=d.p/(d.L/PY);last=Math.max(last,ym(d.y))}
+const SEG={c:['상업·업무용',d=>!d.h],h:['단독·다가구',d=>d.h],a:['전체',()=>true]};
+function load(rows,kind){ALL=rows;KIND=kind;last=0;for(const d of ALL){d.u=d.p/(d.L/PY);last=Math.max(last,ym(d.y))}
+ const both=ALL.some(d=>d.h)&&ALL.some(d=>!d.h);if(!both)seg='a';else if(seg=='a'&&$('seg').hidden)seg='c';$('seg').hidden=!both;show()}
+$('seg').onclick=e=>{const k=e.target.dataset.k;if(k){seg=k;show();$('seg').querySelector(`[data-k=${k}]`).focus()}};
+function show(){const kind=KIND;D=ALL.filter(SEG[seg][1]);$('seg').innerHTML=Object.entries(SEG).map(([k,[n]])=>`<button data-k="${k}" aria-pressed="${k==seg}">${n}</button>`).join('');
  S={};const by={};for(const d of D)(by[d.g]??=[]).push(d);for(const k in G)S[gu(k)]=stat(by[gu(k)]||[]);
  const A=stat(D),end=Math.floor(last/12)+'년 '+(last%12+1)+'월';
  $('keys').innerHTML=[['대지 평당가 중앙값',n0(A.m)+'만원'],['1년 변동',A.yo==null?'-':pct(A.yo)],['최근 12개월 거래',n0(A.n)+'건']].map(x=>`<div><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
  $('note').hidden=kind!='sample';
- $('src').textContent=kind=='sample'?'예시 데이터로 표시 중입니다. 실제 거래가 아니므로 투자나 가격 판단에 쓰지 마세요.':`자료: 국토교통부 실거래가 공개시스템, 상업·업무용 매매 ${n0(D.length)}건, ${end} 계약분까지${upd?`, ${upd} 수집`:''}. 집합건물·지분·해제 거래 제외. 참고용이며 법적 효력이 없습니다.`;
+ $('src').textContent=kind=='sample'?'예시 데이터로 표시 중입니다. 실제 거래가 아니므로 투자나 가격 판단에 쓰지 마세요.':`자료: 국토교통부 실거래가 공개시스템, ${$('seg').hidden?(ALL[0]?.h?'단독·다가구':'상업·업무용'):SEG[seg][0]} 매매 ${n0(D.length)}건, ${end} 계약분까지${upd?`, ${upd} 수집`:''}. 집합건물·해제 거래 제외${D.some(d=>!d.h)?', 상업·업무용은 지분 거래도 제외':''}${D.some(d=>d.h)?'. 단독·다가구는 원자료에 지분 여부와 용도지역이 없음':''}. 참고용이며 법적 효력이 없습니다.`;
  const gs=Object.keys(S).sort((a,b)=>a.localeCompare(b,'ko')),zs=[...new Set(D.map(d=>d.z).filter(Boolean))].sort();
  keep($('fG'),opts(gs,'전체'));keep($('fZ'),opts(zs,'전체'));keep($('vZ'),opts(zs,'상관없음'));const first=!$('vG').value;keep($('vG'),opts(gs));if(first)$('vG').value='강남구';
  dongs();city();pick(cur);page=0;list();value()}
@@ -241,7 +247,7 @@ function trend(){const el=$('trend'),W=el.clientWidth,H=290;if(!W||!D.length)ret
 function list(){const N=innerWidth<=600?6:15,q=$('q').value.trim(),g=$('fG').value,z=$('fZ').value,[lo,hi]=$('fP').value.split('-').map(Number),s=$('fS').value;
  const a=D.filter(d=>(!g||d.g==g)&&(!z||d.z==z)&&d.p/1e4>=lo&&d.p/1e4<hi&&(!q||`${d.g} ${d.d} ${d.j}`.includes(q))).sort({d:(x,y)=>y.y-x.y,a:(x,y)=>y.p-x.p,u:(x,y)=>y.u-x.u,l:(x,y)=>x.u-y.u}[s]),P=Math.max(1,Math.ceil(a.length/N));page=Math.min(page,P-1);
  $('cnt').textContent=a.length?`${n0(a.length)}건, 평당가 중앙값 ${n0(med(a.map(d=>d.u)))}만원`:'조건에 맞는 거래가 없습니다. 금액대나 용도지역을 넓혀보세요.';
- $('tb').innerHTML=a.slice(page*N,page*N+N).map(d=>`<tr><td data-l="계약">${ymT(d.y)}</td><td data-l="위치">${esc(d.g)} ${esc(d.d)} ${esc(d.j)}</td><td data-l="용도지역">${esc(d.z)}</td><td data-l="대지" class="r">${n0(d.L/PY)}평</td><td data-l="연면적" class="r">${d.A?n0(d.A/PY)+'평':''}</td><td data-l="준공" class="r">${d.c||''}</td><td data-l="거래금액" class="r">${eok(d.p)}</td><td data-l="대지 평당가" class="r p">${n0(d.u)}만원</td></tr>`).join('');
+ $('tb').innerHTML=a.slice(page*N,page*N+N).map(d=>`<tr><td data-l="계약">${ymT(d.y)}</td><td data-l="위치">${esc(d.g)} ${esc(d.d)} ${esc(d.j)}</td><td data-l="용도지역">${esc(d.h||d.z)}</td><td data-l="대지" class="r">${n0(d.L/PY)}평</td><td data-l="연면적" class="r">${d.A?n0(d.A/PY)+'평':''}</td><td data-l="준공" class="r">${d.c||''}</td><td data-l="거래금액" class="r">${eok(d.p)}</td><td data-l="대지 평당가" class="r p">${n0(d.u)}만원</td></tr>`).join('');
  $('pn').textContent=`${page+1} / ${P}`;$('prev').disabled=!page;$('next').disabled=page>=P-1}
 for(const i of['q','fG','fZ','fP','fS'])$(i).addEventListener('input',()=>{page=0;list()});
 $('prev').onclick=()=>{page--;list()};$('next').onclick=()=>{page++;list()};
