@@ -5,6 +5,7 @@
 """
 import csv, os, sys, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 BASE = os.environ.get("API_BASE", "https://apis.data.go.kr/1613000/RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade")
@@ -83,12 +84,12 @@ def main():
             old = [r for r in csv.reader(f) if len(r) == len(HEAD) and r[8].isdigit()]
     get = allm[:RECENT] if old else allm
     new = []
-    for ym in get:
-        n = len(new)
-        for code in GU:
-            new += month(key, code, ym)
-            time.sleep(WAIT)
-        print(ym, len(new) - n, "건", flush=True)
+    with ThreadPoolExecutor(6) as pool:  # 응답이 한 건에 몇 초씩 걸려 여러 구를 동시에 받는다
+        for ym in get:
+            n = len(new)
+            for rows in pool.map(lambda code: month(key, code, ym), GU):
+                new += rows
+            print(ym, len(new) - n, "건", flush=True)
     rows = new + [r for r in old if r[8] in allm and r[8] not in get]
     if not new:
         raise RuntimeError("받은 거래가 0건이라 기존 파일을 그대로 둡니다.")
