@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>빌딩브레인 서울 빌딩 시세</title>
-<meta name="claude:search" content="서울 25개 구의 빌딩 대지 평당가를 건물 높이로 보여주는 시세 사이트. 실거래 목록 검색, 주변 사례 기반 가치 범위, 매입 수익률 계산, 신축 규모 검토, 상담 문의 정리 기능이 있다. 차콜 바탕에 구리색 야경 스타일. 국토부 실거래가 CSV를 불러오면 실데이터로 바뀐다.">
+<title>빌딩브레인 | 서울 빌딩 매각·매입</title>
+<meta name="description" content="서울 빌딩 매각·매입 상담. 주변 실거래로 보는 내 빌딩 가치 범위, 구별 시세, 월간 리포트, 수익률·신축·주차 계산기.">
+<meta name="claude:search" content="서울 빌딩 매각·매입 상담 사이트. 땅 크기를 넣으면 주변 실거래로 가치 범위를 세 채의 건물 높이로 보여준다. 구별 시세, 실거래 찾기와 거래 분석, 월간 리포트, 수익률·신축·주차 계산기, 상담 문자 작성이 있다. 차콜 바탕에 구리색 야경 스타일.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1b1a19;--deep:#131211;--panel:#282523;--line:#45403b;--ink:#f3eee7;--mute:#b5aca1;--cu:#d98e52;--cool:#8ba3b1}
@@ -36,27 +37,55 @@ button:hover{border-color:var(--cu)}button:disabled{opacity:.4;cursor:default}
 header{position:sticky;top:0;z-index:5;background:var(--deep);display:flex;align-items:center;gap:28px;padding:0 max(16px,calc((100vw - 1240px)/2),4vw);height:60px}
 header b{font:700 20px "Noto Serif KR",serif;white-space:nowrap}
 header nav{display:flex;gap:4px;margin-left:auto;white-space:nowrap}
-header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px;font-size:15px;color:var(--mute)}header nav a:hover{color:var(--ink)}
+header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px;font-size:15px;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}header nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}[data-v][hidden]{display:none!important}
 </style>
 <div id="note">지금 보이는 거래와 시세는 화면 확인용 예시 데이터입니다. 실제 거래가 아닙니다.</div>
-<header><a href="#top"><b>빌딩브레인</b></a><nav class="scroll"><a href="#deals">실거래</a><a href="#value">가치 범위</a><a href="#yield">수익 계산</a><a href="#build">신축 검토</a><a href="#ask">상담</a></nav></header>
+<header><a href="#home"><b>빌딩브레인</b></a><nav class="scroll" id="nav"><a href="#home">홈</a><a href="#market">시세</a><a href="#deals">실거래</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#ask">매각·매입 상담</a></nav></header>
 
 <style>
-#top{background:linear-gradient(#131211,#2a2420);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(24px,3vw,44px)}
+#home{background:linear-gradient(#131211,#2a2420);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;padding-bottom:0}
+#home>div:first-child{padding-bottom:clamp(28px,4vw,56px);align-self:center}
 h1{font-size:clamp(32px,4.4vw,52px)}
+#home .fields{margin:24px 0 16px}#hO{font-size:19px;font-weight:600;min-height:3.2em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.cta a{display:inline-block;padding:11px 20px;border-radius:4px;border:1px solid var(--line);text-decoration:none}.cta a.go{border-color:var(--cu)}
+#three{width:100%;display:block}
+@media(max-width:820px){#home{grid-template-columns:minmax(0,1fr)}#home>div:first-child{padding-bottom:0}}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px}.head a{padding:10px 0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}.duo a{padding:clamp(22px,3vw,40px);text-decoration:none;min-height:190px}.duo a:first-child{background:var(--cu);color:#1b1a19}.duo a:last-child{background:#f3eee7;color:#1b1a19}.duo h3{font:700 clamp(22px,2.6vw,32px)/1.25 "Noto Serif KR",serif}.duo p{margin-top:10px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin-top:20px}.four a{border-top:1px solid var(--line);padding:18px 0;text-decoration:none}.four a:hover{border-color:var(--cu)}.four p{color:var(--mute);margin-top:4px}
+.four b{display:block;font-size:30px;line-height:1.25;color:var(--cu)}
+@media(max-width:820px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.duo{grid-template-columns:minmax(0,1fr)}.duo a{min-height:0}}
+</style>
+<section class="band" id="home" data-v="home">
+<div><h1>내 빌딩, 지금 팔면 얼마일까</h1>
+<p class="lead">땅 크기만 넣어보세요. 최근 2년 주변 실거래로 가격 범위를 바로 보여드려요.</p>
+<div class="fields"><label>종류<select id="hT"><option value="c">상업·업무용 건물</option><option value="h">단독·다가구</option></select></label><label>대지면적(평)<input id="hL" type="number" inputmode="decimal" min="1" value="80"></label>
+<label>구<select id="hG"></select></label><label>동<select id="hD"></select></label></div>
+<p id="hO" class="num" aria-live="polite"></p>
+<div class="cta"><a class="go" href="#ask" id="hAsk">이 건물 매각 상담하기</a><a href="#value">자세히 계산하기</a></div></div>
+<div><svg id="three" role="img" aria-label="가격 범위를 건물 높이로 표시"></svg></div></section>
+<section class="band" data-v="home" style="background:var(--deep)"><h2>팔 때와 살 때, 준비가 다릅니다</h2>
+<div class="duo"><a href="#ask" data-ask="sell"><h3>건물을 팔고 싶어요</h3><p>가격 범위부터 매수자 찾기, 계약까지. 주소와 희망 시기만 알려주시면 검토를 시작합니다.</p></a><a href="#ask" data-ask="buy"><h3>건물을 사고 싶어요</h3><p>예산과 지역, 쓰임새를 알려주세요. 사옥인지 임대수익인지에 따라 볼 물건이 달라집니다.</p></a></div></section>
+<section class="band" data-v="home"><div class="head"><h2>지금 서울 시장</h2><a href="#market">구별 시세 보기</a></div><div class="four num" id="mk"></div>
+<div class="head" style="margin-top:44px"><h3 style="font-size:21px">새로 신고된 빌딩 거래</h3><a href="#deals">전체 거래 찾기</a></div>
+<table class="stack num" style="margin-top:8px"><thead><tr><th>계약</th><th>위치</th><th class="r">대지</th><th class="r">거래금액</th><th class="r">대지 평당가</th></tr></thead><tbody id="nw"></tbody></table></section>
+<section class="band" data-v="home" style="background:var(--panel)"><h2>결정 전에 직접 계산해 보세요</h2><div class="four"><a href="#value"><h3>가치 범위</h3><p>주변 거래로 본 내 빌딩 가격</p></a><a href="#yield"><h3>매입 수익률</h3><p>대출 이자까지 뺀 내 돈 수익률</p></a><a href="#build"><h3>신축 규모</h3><p>헐고 지으면 나오는 연면적</p></a><a href="#parking"><h3>주차 대수</h3><p>용도별로 필요한 주차면</p></a></div>
+<div class="head" style="margin-top:48px"><h2>읽어두면 덜 손해 보는 것들</h2><a href="#insight">인사이트 전체</a></div><div class="four" id="teaser"></div></section>
+<style>
+#top{background:linear-gradient(#131211,#2a2420);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(24px,3vw,44px)}
 .keys{display:flex;flex-wrap:wrap;gap:8px 34px;margin:24px 0}
 .keys div span{display:block;font-size:14px;color:var(--mute)}.keys strong{font-size:27px;font-weight:600;line-height:1.3}
 #city{width:100%;display:block;touch-action:manipulation}
 #city g[role]{cursor:pointer;outline:none}#city g[role]:hover .f,#city g[role]:focus-visible .f{filter:brightness(1.2)}
-.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.seg[hidden]{display:none}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg[hidden]{display:none}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 #sel{border-top:1px solid var(--line);padding-top:18px}
 #sel p.big{font-size:21px;font-weight:600;margin:2px 0}
 @media(max-width:820px){#top{grid-template-columns:minmax(0,1fr);gap:0}#top>div:first-child{display:contents}#top>div:last-child{order:1}#sel{order:2;margin-top:20px}.keys{gap:8px 24px;margin:18px 0}.keys strong{font-size:22px}}
 </style>
-<section class="band" id="top">
-<div><h1>서울 빌딩, 지금 평당 얼마에 팔리나</h1>
+<section class="band" data-v="market deals" style="background:var(--deep);padding-block:18px"><div class="seg" id="seg" role="group" aria-label="건물 종류" hidden></div></section>
+<section class="band" id="top" data-v="market">
+<div><h2>서울 빌딩, 지금 평당 얼마에 팔리나</h2>
 <p class="lead">건물이 높을수록 대지 평당가가 높고, 구릿빛이 진할수록 1년 새 많이 올랐어요. 구를 눌러보세요.</p>
-<div class="seg" id="seg" role="group" aria-label="건물 종류" hidden></div>
 <div class="keys num" id="keys"></div>
 <div id="sel" aria-live="polite"></div></div>
 <div><svg id="city" role="group" aria-label="서울 25개 구 대지 평당가"></svg></div>
@@ -69,7 +98,7 @@ h1{font-size:clamp(32px,4.4vw,52px)}
 .row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:7px 0}
 .row i{display:block;height:20px;background:var(--cu)}.row span:last-child{text-align:right}
 </style>
-<section class="band" id="gu"><h2 id="guT"></h2><p class="lead" id="guL"></p>
+<section class="band" id="gu" data-v="market"><h2 id="guT"></h2><p class="lead" id="guL"></p>
 <div class="two"><div><h3>분기별 대지 평당가 중앙값</h3><svg id="trend" role="img" aria-label="분기별 평당가 추이"></svg></div>
 <div><h3>동네별 최근 12개월</h3><div id="dongs" class="num" style="margin-top:14px"></div></div></div></section>
 
@@ -81,7 +110,7 @@ th{font-weight:500;color:var(--mute);font-size:14px;text-align:left;padding:8px}
 tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;color:var(--cu)}
 .pg{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
 </style>
-<section class="band" id="deals"><h2>실거래 찾기</h2>
+<section class="band" id="deals" data-v="deals"><h2>실거래 찾기</h2><p class="lead">거래를 누르면 동네 시세와 비교한 분석을 볼 수 있어요.</p>
 <div class="filters">
 <label>동 이름이나 지번<input id="q" type="search" placeholder="예: 역삼동"></label>
 <label>구<select id="fG"></select></label>
@@ -101,9 +130,10 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 .gauge i{position:absolute;inset-block:0;background:#1b1a19}.gauge b{position:absolute;inset-block:-7px;width:4px;background:#fff}
 #comps{list-style:none;margin:18px 0 0;padding:0}#comps li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #1b1a1966;padding:9px 0;font-size:15px}
 </style>
-<section class="band" id="value"><h2>내 빌딩, 주변 거래로 보면 얼마일까</h2>
+<section class="band" id="value" data-v="tools"><h2>내 빌딩, 주변 거래로 보면 얼마일까</h2>
 <p class="lead">최근 24개월 주변 거래의 대지 평당가 하위 25%에서 상위 25%까지를 내 땅 크기에 곱한 값이에요.</p>
 <div class="two"><div class="fields">
+<label style="grid-column:1/-1">종류<select id="vT"><option value="c">상업·업무용 건물</option><option value="h">단독·다가구</option></select></label>
 <label>구<select id="vG"></select></label><label>동<select id="vD"></select></label>
 <label>용도지역<select id="vZ"></select></label><label>대지면적(평)<input id="vL" type="number" inputmode="decimal" min="1" value="80"></label>
 <p class="small" style="grid-column:1/-1">도로 조건, 코너 여부, 임차 현황, 건물 상태는 들어가지 않은 참고 범위입니다. 감정평가가 아니며, 정확한 가격은 현장을 보고 판단해야 합니다.</p></div>
@@ -113,7 +143,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 .out{list-style:none;padding:0;margin:0}.out li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)}
 .out li.hit{display:block;border:0;padding-top:0}.out li.hit strong{display:block;font-size:46px;line-height:1.2;color:var(--cu)}
 </style>
-<section class="band" id="yield"><h2>이 가격에 사면 얼마 남을까</h2>
+<section class="band" id="yield" data-v="tools"><h2>이 가격에 사면 얼마 남을까</h2>
 <div class="two"><div class="fields">
 <label>매매가(억원)<input id="yP" type="number" inputmode="decimal" value="100"></label>
 <label>보증금(억원)<input id="yB" type="number" inputmode="decimal" value="5"></label>
@@ -126,7 +156,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <p class="small" style="grid-column:1/-1">취득세율 4.6%는 일반적인 비주거 건물 유상취득 기준입니다. 법인 중과, 보유세, 부가세, 공실은 따로 확인하세요.</p></div>
 <ul class="out num" id="yO" aria-live="polite"></ul></div></section>
 
-<section class="band" id="build" style="background:var(--panel)"><h2>헐고 새로 지으면 몇 평까지 나올까</h2>
+<section class="band" id="build" data-v="tools" style="background:var(--panel)"><h2>헐고 새로 지으면 몇 평까지 나올까</h2>
 <div class="two"><div class="fields">
 <label>대지면적(평)<input id="bL" type="number" inputmode="decimal" value="80"></label>
 <label>용도지역<select id="bZ"></select></label>
@@ -137,17 +167,43 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <p class="small" style="grid-column:1/-1">용도지역을 고르면 서울시 도시계획조례의 일반 기준이 채워집니다. 지구단위계획, 한시 완화, 일조 사선, 주차 대수에 따라 실제 규모는 줄거나 늘 수 있습니다. 평당 공사비는 예시값이니 견적에 맞게 바꾸세요.</p></div>
 <ul class="out num" id="bO" aria-live="polite"></ul></div></section>
 
-<section class="band" id="ask"><h2>숫자 다음은 사람이 봅니다</h2>
-<div class="two"><div><p style="font-size:19px;font-weight:600">안형준 · 원빌딩중개법인 수석팀장, 공인중개사</p>
-<p class="lead">빌딩 매도·매수 70건 이상, 거래금액 6,000억 이상을 함께했습니다. 사옥, 데이터센터, 재단, 가족법인까지 매각과 매입을 처음부터 끝까지 챙깁니다.</p>
+<section class="band" id="parking" data-v="tools"><h2>주차는 몇 대가 필요할까</h2>
+<div class="two"><div class="fields">
+<label>근린생활시설·숙박(평)<input id="p134" type="number" inputmode="decimal" min="0" value="200"></label>
+<label>업무·판매·의료(평)<input id="p100" type="number" inputmode="decimal" min="0" value="0"></label>
+<label>위락시설(평)<input id="p67" type="number" inputmode="decimal" min="0" value="0"></label>
+<label>그 밖의 시설(평)<input id="p200" type="number" inputmode="decimal" min="0" value="0"></label>
+<p class="small" style="grid-column:1/-1">주차장을 뺀 시설면적을 넣으세요. 서울시 조례의 일반 기준(134㎡, 100㎡, 67㎡, 200㎡당 1대)으로 계산한 참고값입니다. 주택, 주차 상한 지역, 완화 규정은 들어가지 않으니 구청이나 건축사에게 확인하세요.</p></div>
+<ul class="out num" id="pO" aria-live="polite"></ul></div></section>
+
+<style>
+#rep{background:#f3eee7;color:#1b1a19}#rep .small,#rep .lead,#rep label,#rep th{color:#5a4f45}#rep select{color:#f3eee7}#rep td,#rep tr{border-color:#cfc5b8}#rep td.p,#rep .four b{color:#8f4f1d}#rep .four div{border-top:1px solid #cfc5b8;padding:16px 0}#rep .four p{color:#5a4f45}#rep .stack td::before{color:#5a4f45}
+#posts details{border-top:1px solid var(--line)}#posts summary{cursor:pointer;padding:18px 0;font:700 21px/1.4 "Noto Serif KR",serif}#posts p{max-width:66ch;margin-bottom:12px}#posts details:last-child{border-bottom:1px solid var(--line)}
+</style>
+<section class="band" id="rep" data-v="insight"><div class="head"><h2 id="rT"></h2><label>월 고르기<select id="rM"></select></label></div>
+<p class="lead" id="rL"></p><div class="four num" id="rK"></div>
+<div class="two"><div><h3>금액이 컸던 거래</h3><table class="stack num" style="margin-top:8px"><thead><tr><th>위치</th><th class="r">금액</th><th class="r">대지 평당가</th></tr></thead><tbody id="rB"></tbody></table></div>
+<div><h3>거래가 많았던 구</h3><div id="rG" class="num" style="margin-top:14px"></div></div></div>
+<p class="small" style="margin-top:20px">상업·업무용 일반건물 기준. 계약 후 30일 안에 신고하므로 최근 달은 건수가 더 늘 수 있습니다.</p></section>
+<section class="band" data-v="insight"><h2>빌딩 거래 기본기</h2><div id="posts" style="margin-top:20px"></div></section>
+
+<section class="band" id="ask" data-v="ask"><h2 id="aT">매각 상담</h2><p class="lead">아래를 채우면 문자로 바로 보낼 수 있게 정리해 드려요. 모르는 칸은 비워두셔도 됩니다.</p>
+<div class="two"><form id="cf"><div class="seg" id="aK" role="group" aria-label="상담 종류" style="margin-bottom:20px"></div><div class="fields" id="aF"></div>
+<div class="cta" style="margin-top:18px"><button class="go" id="aS">문자로 보내기</button><button type="button" id="aC">내용 복사하기</button></div>
+<p class="small" id="cO" role="status" style="margin-top:12px">적은 내용은 이 사이트에 저장되지 않고, 보내신 문자로만 전달됩니다.</p></form>
+<div><p style="font-size:21px;font-weight:600">안형준</p><p>원빌딩중개법인 수석팀장, 공인중개사</p>
 <p style="margin-top:20px"><a class="go tel" href="tel:010-8784-4935">휴대폰 010-8784-4935</a></p>
-<p style="margin-top:14px">회사 <a href="tel:02-512-0740">02-512-0740</a></p><p style="margin-top:4px">Threads <a href="https://www.threads.com/@building_brain_ahn">@building_brain_ahn</a></p></div>
-<form id="cf" class="fields">
-<label>무엇이 궁금하세요<select id="cK"><option>매각 상담</option><option>매입 상담</option><option>신축·리모델링 상담</option></select></label>
-<label>지역이나 주소<input id="cA" placeholder="예: 신사동"></label>
-<label style="grid-column:1/-1">내용<textarea id="cM" rows="4" placeholder="희망 금액, 시기, 건물 상황을 적어주세요"></textarea></label>
-<button class="go" style="grid-column:1/-1">문의 내용 복사하기</button>
-<p class="small" id="cO" role="status" style="grid-column:1/-1">복사한 뒤 010-8784-4935 문자나 Threads 메시지로 보내주세요. 이 페이지에는 저장되지 않습니다.</p></form></div></section>
+<p style="margin-top:14px">회사 <a href="tel:02-512-0740">02-512-0740</a></p><p style="margin-top:4px">Threads <a href="https://www.threads.com/@building_brain_ahn">@building_brain_ahn</a></p></div></div></section>
+
+<section class="band" data-v="home ask" style="background:var(--cu);color:#1b1a19"><h2>숫자 다음은 사람이 봅니다</h2>
+<div class="four ab"><div><b>70건 이상</b><p>6년간 빌딩 매도·매수</p></div><div><b>6,000억 이상</b><p>함께한 거래금액</p></div><div><b>3년 연속</b><p>원빌딩 110클럽(연 10건 이상 계약) 2024~2026</p></div><div><b>직접 투자</b><p>강남 신축, 성수 대수선, 해운대 매입·매각</p></div></div>
+<p style="margin-top:22px;max-width:64ch">사옥, 데이터센터, 재단, 가족법인 거래를 맡아왔습니다. 『빌딩투자는 원빌딩에서 성공한다』를 함께 썼습니다.</p></section>
+<style>.ab b,.ab p{color:#1b1a19!important}.ab div{border-top:1px solid #1b1a1966;padding:16px 0}
+dialog{width:min(620px,calc(100vw - 32px));max-height:86vh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,4vw,34px)}dialog::backdrop{background:#000a}
+tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#ffffff0a}.lk{border:0;padding:0;min-height:0;text-align:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+#bar{display:none}@media(max-width:600px){#bar{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:1fr 1fr;background:var(--deep);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}#bar a{text-align:center;padding:11px;border-radius:4px;border:1px solid var(--line);text-decoration:none}body{padding-bottom:66px}}</style>
+<dialog id="dlg" aria-labelledby="dT"><h2 id="dT" style="font-size:26px"></h2><p class="lead" id="dL"></p><ul class="out num" id="dO" style="margin-top:16px"></ul><h3 style="margin-top:22px">같은 동네, 비슷한 크기 거래</h3><ul class="out num" id="dS" style="margin-top:8px"></ul><div class="cta"><a class="go" href="#ask" id="dA">이런 건물 상담하기</a><button id="dX">닫기</button></div></dialog>
+<div id="bar"><a href="tel:010-8784-4935">전화하기</a><a class="go" href="#ask">상담 남기기</a></div>
 
 <footer class="band" style="background:var(--deep);padding-block:32px">
 <p class="small" id="src"></p>
@@ -161,7 +217,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 const $=i=>document.getElementById(i),PY=3.305785,KEY='bb-deals-v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const n0=x=>Math.round(x).toLocaleString('ko-KR');
-const eok=m=>{if(!isFinite(m))return'-';const s=m<0?'-':'',a=Math.abs(m)/1e4;return s+(a>=100?n0(a):a.toFixed(1).replace(/\.0$/,''))+'억'};
+const eok=m=>{if(!isFinite(m))return'-';const s=m<0?'-':'',a=Math.abs(m)/1e4;if(a>=9999.5){const t=Math.round(a);return s+Math.floor(t/1e4)+'조'+(t%1e4?' '+n0(t%1e4)+'억':'')}return s+(a>=100?n0(a):a.toFixed(1).replace(/\.0$/,''))+'억'};
 const pct=x=>(x>0?'+':'')+(x*100).toFixed(1)+'%';
 const qt=(a,p)=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),k=(s.length-1)*p,f=Math.floor(k);return s[f]+((s[f+1]??s[f])-s[f])*(k-f)};
 const med=a=>qt(a,.5);
@@ -216,8 +272,8 @@ function show(){const kind=KIND;D=ALL.filter(SEG[seg][1]);$('seg').innerHTML=Obj
  $('note').hidden=kind!='sample';
  $('src').textContent=kind=='sample'?'예시 데이터로 표시 중입니다. 실제 거래가 아니므로 투자나 가격 판단에 쓰지 마세요.':`자료: 국토교통부 실거래가 공개시스템, ${$('seg').hidden?(ALL[0]?.h?'단독·다가구':'상업·업무용'):SEG[seg][0]} 매매 ${n0(D.length)}건, ${end} 계약분까지${upd?`, ${upd} 수집`:''}. 집합건물·해제 거래 제외${D.some(d=>!d.h)?', 상업·업무용은 지분 거래도 제외':''}${D.some(d=>d.h)?'. 단독·다가구는 원자료에 지분 여부와 용도지역이 없음':''}. 참고용이며 법적 효력이 없습니다.`;
  const gs=Object.keys(S).sort((a,b)=>a.localeCompare(b,'ko')),zs=[...new Set(D.map(d=>d.z).filter(Boolean))].sort();
- keep($('fG'),opts(gs,'전체'));keep($('fZ'),opts(zs,'전체'));keep($('vZ'),opts(zs,'상관없음'));const first=!$('vG').value;keep($('vG'),opts(gs));if(first)$('vG').value='강남구';
- dongs();city();pick(cur);page=0;list();value()}
+ keep($('fG'),opts(gs,'전체'));keep($('fZ'),opts(zs,'전체'));keep($('vZ'),opts(zs,'상관없음'));const first=!$('vG').value;keep($('vG'),opts(gs));if(first)$('vG').value='강남구';keep($('hG'),opts(gs));if(first)$('hG').value='강남구';
+ dongs();hub();city();pick(cur);page=0;list();value()}
 
 function city(){const el=$('city'),W=el.clientWidth||600,cw=W/6.15,ch=Math.max(92,Math.min(cw*1.15,122)),bw=cw*.56,dp=cw*.17,ms=Object.values(S).map(s=>s.m||0),mx=Math.max(...ms,1),top=ch-14,H=top+ch*6-ch*.55;
  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H+'px';
@@ -230,7 +286,7 @@ $('city').onkeydown=e=>{if(e.key!='Enter'&&e.key!=' ')return;const g=e.target.cl
 
 function pick(g,redraw){cur=g;if(redraw)city();const s=S[g],a=D.filter(d=>d.g==g),rk=Object.values(S).filter(x=>x.m>s.m).length+1;
  $('sel').innerHTML=`<h3>${g}</h3><p class="big num">${s.n?`평당 ${n0(s.m)}만원`:'최근 거래 없음'}</p><p class="small num">${yoT(s)}, 12개월 거래 ${s.n}건${s.n?`, 25개 구 중 ${rk}위`:''}</p><p style="margin-top:12px"><button id="see" class="go">${g} 거래 보기</button></p>`;
- $('see').onclick=()=>{$('fG').value=g;$('q').value='';page=0;list();$('deals').scrollIntoView()};
+ $('see').onclick=()=>{$('fG').value=g;$('q').value='';page=0;list();location.hash='deals'};
  const b={};for(const d of within(a,0,12))(b[d.d]??=[]).push(d.u);const L=Object.entries(b).map(([k,v])=>[k,med(v),v.length]).sort((x,y)=>y[1]-x[1]).slice(0,10),mx=L[0]?.[1]||1;
  $('guT').textContent=L.length?`${g}에서는 ${L[0][0]}이 가장 비싸게 거래됐어요`.replace(/([가-힣]|\d가)이 가장/,(m,c)=>(c.charCodeAt(c.length-1)-44032)%28?m:m.replace('이 가장','가 가장')):`${g}의 최근 12개월 거래가 없어요`;
  $('guL').textContent=L.length?`${L[0][0]} 중앙값은 대지 평당 ${n0(L[0][1])}만원, 거래 ${L[0][2]}건 기준입니다.`:'';
@@ -247,19 +303,73 @@ function trend(){const el=$('trend'),W=el.clientWidth,H=290;if(!W||!D.length)ret
 function list(){const N=innerWidth<=600?6:15,q=$('q').value.trim(),g=$('fG').value,z=$('fZ').value,[lo,hi]=$('fP').value.split('-').map(Number),s=$('fS').value;
  const a=D.filter(d=>(!g||d.g==g)&&(!z||d.z==z)&&d.p/1e4>=lo&&d.p/1e4<hi&&(!q||`${d.g} ${d.d} ${d.j}`.includes(q))).sort({d:(x,y)=>y.y-x.y,a:(x,y)=>y.p-x.p,u:(x,y)=>y.u-x.u,l:(x,y)=>x.u-y.u}[s]),P=Math.max(1,Math.ceil(a.length/N));page=Math.min(page,P-1);
  $('cnt').textContent=a.length?`${n0(a.length)}건, 평당가 중앙값 ${n0(med(a.map(d=>d.u)))}만원`:'조건에 맞는 거래가 없습니다. 금액대나 용도지역을 넓혀보세요.';
- $('tb').innerHTML=a.slice(page*N,page*N+N).map(d=>`<tr><td data-l="계약">${ymT(d.y)}</td><td data-l="위치">${esc(d.g)} ${esc(d.d)} ${esc(d.j)}</td><td data-l="용도지역">${esc(d.h||d.z)}</td><td data-l="대지" class="r">${n0(d.L/PY)}평</td><td data-l="연면적" class="r">${d.A?n0(d.A/PY)+'평':''}</td><td data-l="준공" class="r">${d.c||''}</td><td data-l="거래금액" class="r">${eok(d.p)}</td><td data-l="대지 평당가" class="r p">${n0(d.u)}만원</td></tr>`).join('');
+ $('tb').innerHTML=a.slice(page*N,page*N+N).map(d=>`<tr data-i="${ALL.indexOf(d)}"><td data-l="계약">${ymT(d.y)}</td><td data-l="위치"><button class="lk">${loc(d)}</button></td><td data-l="용도지역">${esc(d.h||d.z)}</td><td data-l="대지" class="r">${n0(d.L/PY)}평</td><td data-l="연면적" class="r">${d.A?n0(d.A/PY)+'평':''}</td><td data-l="준공" class="r">${d.c||''}</td><td data-l="거래금액" class="r">${eok(d.p)}</td><td data-l="대지 평당가" class="r p">${n0(d.u)}만원</td></tr>`).join('');
  $('pn').textContent=`${page+1} / ${P}`;$('prev').disabled=!page;$('next').disabled=page>=P-1}
 for(const i of['q','fG','fZ','fP','fS'])$(i).addEventListener('input',()=>{page=0;list()});
 $('prev').onclick=()=>{page--;list()};$('next').onclick=()=>{page++;list()};
 
-function dongs(){keep($('vD'),opts([...new Set(D.filter(d=>d.g==$('vG').value).map(d=>d.d))].sort((a,b)=>a.localeCompare(b,'ko')),'구 전체'))}
-function value(){const g=$('vG').value,d=$('vD').value,z=$('vZ').value,L=+$('vL').value,R=within(D,0,24).filter(x=>x.g==g);if(!(L>0)){$('vO').innerHTML='<p>대지면적을 입력해 주세요.</p>';return}
- const T=[];if(d&&z)T.push([`${d} ${z}`,x=>x.d==d&&x.z==z]);if(d)T.push([d,x=>x.d==d]);if(z)T.push([`${g} ${z}`,x=>x.g==g&&x.z==z]);T.push([g,()=>true]);
- let hit,nm;for(const[n,f]of T){const a=R.filter(f);if(a.length>=5){hit=a;nm=n;break}}
- if(!hit){$('vO').innerHTML=`<p>${esc(g)}에는 최근 24개월 거래가 5건보다 적어 범위를 낼 수 없습니다.</p>`;return}
- const u=hit.map(x=>x.u),a=qt(u,.25),m=med(u),b=qt(u,.75),lo=Math.min(...u),hi=Math.max(...u),X=v=>hi==lo?50:(v-lo)/(hi-lo)*100;
- $('vO').innerHTML=`<p class="range">${eok(a*L)} ~ ${eok(b*L)}</p><p style="margin-top:8px;font-weight:600">중간값 ${eok(m*L)}, 대지 평당 ${n0(m)}만원</p><div class="gauge"><i style="left:${X(a)}%;width:${X(b)-X(a)}%"></i><b style="left:${X(m)}%"></b></div><p class="small" style="display:flex;justify-content:space-between"><span>최저 ${n0(lo)}만원</span><span>최고 ${n0(hi)}만원</span></p><p class="small" style="margin-top:12px">${esc(nm)} 거래 ${hit.length}건 기준${nm!=T[0][0]?'. 고른 조건의 거래가 5건보다 적어 범위를 넓혔습니다':''}. 아래는 그중 대지 크기가 가장 비슷한 거래예요.</p><ul id="comps">${[...hit].sort((x,y)=>Math.abs(Math.log(x.L/PY/L))-Math.abs(Math.log(y.L/PY/L))).slice(0,4).map(x=>`<li><span>${ymT(x.y)} ${esc(x.d)} ${esc(x.j)}, ${n0(x.L/PY)}평</span><b>${eok(x.p)}</b></li>`).join('')}</ul>`}
-$('vG').addEventListener('input',()=>{dongs();value()});for(const i of['vD','vZ','vL'])$(i).addEventListener('input',value);
+const loc=d=>`${esc(d.g)} ${esc(d.d)} ${esc(d.j)}`,pool=t=>ALL.filter(d=>t=='h'?d.h:!d.h);
+const ds=(el,t,g)=>keep(el,opts([...new Set(pool(t).filter(d=>d.g==g).map(d=>d.d))].sort((a,b)=>a.localeCompare(b,'ko')),'구 전체'));
+function dongs(){ds($('vD'),$('vT').value,$('vG').value);ds($('hD'),$('hT').value,$('hG').value)}
+// 조건에 맞는 최근 24개월 거래. 5건보다 적으면 범위를 넓힌다
+function comp(t,g,d,z){const R=within(pool(t),0,24).filter(x=>x.g==g),T=[];if(d&&z)T.push([`${d} ${z}`,x=>x.d==d&&x.z==z]);if(d)T.push([d,x=>x.d==d]);if(z)T.push([`${g} ${z}`,x=>x.z==z]);T.push([g,()=>true]);
+ for(const[n,f]of T){const a=R.filter(f);if(a.length>=5){const u=a.map(x=>x.u);return{a,n,wide:n!=T[0][0],lo:qt(u,.25),m:med(u),hi:qt(u,.75),u}}}return null}
+const near=(a,L)=>[...a].sort((x,y)=>Math.abs(Math.log(x.L/PY/L))-Math.abs(Math.log(y.L/PY/L)));
+function value(){const g=$('vG').value,L=+$('vL').value;if(!(L>0)){$('vO').innerHTML='<p>대지면적을 입력해 주세요.</p>';return}
+ const c=comp($('vT').value,g,$('vD').value,$('vT').value=='h'?'':$('vZ').value);$('vZ').disabled=$('vT').value=='h';
+ if(!c){$('vO').innerHTML=`<p>${esc(g)}에는 최근 24개월 거래가 5건보다 적어 범위를 낼 수 없습니다.</p>`;return}
+ const lo=Math.min(...c.u),hi=Math.max(...c.u),X=v=>hi==lo?50:(v-lo)/(hi-lo)*100;
+ $('vO').innerHTML=`<p class="range">${eok(c.lo*L)} ~ ${eok(c.hi*L)}</p><p style="margin-top:8px;font-weight:600">중간값 ${eok(c.m*L)}, 대지 평당 ${n0(c.m)}만원</p><div class="gauge"><i style="left:${X(c.lo)}%;width:${X(c.hi)-X(c.lo)}%"></i><b style="left:${X(c.m)}%"></b></div><p class="small" style="display:flex;justify-content:space-between"><span>최저 ${n0(lo)}만원</span><span>최고 ${n0(hi)}만원</span></p><p class="small" style="margin-top:12px">${esc(c.n)} 거래 ${c.a.length}건 기준${c.wide?'. 고른 조건의 거래가 5건보다 적어 범위를 넓혔습니다':''}. 아래는 그중 대지 크기가 가장 비슷한 거래예요.</p><ul id="comps">${near(c.a,L).slice(0,4).map(x=>`<li><span>${ymT(x.y)} ${esc(x.d)} ${esc(x.j)}, ${n0(x.L/PY)}평</span><b>${eok(x.p)}</b></li>`).join('')}</ul>`}
+for(const i of['vG','vT'])$(i).addEventListener('input',()=>{dongs();value()});for(const i of['vD','vZ','vL'])$(i).addEventListener('input',value);
+
+// 홈: 세 건물의 높이가 가격 범위
+let H3=null,picked=false;
+function quick(){const g=$('hG').value,L=+$('hL').value,c=L>0&&comp($('hT').value,g,$('hD').value,'');H3=c?[c.lo*L,c.m*L,c.hi*L]:null;
+ $('hO').textContent=c?`${eok(c.lo*L)}에서 ${eok(c.hi*L)} 사이예요. ${c.n} 거래 ${c.a.length}건 기준이고, 도로와 임차 상태에 따라 달라집니다.`:L>0?'이 조건은 최근 거래가 적어 범위를 낼 수 없어요. 상담으로 확인해 드릴게요.':'대지면적을 입력해 주세요.';three()}
+function three(){const el=$('three'),W=el.clientWidth;if(!W)return;const H=Math.min(W*.86,470),v=H3||[1,1.4,2],mx=v[2],bw=W*.25,dp=bw*.2;el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H+'px';
+ el.innerHTML=`<circle cx="${W*.16}" cy="${H*.17}" r="${W*.055}" fill="#f3e3c9"/>`+[['#62747f','#414f58','#8296a2','하위 25%'],['#b0764a','#714526','#cc9568','중간값'],['#d98e52','#8f5327','#efb27f','상위 25%']].map(([f,sd,t,n],i)=>{const h=Math.max(70,v[i]/mx*(H-84)),x=W*.015+i*(W*.335),y=H-h,cw=bw/9;let w='';for(let c=0;c<4;c++)for(let r=0;(r+1)*cw*2.2<h-10;r++)w+=`<rect x="${(x+cw+c*cw*2).toFixed(1)}" y="${(y+cw*1.2+r*cw*2.2).toFixed(1)}" width="${cw.toFixed(1)}" height="${(cw*1.25).toFixed(1)}" fill="${(c*7+r*5+i*3)%5<3?'#ffe9c9':'#1b1a19'}" opacity="${(c*7+r*5+i*3)%5<3?.88:.35}"/>`;
+ return`<path d="M${x+bw} ${H}V${y}l${dp} ${-dp*.7}V${H}z" fill="${sd}"/><path d="M${x} ${y}l${dp} ${-dp*.7}h${bw}l${-dp} ${dp*.7}z" fill="${t}"/><rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${f}"/>${w}<text x="${x}" y="${y-dp*.7-32}" font-size="14" fill="#d8cfc4">${n}</text><text x="${x}" y="${y-dp*.7-10}" font-size="${W<420?18:23}" font-weight="600" fill="#f3eee7">${H3?eok(v[i]):'-'}</text>`}).join('')}
+for(const i of['hT','hG'])$(i).addEventListener('input',()=>{dongs();quick()});for(const i of['hD','hL'])$(i).addEventListener('input',quick);
+function hub(){const C=pool('c'),h=pool('h'),c=stat(C),b=stat(h),card=(v,t)=>`<a href="#market"><b>${v}</b><p>${t}</p></a>`;
+ $('mk').innerHTML=card(c.n?n0(c.m)+'만원':'-','상업·업무용 대지 평당가 중앙값')+card(c.yo==null?'-':pct(c.yo),'상업·업무용 1년 변동')+(b.n?card(n0(b.m)+'만원','단독·다가구 대지 평당가 중앙값'):'')+card(n0(c.n+b.n)+'건','최근 12개월 거래');
+ $('nw').innerHTML=[...C].sort((x,y)=>y.y-x.y).slice(0,innerWidth<=600?3:6).map(d=>`<tr data-i="${ALL.indexOf(d)}"><td data-l="계약">${ymT(d.y)}</td><td data-l="위치"><button class="lk">${loc(d)}</button></td><td data-l="대지" class="r">${n0(d.L/PY)}평</td><td data-l="거래금액" class="r">${eok(d.p)}</td><td data-l="대지 평당가" class="r p">${n0(d.u)}만원</td></tr>`).join('');
+ const ms=[...new Set(C.map(d=>d.y))].sort((x,y)=>y-x).slice(0,13),keepM=picked?$('rM').value:'';$('rM').innerHTML=ms.map(m=>`<option value="${m}">${Math.floor(m/100)}년 ${m%100}월</option>`).join('');$('rM').value=ms.includes(+keepM)?keepM:ms[1]??ms[0];report();quick()}
+
+function report(){const m=+$('rM').value;if(!m)return;const C=pool('c'),a=C.filter(d=>d.y==m),pm=m%100==1?m-89:m-1,b=C.filter(d=>d.y==pm),y=C.filter(d=>d.y==m-100),u=x=>med(x.map(d=>d.u)),by={};for(const d of a)by[d.g]=(by[d.g]||0)+1;
+ const G=Object.entries(by).sort((x,z)=>z[1]-x[1]).slice(0,6),sum=a.reduce((t,d)=>t+d.p,0),big=[...a].sort((x,z)=>z.p-x.p).slice(0,5),k=(v,t)=>`<div><b>${v}</b><p>${t}</p></div>`;
+ $('rT').textContent=`${m%100}월 서울 빌딩 거래 리포트`;$('rL').textContent=G.length?`${a.length}건이 신고됐고 ${G[0][0]}에서 ${G[0][1]}건으로 가장 많았습니다. 전체 금액은 ${eok(sum)}입니다.`:'';
+ $('rK').innerHTML=k(n0(a.length)+'건',`거래 건수, 전달 ${b.length}건`)+k(n0(u(a))+'만원','대지 평당가 중앙값')+k(y.length>4?pct(u(a)/u(y)-1):'-','지난해 같은 달 대비')+k(eok(med(a.map(d=>d.p))),'거래금액 중앙값');
+ $('rB').innerHTML=big.map(d=>`<tr data-i="${ALL.indexOf(d)}"><td data-l="위치"><button class="lk">${loc(d)}</button></td><td data-l="금액" class="r">${eok(d.p)}</td><td data-l="대지 평당가" class="r p">${n0(d.u)}만원</td></tr>`).join('');
+ $('rG').innerHTML=G.map(([g,n])=>`<div class="row"><span>${esc(g)}</span><span><i style="width:${n/G[0][1]*100}%"></i></span><span>${n}건</span></div>`).join('')}
+$('rM').addEventListener('input',()=>{picked=true;report()});
+
+const POSTS=[['대지 평당가와 연면적 평당가, 무엇을 봐야 할까','낡은 건물일수록 땅을 보고, 새 건물일수록 건물까지 봅니다.',['대지 평당가는 매매가를 땅 면적으로 나눈 값입니다. 헐고 새로 짓거나 크게 고칠 건물이라면 이 숫자가 기준이 됩니다.','연면적 평당가는 매매가를 건물 전체 면적으로 나눈 값입니다. 바로 쓰거나 임대할 신축급 건물은 이 숫자를 함께 봐야 합니다. 같은 동네에서 대지 평당가가 유난히 높다면, 새 건물이거나 용적률을 많이 쓴 건물인지 먼저 확인하세요.']],
+['건물을 내놓기 전에 챙길 서류','서류가 먼저 정리되면 협상에서 깎일 이유가 줄어듭니다.',['등기사항증명서, 건축물대장, 토지이용계획확인서를 먼저 떼어 보세요. 건축물대장에 위반건축물 표시가 있으면 대출과 가격에 영향을 줄 수 있으니 미리 해결하거나 설명을 준비해야 합니다.','임대차계약서와 층별 보증금·월세·만기를 한 장으로 정리해 두면 매수자가 수익률을 바로 계산할 수 있습니다. 세금은 명의와 보유 기간에 따라 크게 달라지므로 계약 전에 세무사와 확인하세요.']],
+['대출을 늘리면 수익률도 오를까','건물 수익률이 금리보다 낮으면 반대로 움직입니다.',['건물 수익률이 대출 금리보다 높을 때는 대출을 늘릴수록 내 돈 대비 수익률이 올라갑니다. 반대로 금리가 더 높으면 빌릴수록 수익률이 떨어집니다.','그래서 강남처럼 임대수익률이 낮은 지역은 월세보다 땅값 상승이나 건물 개선을 보고 사는 경우가 많습니다. 이자를 내고도 버틸 수 있는 현금흐름인지부터 계산해 보세요.']],
+['실거래가를 볼 때 흔히 하는 오해','한 건만 보고 시세라고 믿으면 위험합니다.',['가족이나 관계 회사끼리 한 직거래는 시세와 다를 수 있습니다. 동네 중앙값과 함께 보고, 너무 싸거나 비싼 거래는 이유를 확인하세요.','계약 후 30일 안에 신고하기 때문에 최근 한두 달 거래는 아직 다 나오지 않았습니다. 신고된 뒤 계약이 해제되는 경우도 있습니다.']]];
+$('posts').innerHTML=POSTS.map(([t,,b],i)=>`<details id="post-${i+1}"${i?'':' open'}><summary>${t}</summary>${b.map(x=>`<p>${x}</p>`).join('')}</details>`).join('');
+$('teaser').innerHTML=POSTS.map(([t,l],i)=>`<a href="#post-${i+1}"><h3>${t}</h3><p>${l}</p></a>`).join('');
+
+// 거래 분석
+document.addEventListener('click',e=>{const t=e.target.closest('tr[data-i]');if(t)deal(ALL[+t.dataset.i])});
+function deal(d){const A=ALL.filter(x=>x.d==d.d&&x.g==d.g&&!x.h==!d.h&&x!==d&&Math.abs(ym(x.y)-ym(d.y))<=24),ok=A.length>=5,m=ok?med(A.map(x=>x.u)):0,f=ok?d.u/m-1:0;
+ $('dT').textContent=`${d.g} ${d.d} ${d.j}`;$('dL').textContent=ok?`대지 평당 ${n0(d.u)}만원으로, 앞뒤 2년 ${d.d} 중앙값 ${n0(m)}만원보다 ${Math.abs(f*100).toFixed(0)}% ${f>=0?'높게':'낮게'} 거래됐습니다.`:'같은 동네에 비교할 거래가 5건보다 적습니다.';
+ $('dO').innerHTML=li('계약',ymT(d.y))+li('거래금액',eok(d.p))+li('대지',n0(d.L/PY)+'평')+(d.A?li('연면적',n0(d.A/PY)+'평')+li('연면적 평당가',n0(d.p/(d.A/PY))+'만원')+li('용적률(연면적 ÷ 대지)',n0(d.A/d.L*100)+'%, 지하 포함'):'')+li(d.h?'유형':'용도지역',esc(d.h||d.z||'-'))+li('준공',d.c||'미상');
+ $('dS').innerHTML=near(A,d.L/PY).slice(0,3).map(x=>li(`${ymT(x.y)} ${esc(x.j)}, ${n0(x.L/PY)}평`,`${eok(x.p)}, 평당 ${n0(x.u)}만원`)).join('')||'<li>비교할 거래가 없습니다.</li>';
+ $('dA').onclick=()=>{$('dlg').close();ask('buy',{지역:`${d.g} ${d.d}`})};$('dlg').showModal();$('dlg').scrollTop=0}
+$('dX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
+
+// 상담
+const ASK={sell:['매각 상담',['건물 주소','대지면적(평)','희망 금액','보증금과 월세','팔고 싶은 시기','이름과 연락처']],buy:['매입 상담',['지역','예산','쓰임새(사옥, 임대수익 등)','준비된 내 돈','사고 싶은 시기','이름과 연락처']],build:['신축·리모델링 상담',['건물 주소','대지면적(평)','지금 건물 상태','원하는 용도','예산','이름과 연락처']]};
+let ak='sell';const saved={};
+function ask(k,fill={}){ak=k;Object.assign(saved,fill);$('aT').textContent=ASK[k][0];$('aK').innerHTML=Object.entries(ASK).map(([i,[n]])=>`<button type="button" data-a="${i}" aria-pressed="${i==k}">${n}</button>`).join('');$('aF').innerHTML=ASK[k][1].map((f,i)=>`<label>${f}<input id="a${i}" data-f="${f}" value="${esc(saved[f]||'')}"></label>`).join('')+`<label style="grid-column:1/-1">더 하실 말씀<textarea id="aM" data-f="내용" rows="4">${esc(saved.내용||'')}</textarea></label>`}
+$('aF').addEventListener('input',e=>{saved[e.target.dataset.f]=e.target.value});$('aK').onclick=e=>{if(e.target.dataset.a)ask(e.target.dataset.a)};
+const msg=()=>`[${ASK[ak][0]}]\n`+[...ASK[ak][1],'내용'].filter(f=>saved[f]?.trim()).map(f=>`${f}: ${saved[f].trim()}`).join('\n');
+const copy=async()=>{try{await navigator.clipboard.writeText(msg());$('cO').textContent='복사했습니다. 010-8784-4935 문자나 Threads 메시지에 붙여 보내주세요.'}catch{$('cO').textContent='자동 복사가 막혀 있습니다. 010-8784-4935로 전화 주세요.'}};
+$('aC').onclick=copy;$('cf').onsubmit=e=>{e.preventDefault();if(/Android|iPhone|iPad/i.test(navigator.userAgent)){location.href='sms:01087844935?&body='+encodeURIComponent(msg());$('cO').textContent='문자 앱에서 내용을 확인하고 보내주세요.'}else copy()};
+if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){$('aS').textContent='내용 복사해서 문자 보내기';$('aC').hidden=true}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a)ask(a.dataset.ask)});
+$('hAsk').onclick=()=>ask('sell',{'건물 주소':`${$('hG').value} ${$('hD').value}`.trim(),'대지면적(평)':$('hL').value});ask('sell');
 
 const li=(k,v)=>`<li><span>${k}</span><b>${v}</b></li>`;
 function yld(){const v=i=>+$(i).value||0,P=v('yP')*1e4,B=v('yB')*1e4,R=v('yR')*12,C=v('yC'),Ln=P*v('yL')/100,I=Ln*v('yI')/100,tax=P*v('yT')/100,fee=P*v('yF')/100,E=P+tax+fee-Ln-B,net=R-C-I;
@@ -272,7 +382,15 @@ function bld(){const v=i=>+$(i).value||0,L=v('bL'),a=L*v('bC')/100,f=L*v('bF')/1
  $('bO').innerHTML=`<li class="hit">지상 최대 연면적<strong>${n0(f)}평</strong></li>`+li('한 층 최대 바닥면적',n0(a)+'평')+li('꽉 채워 지을 때 층수',a?Math.ceil(f/a-1e-9)+'층':'-')+li('지하 포함 연면적',n0(t)+'평')+li('예상 공사비',eok(t*v('bK')))}
 $('bZ').addEventListener('input',()=>{zone();bld()});for(const i of['bL','bC','bF','bU','bK'])$(i).addEventListener('input',bld);
 
-$('cf').onsubmit=async e=>{e.preventDefault();const t=`[${$('cK').value}]\n지역: ${$('cA').value||'미정'}\n${$('cM').value}`;try{await navigator.clipboard.writeText(t);$('cO').textContent='복사했습니다. 010-8784-4935 문자나 Threads 메시지에 붙여 보내주세요.'}catch{$('cM').focus();$('cM').select();$('cO').textContent='자동 복사가 막혀 있습니다. 선택된 내용을 직접 복사해 주세요.'}};
+function park(){const v=i=>(+$('p'+i).value||0)*PY/i,t=v(134)+v(100)+v(67)+v(200),n=Math.floor(t+.5);$('pO').innerHTML=`<li class="hit">필요한 주차<strong>${n}대</strong></li>`+[[134,'근린생활·숙박'],[100,'업무·판매·의료'],[67,'위락'],[200,'그 밖']].filter(([i])=>v(i)).map(([i,k])=>li(k,v(i).toFixed(2)+'대')).join('')+li('합계(0.5 이상이면 1대로 올림)',t.toFixed(2)+'대')}
+for(const i of[134,100,67,200])$('p'+i).addEventListener('input',park);
+
+// 화면 전환
+const SUB={value:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
+function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','market','deals','tools','insight','ask'].includes(v)?v:'home';
+ for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);for(const a of $('nav').children)a.getAttribute('href')=='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
+addEventListener('hashchange',route);
 
 const dec=b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('euc-kr').decode(b)}};
 $('file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;try{const seen=new Set(),o=[];for(const f of fs)for(const d of parse(dec(await f.arrayBuffer()))){const k=[d.g,d.d,d.j,d.L,d.A,d.p,d.y].join('|');if(!seen.has(k)){seen.add(k);o.push(d)}}
@@ -281,12 +399,12 @@ $('file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;t
 let base=[sample(),'sample'];
 $('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch{}load(...base);$('fO').textContent='처음 데이터로 되돌렸습니다.'};
 
-load(...base);zone();yld();bld();
+load(...base);zone();yld();bld();park();route();
 let own=null;try{own=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(Array.isArray(own)&&own.length)load(own,'real');
 // 같은 폴더에 deals.csv를 두면 모든 방문자에게 실데이터로 표시
 fetch('deals.csv',{cache:'no-cache'}).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const t=dec(b),o=parse(t);if(o.length){if(!own?.length)upd=t.match(/수집일,([\d.]+)/)?.[1]||'';base=[o,'real'];if(!own?.length)load(...base)}}).catch(()=>{});
-let pw=0;const ro=new ResizeObserver(()=>{const w=$('city').clientWidth;if(w!=pw){pw=w;city();trend()}});ro.observe($('city'));
+let pw=0;const ro=new ResizeObserver(()=>{const w=$('city').clientWidth;if(w!=pw){pw=w;city();trend()}});ro.observe($('city'));let pt=0;const r3=new ResizeObserver(()=>{const w=$('three').clientWidth;if(w!=pt){pt=w;three()}});r3.observe($('three'));
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
