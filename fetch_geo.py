@@ -7,6 +7,7 @@ import csv, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 JIBUN = os.path.join(ROOT, "site", "jibun.csv")
+SALES = os.path.join(ROOT, "site", "sales.json")  # 매매사례 주소도 함께 좌표로 바꾼다
 OUT = os.path.join(ROOT, "site", "geo.csv")
 CACHE = os.path.join(ROOT, "data", "geo.json")
 API = os.environ.get("KAKAO_BASE", "https://dapi.kakao.com") + "/v2/local/search/address.json"
@@ -38,18 +39,22 @@ def look(key, q):
 
 def main():
     key = os.environ.get("KAKAO_REST_KEY", "").strip()
-    if not key or not os.path.exists(JIBUN):
-        print("카카오 키 또는 지번 자료가 없어 좌표 변환을 건너뜁니다.")
+    if not key:
+        print("카카오 키가 없어 좌표 변환을 건너뜁니다.")
         return
     try:
         cache = json.load(open(CACHE, encoding="utf-8"))
     except (OSError, ValueError):
         cache = {}
     want = set()
-    for r in list(csv.reader(open(JIBUN, encoding="utf-8")))[1:]:
-        if len(r) >= 3 and r[2] == "1":
-            sgg = r[0].split("|")[0].strip()
-            want.add(f"{sgg} {r[1]}")
+    if os.path.exists(JIBUN):
+        for r in list(csv.reader(open(JIBUN, encoding="utf-8")))[1:]:
+            if len(r) >= 3 and r[2] == "1":
+                sgg = r[0].split("|")[0].strip()
+                want.add(f"{sgg} {r[1]}")
+    if os.path.exists(SALES):
+        for x in json.load(open(SALES, encoding="utf-8")).get("items", []):
+            want.add(x["a"].split(",")[0].strip())  # 여러 필지면 첫 필지
     calls = 0
     for q in sorted(want - set(cache)):
         if calls >= BUDGET:
