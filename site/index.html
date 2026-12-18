@@ -208,9 +208,9 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <div id="mapw"><div id="lmap" role="region" aria-label="서울 동별 시세 지도"></div><div id="mp"><p class="small">동을 눌러 보세요.</p></div></div>
 <div class="leg" id="leg"></div><p class="small" style="margin-top:8px">동 경계: 도로명주소 전자지도(2015, southkorea/seoul-maps). 배경 지도 © OpenStreetMap 기여자.</p></section>
 
-<section class="band" id="track" data-v="cases" style="background:var(--deep)"><h2>안형준이 직접 계약한 거래</h2>
-<p class="lead">2021년부터 원빌딩에서 계약한 빌딩 매매입니다. 금액은 실제 계약 금액이고, 거래 당사자 보호를 위해 지번은 가렸습니다. 비슷한 건물이 있다면 상담 때 더 자세히 설명드릴게요.</p>
-<div class="four num" id="tk" style="margin-top:24px"></div>
+<section class="band" id="track" data-v="cases" style="background:var(--deep)"><h2>중개실적</h2>
+<p class="lead">실제 진행한 거래사례들입니다.</p>
+<style>#tk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}#tk div{border-top:1px solid var(--line);padding-top:12px}#tk span{display:block;font-size:14px;color:var(--mute)}#tk strong{display:block;font-size:clamp(22px,3vw,30px);margin-top:4px}@media(max-width:700px){#tk{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><div class="num" id="tk"></div>
 <div class="filters" style="margin-top:24px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:680px"><label>지역<select id="tG"></select></label><label>구분<select id="tS"><option value="">전체</option><option>매도</option><option>매수</option><option>양측</option></select></label><label>연도<select id="tY"></select></label></div>
 <table class="stack num" style="margin-top:12px"><thead><tr><th>연도</th><th>위치</th><th>맡은 쪽</th><th class="r">매매금액</th><th></th></tr></thead><tbody id="tt"></tbody></table>
 <div class="pg"><button id="tP">이전</button><span id="tN" class="num"></span><button id="tX">다음</button></div></section>
