@@ -20,7 +20,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: 실거래 받기 (일요일에는 전체 다시)
+      - name: 실거래 받기 (일요일에는 전체 다시, 코드 수정 푸시 때는 건너뜀)
+        if: github.event_name != 'push'
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
@@ -37,6 +38,7 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: python3 fetch_jibun.py
       - name: 지번 좌표 변환 (카카오 주소 검색, 한 번 찾은 곳은 다시 묻지 않음)
+        timeout-minutes: 15
         env:
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
         run: python3 fetch_geo.py
