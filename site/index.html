@@ -383,7 +383,7 @@ tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#ffffff0a}.lk{border:0;pad
 <p>사업자등록번호 211-88-26141<i>·</i>부동산중개 등록번호 9250-9519<i>·</i>서울특별시 강남구 논현로152길 13(신사동)</p>
 <p>대표전화 <a href="tel:02-512-0740">02-512-0740</a><i>·</i>팩스 02-512-8820<i>·</i><a href="privacy.html"><b>개인정보처리방침</b></a><i>·</i>© 2026 빌딩브레인</p></div>
 <p class="small" id="src"></p>
-<details style="margin-top:14px"><summary style="cursor:pointer;min-height:44px;padding:8px 0">데이터 관리</summary>
+<details id="adm" hidden style="margin-top:14px"><summary style="cursor:pointer;min-height:44px;padding:8px 0">데이터 관리</summary>
 <p class="lead" style="margin:4px 0 14px">국토교통부 실거래가 공개시스템에서 받은 ‘상업·업무용 매매’나 ‘단독·다가구 매매’ CSV를 고르세요. 여러 개를 한꺼번에 골라도 됩니다. 집합건물, 지분거래, 해제된 거래는 빼고 계산합니다. 불러온 자료는 이 브라우저에만 저장됩니다.</p>
 <label style="max-width:460px">CSV 파일<input id="file" type="file" accept=".csv,text/csv" multiple></label>
 <p id="fO" role="status" style="margin:10px 0"></p><button id="reset">처음 데이터로 되돌리기</button></details></footer>
@@ -781,4 +781,5 @@ let pw=0;const ro=new ResizeObserver(()=>{const w=$('city').clientWidth;if(w!=pw
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if(/[?&]admin\b/.test(location.search))document.getElementById("adm").hidden=false</script>
 </body></html>
