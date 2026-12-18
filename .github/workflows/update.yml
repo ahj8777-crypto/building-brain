@@ -20,7 +20,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: 실거래 받기 (일요일에는 36개월 전부)
+      - name: 실거래 받기 (일요일에는 48개월 전부)
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |

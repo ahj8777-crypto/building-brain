@@ -12,7 +12,7 @@ HOST = os.environ.get("API_BASE", "https://apis.data.go.kr/1613000")
 API = {"상업업무용": "RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade", "단독다가구": "RTMSDataSvcSHTrade/getRTMSDataSvcSHTrade"}
 HOUSE = ("단독", "다가구")
 OUT = os.environ.get("OUT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "deals.csv"))
-MONTHS, RECENT, PAGE = 36, 4, 1000
+MONTHS, RECENT, PAGE = 48, 4, 1000  # 2023년 1월부터
 WAIT = float(os.environ.get("WAIT", "0.15"))
 GU = {"11110": "종로구", "11140": "중구", "11170": "용산구", "11200": "성동구", "11215": "광진구", "11230": "동대문구",
       "11260": "중랑구", "11290": "성북구", "11305": "강북구", "11320": "도봉구", "11350": "노원구", "11380": "은평구",
@@ -91,7 +91,8 @@ def main():
     with ThreadPoolExecutor(6) as pool:  # 응답이 한 건에 몇 초씩 걸려 여러 구를 동시에 받는다
         for kind in API:
             had = [r for r in old if (r[1] in HOUSE) == (kind == "단독다가구") and r[8] in allm]
-            get, new = allm[:RECENT] if had else allm, []
+            have = {r[8] for r in had}
+            get, new = [m for i, m in enumerate(allm) if i < RECENT or m not in have], []  # 최근 달 + 아직 없는 달
             try:
                 for ym in get:
                     n = len(new)
