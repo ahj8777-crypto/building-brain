@@ -12,6 +12,7 @@ OUT = os.path.join(ROOT, "site", "geo.csv")
 CACHE = os.path.join(ROOT, "data", "geo.json")
 API = os.environ.get("KAKAO_BASE", "https://dapi.kakao.com") + "/v2/local/search/address.json"
 BUDGET = int(os.environ.get("GEO_BUDGET", "20000"))
+LIMIT = int(os.environ.get("GEO_SECONDS", "480"))  # 한 번에 8분까지만, 나머지는 다음 실행에서
 
 
 def look(key, q):
@@ -46,7 +47,7 @@ def main():
         cache = json.load(open(CACHE, encoding="utf-8"))
     except (OSError, ValueError):
         cache = {}
-    want = set()
+    want, first = set(), set()
     if os.path.exists(JIBUN):
         for r in list(csv.reader(open(JIBUN, encoding="utf-8")))[1:]:
             if len(r) >= 3 and r[2] == "1":
@@ -54,10 +55,13 @@ def main():
                 want.add(f"{sgg} {r[1]}")
     if os.path.exists(SALES):
         for x in json.load(open(SALES, encoding="utf-8")).get("items", []):
-            want.add(x["a"].split(",")[0].split(" 외")[0].strip())  # 여러 필지면 첫 필지
-    calls = 0
-    for q in sorted(want - set(cache)):
-        if calls >= BUDGET:
+            first.add(x["a"].split(",")[0].split(" 외")[0].strip())  # 여러 필지면 첫 필지
+    want |= first
+    calls, t0 = 0, time.time()
+    todo = sorted(first - set(cache)) + sorted(want - first - set(cache))  # 매매사례 주소 먼저
+    for q in todo:
+        if calls >= BUDGET or time.time() - t0 > LIMIT:
+            print(f"시간·횟수 한도로 {len(todo) - calls}곳은 다음 실행에서 이어서 합니다.")
             break
         calls += 1
         g = look(key, q)

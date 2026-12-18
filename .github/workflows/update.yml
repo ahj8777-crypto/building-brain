@@ -38,7 +38,8 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: python3 fetch_jibun.py
       - name: 지번 좌표 변환 (카카오 주소 검색, 한 번 찾은 곳은 다시 묻지 않음)
-        timeout-minutes: 15
+        timeout-minutes: 12
+        continue-on-error: true
         env:
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
         run: python3 fetch_geo.py
