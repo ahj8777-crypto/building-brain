@@ -53,7 +53,7 @@ header nav{display:flex;gap:0;margin-left:auto;white-space:nowrap}
 header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px 8px;font-size:15px;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}header nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}[data-v][hidden]{display:none!important}
 </style>
 <div id="note">지금 보이는 거래와 시세는 화면 확인용 예시 데이터입니다. 실제 거래가 아닙니다.</div>
-<header><a href="./" class="logo"><b>빌딩브레인</b><span>Building-brain</span></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#news">뉴스</a><a href="#market">시세</a><a href="#deals">실거래</a><a href="#sales">매매사례</a><a href="#cases">중개실적</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#magazine">매거진</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
+<header><a href="./" class="logo"><b>빌딩브레인</b><span>Building-brain</span></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#news">뉴스</a><a href="#deals">실거래</a><a href="#sales">매매사례</a><a href="#cases">중개실적</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#magazine">매거진</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
 
 <style>
 #home{background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;padding-bottom:0}
@@ -188,6 +188,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <label>매매가(억원)<input id="cP" type="number" inputmode="decimal" value="100"></label>
 <label>중개보수 요율(%)<input id="cF" type="number" inputmode="decimal" step="0.1" value="0.9"></label>
 <label>등기·법무 등 기타(%)<input id="cE" type="number" inputmode="decimal" step="0.1" value="0.2"></label>
+<label>건축비(억원, 짓지 않으면 0)<input id="cC" type="number" inputmode="decimal" value="0"></label><p class="small" style="margin:-4px 0 0;align-self:end"><button type="button" class="lk" id="cCget">신축 규모 계산의 공사비 넣기</button></p>
 <label class="ck"><input id="cV" type="checkbox" checked> 중개보수 부가세 10% 포함</label>
 <p class="small" style="grid-column:1/-1">취득세 4% · 지방교육세 0.4% · 농어촌특별세 0.2% (합계 4.6%, 비주거용 유상취득 기준). 다가구처럼 주택이 섞인 건물은 주택 수·지역에 따라 세율이 달라지고, 법인이 서울 등 과밀억제권역에서 취득하면 중과될 수 있습니다. 실제 세액은 세무사와 확인하세요.</p></div>
 <ul class="out num" id="cO" aria-live="polite"></ul></div></section>
@@ -211,10 +212,11 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <h3 class="fh">공사비</h3>
 <label>공사 구분<select id="bT"><option value="new">신축 (평당 1,300만원)</option><option value="rem">대수선 (평당 700만원)</option></select></label>
 <label>평당 공사비(만원)<input id="bK" type="number" inputmode="decimal" value="1300"></label>
-<label id="bUw">지하 연면적(평)<input id="bU" type="number" inputmode="decimal" value="0"></label>
+<label id="bUw">지하 조성<select id="bB"><option value="0">지하 없음</option><option value="1" selected>지하 1층 (대지의 80%)</option><option value="2">지하 2층 (층마다 대지의 80%)</option></select></label>
+<label id="bSw">건물 주용도(주차 기준)<select id="bS"><option value="134">근린생활시설 · 134㎡당 1대</option><option value="100">업무시설 · 100㎡당 1대</option><option value="67">위락시설 · 67㎡당 1대</option><option value="200">그 밖의 시설 · 200㎡당 1대</option></select></label>
 <label id="bAw" hidden>대수선할 연면적(평)<input id="bA" type="number" inputmode="decimal" value="150"></label>
 <label>토지·건물 매입가(억원, 선택)<input id="bP" type="number" inputmode="decimal" placeholder="넣으면 총 투자비까지"></label>
-<p class="small" style="grid-column:1/-1">건폐율·용적률은 서울특별시 도시계획 조례의 상한입니다. 실제로는 지구단위계획, 도로 폭에 따른 높이 제한, 주거지역 일조 사선, 주차 때문에 더 작아지는 경우가 많습니다. 층수는 건폐율을 꽉 채웠을 때의 대략치입니다. 신축 공사비는 지상 최대 연면적에 지하 연면적을 더해 계산하고, 평당 단가는 견적에 맞게 바꿔 보세요. 정확한 규모는 토지이용계획확인원과 건축사 검토로 확인하세요.</p></div>
+<p class="small" style="grid-column:1/-1">건폐율·용적률은 서울특별시 도시계획 조례의 상한입니다. 실제로는 지구단위계획, 도로 폭에 따른 높이 제한, 주거지역 일조 사선, 주차 때문에 더 작아지는 경우가 많습니다. 층수는 건폐율을 꽉 채웠을 때의 대략치입니다. 신축 공사비는 지상 최대 연면적에 지하(층마다 대지면적의 80%)를 더해 계산하고. 주차는 지상 연면적을 주용도 기준으로 나눠 필요 대수를 내고, 지하 1대당 약 33㎡(통로 포함)로 들어갈 대수를 대략 봅니다. 기계식·필로티 주차나 주차장 설치 완화는 반영하지 않으며, 평당 단가는 견적에 맞게 바꿔 보세요. 정확한 규모는 토지이용계획확인원과 건축사 검토로 확인하세요.</p></div>
 <ul class="out num" id="bO" aria-live="polite"></ul></div></section>
 
 <section class="band" id="parking" data-v="tools" style="background:var(--panel)"><h2>용도변경 주차대수</h2><p class="lead">건물 일부의 용도를 바꿀 때 부설주차장을 몇 대 더 확보해야 하는지 서울시 주차장 조례 기준으로 계산합니다. 입력값은 저장되지 않습니다.</p>
@@ -564,21 +566,25 @@ $('hAsk').onclick=()=>ask('sell',{'건물 주소':`${$('hG').value} ${$('hD').va
 const li=(k,v)=>`<li><span>${k}</span><b>${v}</b></li>`;
 const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return (e?e.toLocaleString('ko-KR')+'억 ':'')+(r?r.toLocaleString('ko-KR')+'만 ':'')+(m?'원':'0원')},num=i=>+$(i).value||0;
 function costOf(P){const F=num('cF'),E=num('cE'),tax=P*.046,fee=P*F/100,vat=$('cV').checked?fee*.1:0,etc=P*E/100;return{tax,fee,vat,etc,add:tax+fee+vat+etc}}
-function cost(){const P=num('cP')*1e4,c=costOf(P);
- $('cO').innerHTML=`<li class="hit">총 필요 자금<strong>${won(P+c.add)}</strong></li>`+li('매매가',won(P))+li('취득세 등 세금(4.6%)',won(c.tax))+li('&nbsp;· 취득세 4%',won(P*.04))+li('&nbsp;· 지방교육세 0.4%',won(P*.004))+li('&nbsp;· 농어촌특별세 0.2%',won(P*.002))+li(`중개보수(${num('cF')}%)`,won(c.fee))+($('cV').checked?li('중개보수 부가세',won(c.vat)):'')+li('등기·법무 등 기타',won(c.etc))+li('매매가 외 추가 비용',won(c.add));yld();bld()}
-for(const i of['cP','cF','cE','cV'])$(i).addEventListener('input',cost);
+function cost(){const P=num('cP')*1e4,c=costOf(P),K=num('cC')*1e4;
+ $('cO').innerHTML=`<li class="hit">총 필요 자금<strong>${won(P+c.add+K)}</strong>${K?'<span>매매가 + 부대비용 + 건축비</span>':''}</li>`+li('매매가',won(P))+li('취득세 등 세금(4.6%)',won(c.tax))+li('&nbsp;· 취득세 4%',won(P*.04))+li('&nbsp;· 지방교육세 0.4%',won(P*.004))+li('&nbsp;· 농어촌특별세 0.2%',won(P*.002))+li(`중개보수(${num('cF')}%)`,won(c.fee))+($('cV').checked?li('중개보수 부가세',won(c.vat)):'')+li('등기·법무 등 기타',won(c.etc))+li('매매가 외 추가 비용',won(c.add))+li('건축비',K?won(K):'0원 (짓지 않음)');yld();bld()}
+for(const i of['cP','cF','cE','cV','cC'])$(i).addEventListener('input',cost);$('cCget').onclick=()=>{$('cC').value=(+(BCON/1e4).toFixed(2));cost()};
 function yld(){const P=num('yP')*1e4,B=num('yB')*1e4,R=num('yR')*12,L=num('yL')*1e4,I=L*num('yI')/100,ex=$('yC').checked?costOf(P).add:0,E=P-B-L+ex,net=R-I;
  $('yO').innerHTML=`<li class="hit">대출 반영 수익률<strong>${E>0?(net/E*100).toFixed(2)+'%':'계산 불가'}</strong>${net<0?'<span>이자가 임대료보다 많습니다.</span>':''}</li>`+li('표면 수익률',P>B?(R/(P-B)*100).toFixed(2)+'%':'-')+li('연 임대료',won(R))+li('연 대출 이자',won(I))+li('실제 넣은 내 돈',won(E))+li('월 순현금(임대료 − 이자)',won(net/12))}
 for(const i of['yP','yB','yR','yL','yI','yC'])$(i).addEventListener('input',yld);
 $('bZ').innerHTML=opts(Object.keys(ZONES));$('bZ').value='제2종일반주거지역';
 function zone(){const z=ZONES[$('bZ').value];$('bD').disabled=!z[2];if(!z[2])$('bD').checked=false}
 const m2p=v=>v/PY,pT=v=>`${n0(v)}㎡ (${(+m2p(v).toFixed(1)).toLocaleString('ko-KR')}평)`;
-function bld(){const z=ZONES[$('bZ').value],L=num('bL')*($('bLu').value=='p'?PY:1),C=z[0],F=$('bD').checked&&z[2]?z[2]:z[1],a=L*C/100,f=L*F/100,nw=$('bT').value=='new';
- $('bUw').hidden=!nw;$('bAw').hidden=nw;const area=nw?m2p(f)+num('bU'):num('bA'),k=num('bK'),con=area*k,P=num('bP')*1e4;
+let BCON=0;
+function bld(){const z=ZONES[$('bZ').value],L=num('bL')*($('bLu').value=='p'?PY:1),C=z[0],F=$('bD').checked&&z[2]?z[2]:z[1],a=L*C/100,f=L*F/100,nw=$('bT').value=='new',B=+$('bB').value,U=L*.8*B,su=+$('bS').value;
+ $('bUw').hidden=!nw;$('bSw').hidden=!nw;$('bAw').hidden=nw;const area=nw?m2p(f+U):num('bA'),k=num('bK'),con=area*k,P=num('bP')*1e4;BCON=con;
+ const need=f/su,nd=need<1?0:Math.floor(need)+(need%1>=.5?1:0),cap=Math.floor(U/33);
  $('bO').innerHTML=`<li class="hit">최대 연면적(지상)<strong>${pT(f)}</strong></li>`+li('대지면적',pT(L))+li('건폐율 / 용적률 상한',`${C}% / ${F}%`)+li('최대 건축면적(바닥)',pT(a))+li('대략 층수(지상)',a?'약 '+Math.ceil(f/a-1e-9)+'층':'-')
-  +`<li class="hit" style="margin-top:18px">예상 ${nw?'신축':'대수선'} 공사비<strong>${won(con)}</strong><span>${(+area.toFixed(1)).toLocaleString('ko-KR')}평 × 평당 ${n0(k)}만원${nw&&num('bU')?` (지상 ${(+m2p(f).toFixed(1)).toLocaleString('ko-KR')}평 + 지하 ${num('bU')}평)`:''}</span></li>`
+  +(nw?li(`지하 ${B?B+'개 층':'없음'}`,B?pT(U):'-')+li('지하 포함 총 연면적',pT(f+U)):'')
+  +`<li class="hit" style="margin-top:18px">예상 ${nw?'신축':'대수선'} 공사비<strong>${won(con)}</strong><span>${(+area.toFixed(1)).toLocaleString('ko-KR')}평 × 평당 ${n0(k)}만원${nw&&B?` (지상 ${(+m2p(f).toFixed(1)).toLocaleString('ko-KR')}평 + 지하 ${(+m2p(U).toFixed(1)).toLocaleString('ko-KR')}평)`:''}</span></li>`
+  +(nw?`<li class="hit" style="margin-top:18px">필요 주차대수<strong>${nd}대</strong><span>지상 ${n0(f)}㎡ ÷ ${su}㎡ = ${need.toFixed(2)}대${need<1?' (1대 미만이라 0대)':''}</span></li>`+li('지하에 들어갈 대수(대략, 33㎡당 1대)',B?cap+'대':'지하 없음')+li('판정',!nd?'주차 부담 없음':cap>=nd?`<b style="color:var(--green)">지하로 충분 (여유 ${cap-nd}대)</b>`:`<b style="color:var(--cuT)">${nd-cap}대 부족 → 지상 주차·기계식·필로티 검토</b>`):'')
   +(P?li('매입 총비용(세금·보수 포함)',won(P+costOf(P).add))+li('<b>총 투자비(매입 + 공사)</b>','<b>'+won(P+costOf(P).add+con)+'</b>'):'')}
-$('bZ').addEventListener('input',()=>{zone();bld()});$('bT').addEventListener('input',()=>{$('bK').value=$('bT').value=='new'?1300:700;bld()});for(const i of['bL','bLu','bD','bK','bU','bA','bP'])$(i).addEventListener('input',bld);
+$('bZ').addEventListener('input',()=>{zone();bld()});$('bT').addEventListener('input',()=>{$('bK').value=$('bT').value=='new'?1300:700;bld()});for(const i of['bL','bLu','bD','bK','bB','bS','bA','bP'])$(i).addEventListener('input',bld);
 const PU=[['근린생활시설·숙박',134],['제1종 근생 중 공공시설(주민센터·파출소 등)',200],['업무시설(일반업무)',100],['판매·의료·운동·종교·운수·장례·방송',100],['문화·집회(전시장 등)',100],['문화·집회(공연장·집회장)',100,1],['공공업무',200],['위락시설',67,1],['수련·공장·발전시설',233],['창고',267],['데이터센터',400],['학생용 기숙사',400],['학교',250],['정신·요양·격리병원',200],['외국공관',200],['지식산업센터',200],['그 밖의 건축물',200],['주택·오피스텔 등 (이 계산 제외)',0]];
 const puO=PU.map(([n,u],i)=>`<option value="${i}">${n}${u?` · ${u}㎡당 1대`:''}</option>`).join('');
 function kRow(f='',a='',o=0,n=2){const d=document.createElement('div');d.className='krow';d.innerHTML=`<label>층<input class="kf" value="${f}" placeholder="예: 3층"></label><label>바꾸는 면적(㎡)<input class="ka" type="number" inputmode="decimal" value="${a}"></label><label>지금 용도<select class="ko">${puO}</select></label><label>바꿀 용도<select class="kn">${puO}</select></label><button type="button" class="kd" aria-label="이 줄 지우기">×</button>`;d.querySelector('.ko').value=o;d.querySelector('.kn').value=n;d.querySelector('.kd').onclick=()=>{d.remove();kp()};d.addEventListener('input',kp);$('kR').appendChild(d)}
