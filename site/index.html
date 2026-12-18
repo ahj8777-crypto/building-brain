@@ -187,17 +187,17 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <section class="band" id="cost" data-v="tools"><h2>매입 총비용</h2><p class="lead">매매가에 취득세·중개보수·등기 비용까지 더해 실제로 필요한 돈을 봅니다. 상업용 건물·토지 기준입니다.</p>
 <div class="two"><div class="fields">
 <label>매매가(억원)<input id="cP" type="number" inputmode="decimal" value="100"></label>
-<label>중개보수 요율(%)<input id="cF" type="number" inputmode="decimal" step="0.1" value="0.9"></label>
+<label>중개보수 요율(%)<input id="cFee" type="number" inputmode="decimal" step="0.1" value="0.9"></label>
 <label>등기·법무 등 기타(%)<input id="cE" type="number" inputmode="decimal" step="0.1" value="0.2"></label>
 <label>건축비(억원, 짓지 않으면 0)<input id="cC" type="number" inputmode="decimal" value="0"></label><p class="small" style="margin:-4px 0 0;align-self:end"><button type="button" class="lk" id="cCget">신축 규모 계산의 공사비 넣기</button></p>
 <label class="ck"><input id="cV" type="checkbox" checked> 중개보수 부가세 10% 포함</label>
 <p class="small" style="grid-column:1/-1">취득세 4% · 지방교육세 0.4% · 농어촌특별세 0.2% (합계 4.6%, 비주거용 유상취득 기준). 다가구처럼 주택이 섞인 건물은 주택 수·지역에 따라 세율이 달라지고, 법인이 서울 등 과밀억제권역에서 취득하면 중과될 수 있습니다. 실제 세액은 세무사와 확인하세요.</p></div>
-<ul class="out num" id="cO" aria-live="polite"></ul></div></section>
+<ul class="out num" id="cOut" aria-live="polite"></ul></div></section>
 
 <section class="band" id="yield" data-v="tools" style="background:var(--panel)"><h2>임대 수익률</h2><p class="lead">표면 수익률과, 대출 이자를 뺀 뒤 실제로 넣은 내 돈 대비 수익률을 함께 봅니다.</p>
 <div class="two"><div class="fields">
 <label>매매가(억원)<input id="yP" type="number" inputmode="decimal" value="100"></label>
-<label>임대 보증금 합계(억원)<input id="yB" type="number" inputmode="decimal" value="2"></label>
+<label>임대 보증금 합계(억원)<input id="yDp" type="number" inputmode="decimal" value="2"></label>
 <label>월 임대료 합계(만원)<input id="yR" type="number" inputmode="decimal" value="2000"></label>
 <label>대출(억원)<input id="yL" type="number" inputmode="decimal" value="50"></label>
 <label>대출 금리(연 %)<input id="yI" type="number" inputmode="decimal" step="0.1" value="4.5"></label>
@@ -314,7 +314,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <div class="mg" id="mgL"></div></section>
 <section class="band" id="sales" data-v="sales"><div class="head"><h2>빌딩 매매사례 분석</h2><span class="small" id="sN"></span></div>
 <p class="lead">빌딩브레인이 매주 정리하는 서울 빌딩 매매사례입니다. 실거래가 공개 자료에는 없는 건물명, 정확한 주소, 매수자, 대출, 수익률까지 담았습니다.</p>
-<div class="filters sf"><label>주간<select id="sW"></select></label><label>지역<select id="sG"></select></label><label>매매가<select id="sP"><option value="">전체</option><option value="0-30">30억 이하</option><option value="30-100">30억~100억</option><option value="100-300">100억~300억</option><option value="300-">300억 이상</option></select></label><label>정렬<select id="sO"><option value="w">최신순</option><option value="p">금액 큰 순</option><option value="u">대지 평당가 높은 순</option><option value="y">수익률 높은 순</option></select></label><label>건물명·동 검색<input id="sQ" type="search" placeholder="예: 신사동, 재건축부지"></label></div>
+<div class="filters sf"><label>주간<select id="sfW"></select></label><label>지역<select id="sG"></select></label><label>매매가<select id="sP"><option value="">전체</option><option value="0-30">30억 이하</option><option value="30-100">30억~100억</option><option value="100-300">100억~300억</option><option value="300-">300억 이상</option></select></label><label>정렬<select id="sfO"><option value="w">최신순</option><option value="p">금액 큰 순</option><option value="u">대지 평당가 높은 순</option><option value="y">수익률 높은 순</option></select></label><label>건물명·동 검색<input id="sQ" type="search" placeholder="예: 신사동, 재건축부지"></label></div>
 <div class="sk num" id="sK"></div>
 <div id="smw"><div id="smap" role="region" aria-label="매매사례 위치 지도"></div></div>
 <div id="sL"></div>
@@ -576,13 +576,13 @@ $('hAsk').onclick=()=>ask('sell',{'건물 주소':`${$('hG').value} ${$('hD').va
 
 const li=(k,v)=>`<li><span>${k}</span><b>${v}</b></li>`;
 const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return (e?e.toLocaleString('ko-KR')+'억 ':'')+(r?r.toLocaleString('ko-KR')+'만 ':'')+(m?'원':'0원')},num=i=>+$(i).value||0;
-function costOf(P){const F=num('cF'),E=num('cE'),tax=P*.046,fee=P*F/100,vat=$('cV').checked?fee*.1:0,etc=P*E/100;return{tax,fee,vat,etc,add:tax+fee+vat+etc}}
+function costOf(P){const F=num('cFee'),E=num('cE'),tax=P*.046,fee=P*F/100,vat=$('cV').checked?fee*.1:0,etc=P*E/100;return{tax,fee,vat,etc,add:tax+fee+vat+etc}}
 function cost(){const P=num('cP')*1e4,c=costOf(P),K=num('cC')*1e4;
- $('cO').innerHTML=`<li class="hit">총 필요 자금<strong>${won(P+c.add+K)}</strong>${K?'<span>매매가 + 부대비용 + 건축비</span>':''}</li>`+li('매매가',won(P))+li('취득세 등 세금(4.6%)',won(c.tax))+li('&nbsp;· 취득세 4%',won(P*.04))+li('&nbsp;· 지방교육세 0.4%',won(P*.004))+li('&nbsp;· 농어촌특별세 0.2%',won(P*.002))+li(`중개보수(${num('cF')}%)`,won(c.fee))+($('cV').checked?li('중개보수 부가세',won(c.vat)):'')+li('등기·법무 등 기타',won(c.etc))+li('매매가 외 추가 비용',won(c.add))+li('건축비',K?won(K):'0원 (짓지 않음)');yld();bld()}
-for(const i of['cP','cF','cE','cV','cC'])$(i).addEventListener('input',cost);$('cCget').onclick=()=>{$('cC').value=(+(BCON/1e4).toFixed(2));cost()};
-function yld(){const P=num('yP')*1e4,B=num('yB')*1e4,R=num('yR')*12,L=num('yL')*1e4,I=L*num('yI')/100,ex=$('yC').checked?costOf(P).add:0,E=P-B-L+ex,net=R-I;
+ $('cOut').innerHTML=`<li class="hit">총 필요 자금<strong>${won(P+c.add+K)}</strong>${K?'<span>매매가 + 부대비용 + 건축비</span>':''}</li>`+li('매매가',won(P))+li('취득세 등 세금(4.6%)',won(c.tax))+li('&nbsp;· 취득세 4%',won(P*.04))+li('&nbsp;· 지방교육세 0.4%',won(P*.004))+li('&nbsp;· 농어촌특별세 0.2%',won(P*.002))+li(`중개보수(${num('cFee')}%)`,won(c.fee))+($('cV').checked?li('중개보수 부가세',won(c.vat)):'')+li('등기·법무 등 기타',won(c.etc))+li('매매가 외 추가 비용',won(c.add))+li('건축비',K?won(K):'0원 (짓지 않음)');yld();bld()}
+for(const i of['cP','cFee','cE','cV','cC'])$(i).addEventListener('input',cost);$('cCget').onclick=()=>{$('cC').value=(+(BCON/1e4).toFixed(2));cost()};
+function yld(){const P=num('yP')*1e4,B=num('yDp')*1e4,R=num('yR')*12,L=num('yL')*1e4,I=L*num('yI')/100,ex=$('yC').checked?costOf(P).add:0,E=P-B-L+ex,net=R-I;
  $('yO').innerHTML=`<li class="hit">대출 반영 수익률<strong>${E>0?(net/E*100).toFixed(2)+'%':'계산 불가'}</strong>${net<0?'<span>이자가 임대료보다 많습니다.</span>':''}</li>`+li('표면 수익률',P>B?(R/(P-B)*100).toFixed(2)+'%':'-')+li('연 임대료',won(R))+li('연 대출 이자',won(I))+li('실제 넣은 내 돈',won(E))+li('월 순현금(임대료 − 이자)',won(net/12))}
-for(const i of['yP','yB','yR','yL','yI','yC'])$(i).addEventListener('input',yld);
+for(const i of['yP','yDp','yR','yL','yI','yC'])$(i).addEventListener('input',yld);
 $('bZ').innerHTML=opts(Object.keys(ZONES));$('bZ').value='제2종일반주거지역';
 function zone(){const z=ZONES[$('bZ').value];$('bD').disabled=!z[2];if(!z[2])$('bD').checked=false}
 const m2p=v=>v/PY,pT=v=>`${n0(v)}㎡ (${(+m2p(v).toFixed(1)).toLocaleString('ko-KR')}평)`;
@@ -661,12 +661,12 @@ const eokT=v=>(v>=1e4?(Math.floor(v/1e4)+'조 '+(v%1e4?(+(v%1e4).toFixed(2)).toL
 const lnT=x=>{if(x.ln==null)return '-';if(typeof x.ln=='number'){const e=x.ln/1e4;return `${(+e.toFixed(1)).toLocaleString('ko-KR')}억${x.p?` (매매가의 ${Math.round(e/x.p*100)}%)`:''}${x.bk?' · '+esc(x.bk):''}`}return esc(x.ln)+(x.bk?' · '+esc(x.bk):'')};
 const sgu=x=>x.a.split(' ')[1],sdo=x=>x.a.split(' ')[2];
 fetch('sales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})).then(d=>{SL=d.items||[];SW=d.weeks||[];
- $('sW').innerHTML='<option value="">전체</option>'+SW.map(w=>`<option value="${w}">${wkT(w)} 주간</option>`).join('');
+ $('sfW').innerHTML='<option value="">전체</option>'+SW.map(w=>`<option value="${w}">${wkT(w)} 주간</option>`).join('');
  const gs=[...new Set(SL.map(sgu))].sort((a,b)=>a.localeCompare(b,'ko'));$('sG').innerHTML='<option value="">서울 전체</option>'+gs.map(g=>`<option>${esc(g)}</option>`).join('');slist()});
-function spool(){const w=$('sW').value,g=$('sG').value,fp=rng($('sP').value),q=$('sQ').value.trim();return SL.filter(x=>(!w||x.w==w)&&(!g||sgu(x)==g)&&fp(x.p)&&(!q||(x.n+' '+x.a).includes(q)))}
+function spool(){const w=$('sfW').value,g=$('sG').value,fp=rng($('sP').value),q=$('sQ').value.trim();return SL.filter(x=>(!w||x.w==w)&&(!g||sgu(x)==g)&&fp(x.p)&&(!q||(x.n+' '+x.a).includes(q)))}
 function scard(x,i){const A=x.A?Math.round(x.p*1e4/x.A):null;return`<article class="sc" id="sc${i}" data-i="${i}"><div class="t"><h3>${esc(x.n)}</h3><span class="pr num">${eokT(x.p)}${x.e?'<small style="display:block;font-size:11px;font-weight:500;color:var(--mute);text-align:right">추정가</small>':''}</span></div><p class="ad">${esc(x.a.replace('서울특별시 ','서울 '))}</p><dl class="num">
 ${x.L||x.A?`<dt>대지 / 연면적</dt><dd>${x.L?pyT(x.L):'-'} / ${x.A?pyT(x.A):'-'}</dd>`:''}${x.u?`<dt>대지 평당가</dt><dd><b>${n0(x.u)}만원</b></dd>`:''}${A?`<dt>연면적 평당가</dt><dd>${n0(A)}만원</dd>`:''}${x.y!=null?`<dt>수익률</dt><dd>${x.y}%</dd>`:''}${x.bp?`<dt>건물가 산정시 평당</dt><dd>${n0(x.bp)}만원</dd>`:''}${x.ln!=null?`<dt>대출</dt><dd>${lnT(x)}</dd>`:''}${x.c?`<dt>계약 → 잔금</dt><dd>${x.c.replace(/-/g,'.')} → ${(x.s||'').replace(/-/g,'.')}</dd>`:''}</dl>${x.by?`<p class="by">매수자 <b>${esc(x.by)}</b></p>`:''}</article>`}
-function slist(){const a=spool(),o=$('sO').value,k=(v,t)=>`<div><b>${v}</b><p>${t}</p></div>`,us=a.map(x=>x.u).filter(Boolean),ys=a.map(x=>x.y).filter(v=>v!=null);
+function slist(){const a=spool(),o=$('sfO').value,k=(v,t)=>`<div><b>${v}</b><p>${t}</p></div>`,us=a.map(x=>x.u).filter(Boolean),ys=a.map(x=>x.y).filter(v=>v!=null);
  $('sN').textContent=`${SW.length}주 · ${SL.length}건`;
  $('sK').innerHTML=k(a.length+'건','사례')+k(a.length?eokT(Math.round(a.reduce((t,x)=>t+x.p,0))):'-','거래 총액')+k(us.length?n0(med(us))+'만원':'-','대지 평당가 중앙값')+k(ys.length?med(ys).toFixed(2)+'%':'-','수익률 중앙값');
  const idx=x=>SL.indexOf(x);let h='';
@@ -680,7 +680,7 @@ async function sdraw(){try{await kload();await kgeo()}catch{$('smw').hidden=true
   const el=document.createElement('div');el.className='spin'+(x.p>=300?' big':'');el.textContent=eokT(x.p);el.title=x.n;el.onclick=()=>{const e=$('sc'+i);if(!e)return;for(const q of document.querySelectorAll('.sc.on'))q.classList.remove('on');e.classList.add('on');e.scrollIntoView({behavior:'smooth',block:'center'})};
   const p=new kakao.maps.LatLng(c[0],c[1]);SOV.push(new kakao.maps.CustomOverlay({position:p,content:el,yAnchor:1.2,map:SMAP}));bd.extend(p);n++}
  SMAP.relayout();if(n>1)SMAP.setBounds(bd);else if(n)SMAP.setCenter(bd.getSouthWest())}
-for(const i of['sW','sG','sP','sO'])$(i).addEventListener('input',slist);$('sQ').addEventListener('input',slist);
+for(const i of['sfW','sG','sP','sfO'])$(i).addEventListener('input',slist);$('sQ').addEventListener('input',slist);
 
 // 카카오 지도 (건별 거래 핀)
 const KAKAO_JS='49d998d2cba9fe137da3f811fa626ec3';
