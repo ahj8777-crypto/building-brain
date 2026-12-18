@@ -208,6 +208,13 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <div id="mapw"><div id="lmap" role="region" aria-label="서울 동별 시세 지도"></div><div id="mp"><p class="small">동을 눌러 보세요.</p></div></div>
 <div class="leg" id="leg"></div><p class="small" style="margin-top:8px">동 경계: 도로명주소 전자지도(2015, southkorea/seoul-maps). 배경 지도 © OpenStreetMap 기여자.</p></section>
 
+<section class="band" id="track" data-v="cases" style="background:var(--deep)"><h2>안형준이 직접 계약한 거래</h2>
+<p class="lead">2021년부터 원빌딩에서 계약한 빌딩 매매입니다. 금액은 실제 계약 금액이고, 거래 당사자 보호를 위해 지번은 가렸습니다. 비슷한 건물이 있다면 상담 때 더 자세히 설명드릴게요.</p>
+<div class="four num" id="tk" style="margin-top:24px"></div>
+<div class="filters" style="margin-top:24px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:680px"><label>지역<select id="tG"></select></label><label>구분<select id="tS"><option value="">전체</option><option>매도</option><option>매수</option><option>양측</option></select></label><label>연도<select id="tY"></select></label></div>
+<table class="stack num" style="margin-top:12px"><thead><tr><th>연도</th><th>위치</th><th>맡은 쪽</th><th class="r">매매금액</th><th></th></tr></thead><tbody id="tt"></tbody></table>
+<div class="pg"><button id="tP">이전</button><span id="tN" class="num"></span><button id="tX">다음</button></div></section>
+
 <section class="band" id="cases" data-v="cases"><h2>빌딩 매각사례 분석</h2><p class="lead">직접 진행한 거래를 숫자와 함께 정리합니다. 어떤 건물이 어떤 이유로 그 값에 팔렸는지 보세요.</p>
 <div class="cases" id="cl"></div>
 <p style="margin-top:28px"><a class="go tel" href="#ask" data-ask="sell">내 빌딩 매각 상담하기</a></p></section>
@@ -461,12 +468,24 @@ async function drawMap(){if(!window.L){$('lmap').innerHTML='<p class="small" sty
  $('leg').innerHTML='대지 평당가(최근 12개월)'+ramp.map((c,i)=>`<span><i style="background:${c}"></i> ${i?n0(cut[i-1])+'만원~':'하위'}</span>`).join('')+'<span><i style="background:#2a2826"></i> 거래 1건 이하</span>';
  if(mapDong){let hit=null;GJ.eachLayer(l=>{const p=l.feature.properties;if(p.gu+' '+p.dong==mapDong)hit=l});if(hit){LM.fitBounds(hit.getBounds(),{maxZoom:15});side(mapDong,hit)}mapDong=''}}
 function side(k,l){if(LY)GJ.resetStyle(LY);LY=l;l.setStyle({color:'#f3eee7',weight:3});const a=D.filter(d=>d.g+' '+d.d==k).sort((x,y)=>y.y-x.y),s=dongStat()[k];
- $('mp').innerHTML=`<h3>${esc(k)}</h3><p class="big num" style="font-size:22px;margin-top:6px">${s?`평당 ${n0(s.m)}만원`:'최근 12개월 거래 없음'}</p><p class="small num">3년간 ${a.length}건${s?`, 최근 12개월 ${s.n}건`:''}</p><ol>${a.slice(0,30).map(d=>`<li data-i="${ALL.indexOf(d)}">${ymT(d.y)} · ${esc(jn(d))}${d.J?.n==1?' <span class="jb">대장 일치</span>':''}<br><b>${eok(d.p)}</b> <span class="small">대지 ${n0(d.L/PY)}평, 평당 ${n0(d.u)}만원</span></li>`).join('')}</ol>`}
+ const my=TR.filter(x=>x.r=='서울'&&x.g+' '+x.d==k);$('mp').innerHTML=`<h3>${esc(k)}</h3>${my.length?`<p style="margin-top:6px;color:var(--cu);font-size:14px">안형준 계약 ${my.length}건, 합계 ${eok(my.reduce((t,x)=>t+x.p,0))}</p>`:''}<p class="big num" style="font-size:22px;margin-top:6px">${s?`평당 ${n0(s.m)}만원`:'최근 12개월 거래 없음'}</p><p class="small num">3년간 ${a.length}건${s?`, 최근 12개월 ${s.n}건`:''}</p><ol>${a.slice(0,30).map(d=>`<li data-i="${ALL.indexOf(d)}">${ymT(d.y)} · ${esc(jn(d))}${d.J?.n==1?' <span class="jb">대장 일치</span>':''}<br><b>${eok(d.p)}</b> <span class="small">대지 ${n0(d.L/PY)}평, 평당 ${n0(d.u)}만원</span></li>`).join('')}</ol>`}
 $('mp').addEventListener('click',e=>{const t=e.target.closest('li[data-i]');if(t)deal(ALL[+t.dataset.i])});
 
 // 매각사례 (site/cases.json)
 fetch('cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(c=>{
  $('cl').innerHTML=c.length?c.map(x=>`<article><span class="tag">${esc(x.date||'')} · ${esc(x.area||'')}</span><h3>${esc(x.title)}</h3><dl>${(x.facts||[]).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${x.points?.length?`<ul>${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}</article>`).join(''):'<article><h3>첫 사례를 정리하고 있어요</h3><p class="small">매주 거래 사례를 분석해 올립니다.</p></article>'});
+
+// 계약 실적 (site/track.json, 지번 없음)
+let TR=[],tp=0;
+fetch('track.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{TR=a;if(!a.length){$('track').hidden=true;return}
+ const sum=a.reduce((t,x)=>t+x.p,0),c=k=>a.filter(x=>x.s==k).length;
+ $('tk').innerHTML=[['계약 건수',a.length+'건'],['계약 금액 합계',eok(sum)],['매도 측',c('매도')+c('양측')+'건'],['매수 측',c('매수')+c('양측')+'건']].map(x=>`<div><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+ const gs=[...new Set(a.map(x=>x.r=='서울'?x.g:x.r))].sort((p,q)=>p.localeCompare(q,'ko'));$('tG').innerHTML=opts(gs,'전체');$('tY').innerHTML=opts([...new Set(a.map(x=>x.y))].sort((p,q)=>q-p).map(String),'전체');tlist()});
+function tlist(){const g=$('tG').value,s=$('tS').value,y=$('tY').value,N=innerWidth<=600?8:15,a=TR.filter(x=>(!g||(x.r=='서울'?x.g:x.r)==g)&&(!s||x.s==s)&&(!y||x.y==+y)),P=Math.max(1,Math.ceil(a.length/N));tp=Math.min(tp,P-1);
+ $('tt').innerHTML=a.slice(tp*N,tp*N+N).map(x=>`<tr><td data-l="연도">${x.y}</td><td data-l="위치">${x.r=='서울'?'':esc(x.r)+' '}${esc(x.g)} ${esc(x.d)} ***</td><td data-l="맡은 쪽">${esc(x.s)}</td><td data-l="매매금액" class="r p">${eok(x.p)}</td><td><a href="#ask" data-tr="${esc(x.g+' '+x.d)}" class="small">이 동네 상담</a></td></tr>`).join('')||'<tr><td colspan="5">조건에 맞는 거래가 없습니다.</td></tr>';
+ $('tN').textContent=`${tp+1} / ${P}`;$('tP').disabled=!tp;$('tX').disabled=tp>=P-1}
+for(const i of['tG','tS','tY'])$(i).addEventListener('input',()=>{tp=0;tlist()});$('tP').onclick=()=>{tp--;tlist()};$('tX').onclick=()=>{tp++;tlist()};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tr]');if(a)ask('sell',{'건물 주소':a.dataset.tr})});
 
 // 입사지원
 const JOIN=['이름','연락처','현재 하는 일·경력','공인중개사 자격(있음·준비 중·없음)','일을 시작할 수 있는 시기'];const jv={};
