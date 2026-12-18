@@ -448,7 +448,7 @@ function deal(d){const A=ALL.filter(x=>x.d==d.d&&x.g==d.g&&!x.h==!d.h&&x!==d&&Ma
 $('dX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
 
 // 상담
-const ASK={sell:['매각 상담',['건물 주소','대지면적(평)','희망 금액','보증금과 월세','팔고 싶은 시기','이름과 연락처']],buy:['매입 상담',['지역','예산','쓰임새(사옥, 임대수익 등)','준비된 내 돈','사고 싶은 시기','이름과 연락처']],build:['신축·리모델링 상담',['건물 주소','대지면적(평)','지금 건물 상태','원하는 용도','예산','이름과 연락처']]};
+const ASK={sell:['매각 상담',['건물 주소','대지면적(평)','희망 금액','보증금과 월세','팔고 싶은 시기','이름과 연락처']],buy:['매입 상담',['지역','예산','쓰임새(사옥, 임대수익 등)','준비된 내 돈','사고 싶은 시기','이름과 연락처']]};
 let ak='sell';const saved={};
 function ask(k,fill={}){ak=k;Object.assign(saved,fill);$('aT').textContent=ASK[k][0];$('aK').innerHTML=Object.entries(ASK).map(([i,[n]])=>`<button type="button" data-a="${i}" aria-pressed="${i==k}">${n}</button>`).join('');$('aF').innerHTML=ASK[k][1].map((f,i)=>`<label>${f}<input id="a${i}" data-f="${f}" value="${esc(saved[f]||'')}"></label>`).join('')+`<label style="grid-column:1/-1">더 하실 말씀<textarea id="aM" data-f="내용" rows="4">${esc(saved.내용||'')}</textarea></label>`}
 $('aF').addEventListener('input',e=>{saved[e.target.dataset.f]=e.target.value});$('aK').onclick=e=>{if(e.target.dataset.a)ask(e.target.dataset.a)};
