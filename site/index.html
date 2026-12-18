@@ -222,6 +222,9 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <section class="band" id="join" data-v="join"><h2>원빌딩에서 빌딩 컨설턴트로 함께 일해요</h2>
 <p class="lead">원빌딩부동산중개(주)는 30년 동안 빌딩 매매를 해 온 회사입니다. 안형준 수석팀장 팀은 중개인이 아니라 컨설턴트를 키웁니다. 경력이 없어도 수습 기간에 실제 거래를 옆에서 배웁니다.</p>
 <div class="steps"><div><b>물건 작업</b><p>매물 분석, 기획, 마케팅 자료를 직접 만들어 봅니다.</p></div><div><b>미팅 동행</b><p>매수·매도 고객 미팅에 함께 나가 협상을 봅니다.</p></div><div><b>법무·세무 협업</b><p>법인 절세 구조, 계약 검토 미팅에 동석합니다.</p></div><div><b>팀장으로 성장</b><p>수습교육, 직무교육, 신입팀장 교육으로 이어집니다.</p></div></div>
+<div id="coffee" style="margin-top:40px;background:var(--panel);border-radius:6px;padding:clamp(20px,3vw,32px)">
+<h3 style="font-size:22px">지원 전에, 커피 한 잔 먼저</h3><p class="small" style="margin-top:6px">이력서 없이 30분 이야기해요. 빌딩 중개가 실제로 어떤 일인지, 수습 기간에 무엇을 배우는지 편하게 물어보세요. 신사동 사무실이나 전화 모두 괜찮습니다.</p>
+<form id="cc" style="margin-top:16px"><div class="fields" id="cF"></div><div class="cta" style="margin-top:16px"><button class="go" id="cS">커피챗 신청하기</button><button type="button" id="cM">이메일로 신청</button></div><p class="small" id="cOo" role="status" style="margin-top:10px">적은 내용은 이 사이트에 저장되지 않습니다.</p></form></div>
 <h3 style="margin-top:36px">입사 지원</h3><p class="small" style="margin-top:4px">아래를 채우고 보내면 문자 또는 이메일로 바로 전달됩니다. 이력서는 hjahn@wonbuilding.com으로 보내주세요.</p>
 <form id="jf" style="margin-top:16px"><div class="fields" id="jF"></div><div class="cta" style="margin-top:18px"><button class="go" id="jS">문자로 지원하기</button><button type="button" id="jM">이메일로 지원하기</button></div><p class="small" id="jO" role="status" style="margin-top:12px">적은 내용은 이 사이트에 저장되지 않습니다.</p></form></section>
 
@@ -259,7 +262,7 @@ tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#ffffff0a}.lk{border:0;pad
 <h3>매각·매입, 바로 문의하세요</h3><p class="sm">건물 주소나 원하는 조건만 남겨주시면 검토 후 연락드립니다.</p>
 <div class="me"><span class="av" aria-hidden="true">안</span><div><span style="font-size:13px;color:#c9d2da">원빌딩부동산중개(주) 수석팀장</span><b>안형준</b><a href="tel:010-8784-4935">010-8784-4935</a></div></div>
 <div class="bt"><a class="sell" href="#ask" data-ask="sell">빌딩 매각 상담</a><a class="buy" href="#ask" data-ask="buy">빌딩 매입 상담</a></div>
-<div class="bt two2"><a href="tel:010-8784-4935">전화하기</a><a href="mailto:hjahn@wonbuilding.com">이메일</a></div><a href="#join" style="display:block;margin-top:12px;text-align:center;font-size:14px;color:#e7a86a">함께 일할 컨설턴트를 상시 모집해요 →</a></aside>
+<div class="bt two2"><a href="tel:010-8784-4935">전화하기</a><a href="mailto:hjahn@wonbuilding.com">이메일</a></div><a href="#coffee" style="display:block;margin-top:12px;text-align:center;font-size:14px;color:#e7a86a">컨설턴트 상시 모집 · 커피챗 신청 →</a></aside>
 <button id="qcp" hidden>매각·매입 문의</button>
 <div id="bar"><a href="tel:010-8784-4935">전화하기</a><a class="go" href="#ask">상담 남기기</a></div>
 
@@ -431,7 +434,7 @@ $('aF').addEventListener('input',e=>{saved[e.target.dataset.f]=e.target.value});
 const msg=()=>`[${ASK[ak][0]}]\n`+[...ASK[ak][1],'내용'].filter(f=>saved[f]?.trim()).map(f=>`${f}: ${saved[f].trim()}`).join('\n');
 const copy=async()=>{try{await navigator.clipboard.writeText(msg());$('cO').textContent='복사했습니다. 010-8784-4935 문자나 Threads 메시지에 붙여 보내주세요.'}catch{$('cO').textContent='자동 복사가 막혀 있습니다. 010-8784-4935로 전화 주세요.'}};
 $('aC').onclick=copy;$('aE').onclick=()=>{location.href='mailto:hjahn@wonbuilding.com?subject='+encodeURIComponent('[빌딩브레인] '+ASK[ak][0])+'&body='+encodeURIComponent(msg())};$('cf').onsubmit=e=>{e.preventDefault();if(/Android|iPhone|iPad/i.test(navigator.userAgent)){location.href='sms:01087844935?&body='+encodeURIComponent(msg());$('cO').textContent='문자 앱에서 내용을 확인하고 보내주세요.'}else copy()};
-if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){$('aS').textContent='내용 복사해서 문자 보내기';$('aC').hidden=true;$('jS').textContent='내용 복사하기'}
+if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){$('aS').textContent='내용 복사해서 문자 보내기';$('aC').hidden=true;$('jS').textContent='내용 복사하기';$('cS').textContent='내용 복사해서 문자 보내기'}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a)ask(a.dataset.ask)});
 $('hAsk').onclick=()=>ask('sell',{'건물 주소':`${$('hG').value} ${$('hD').value}`.trim(),'대지면적(평)':$('hL').value});ask('sell');
 
@@ -487,6 +490,16 @@ function tlist(){const g=$('tG').value,s=$('tS').value,y=$('tY').value,N=innerWi
 for(const i of['tG','tS','tY'])$(i).addEventListener('input',()=>{tp=0;tlist()});$('tP').onclick=()=>{tp--;tlist()};$('tX').onclick=()=>{tp++;tlist()};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tr]');if(a)ask('sell',{'건물 주소':a.dataset.tr})});
 
+// 커피챗
+const CC=['이름','연락처','편한 요일·시간','만나는 방식(사무실·전화)'];const cv={};
+$('cF').innerHTML=CC.map(f=>`<label>${f}<input data-f="${f}"></label>`).join('')+'<label style="grid-column:1/-1">궁금한 점<textarea data-f="궁금한 점" rows="3"></textarea></label>';
+$('cF').addEventListener('input',e=>{cv[e.target.dataset.f]=e.target.value});
+const cmsg=()=>'[빌딩브레인 커피챗 신청]\n'+[...CC,'궁금한 점'].filter(f=>cv[f]?.trim()).map(f=>`${f}: ${cv[f].trim()}`).join('\n');
+$('cM').onclick=()=>{location.href='mailto:hjahn@wonbuilding.com?subject='+encodeURIComponent('[커피챗 신청] '+(cv.이름||''))+'&body='+encodeURIComponent(cmsg())};
+$('cc').onsubmit=async e=>{e.preventDefault();if(!cv.이름?.trim()||!cv.연락처?.trim()){$('cOo').textContent='이름과 연락처는 꼭 적어주세요.';return}
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)){location.href='sms:01087844935?&body='+encodeURIComponent(cmsg());$('cOo').textContent='문자 앱에서 확인하고 보내주세요.'}
+ else{try{await navigator.clipboard.writeText(cmsg());$('cOo').textContent='복사했습니다. 010-8784-4935 문자로 보내주세요.'}catch{$('cOo').textContent='hjahn@wonbuilding.com으로 보내주세요.'}}};
+
 // 입사지원
 const JOIN=['이름','연락처','현재 하는 일·경력','공인중개사 자격(있음·준비 중·없음)','일을 시작할 수 있는 시기'];const jv={};
 $('jF').innerHTML=JOIN.map(f=>`<label>${f}<input data-f="${f}"></label>`).join('')+'<label style="grid-column:1/-1">지원 동기<textarea data-f="지원 동기" rows="4"></textarea></label>';
@@ -498,7 +511,7 @@ $('jf').onsubmit=async e=>{e.preventDefault();if(!jv.이름?.trim()||!jv.연락�
  else{try{await navigator.clipboard.writeText(jmsg());$('jO').textContent='복사했습니다. 010-8784-4935 문자나 이메일로 보내주세요.'}catch{$('jO').textContent='hjahn@wonbuilding.com으로 보내주세요.'}}};
 
 // 화면 전환
-const SUB={jF:'join',value:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
+const SUB={coffee:'join',jF:'join',value:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
 function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','market','deals','map','cases','join','tools','insight','ask'].includes(v)?v:'home';
  for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);$('qc').style.visibility=['ask','join','map'].includes(ok)?'hidden':'';if(ok=='map')setTimeout(drawMap,0);for(const a of $('nav').children)a.getAttribute('href')=='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}

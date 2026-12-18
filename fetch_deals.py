@@ -30,9 +30,9 @@ class Fatal(Exception):
 def call(key, kind, code, ym, page):
     q = urllib.parse.urlencode({"serviceKey": key, "LAWD_CD": code, "DEAL_YMD": ym, "pageNo": page, "numOfRows": PAGE})
     why = ""
-    for n in range(4):
+    for n in range(6):
         if n:
-            time.sleep(WAIT * 20 * 2 ** n)
+            time.sleep(min(60, WAIT * 20 * 2 ** n))
         try:
             req = urllib.request.Request(f"{HOST}/{API[kind]}?{q}", headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=40) as r:
@@ -122,4 +122,7 @@ if __name__ == "__main__":
     try:
         main()
     except (Fatal, RuntimeError) as e:
-        sys.exit(f"오류: {e}")
+        if os.path.exists(OUT):  # 일시적인 서버 오류면 기존 자료로 사이트는 계속 배포한다
+            print(f"::warning::이번 수집 실패, 기존 자료 유지: {e}")
+        else:
+            sys.exit(f"오류: {e}")
