@@ -53,7 +53,7 @@ header nav{display:flex;gap:0;margin-left:auto;white-space:nowrap}
 header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px 8px;font-size:15px;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}header nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}[data-v][hidden]{display:none!important}
 </style>
 <div id="note">지금 보이는 거래와 시세는 화면 확인용 예시 데이터입니다. 실제 거래가 아닙니다.</div>
-<header><a href="./" class="logo"><b>빌딩브레인</b><span>Building-brain</span></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#news">뉴스</a><a href="#deals">실거래</a><a href="#sales">매매사례</a><a href="#cases">중개실적</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#magazine">매거진</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
+<header><a href="./" class="logo"><b>빌딩브레인</b><span>Building-brain</span></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#news">뉴스</a><a href="#map">실거래</a><a href="#sales">매매사례</a><a href="#cases">중개실적</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#magazine">매거진</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
 
 <style>
 #home{background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;padding-bottom:0}
@@ -148,7 +148,7 @@ th{font-weight:500;color:var(--mute);font-size:14px;text-align:left;padding:8px}
 tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;color:var(--cuT)}
 .pg{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
 </style>
-<div class="vt" data-v="deals"><a href="#deals" id="vtL">목록으로 보기</a><a href="#map" id="vtM">지도로 보기</a></div>
+<div class="vt" data-v="deals"><a href="#map" id="vtM">지도로 보기</a><a href="#deals" id="vtL">목록으로 보기</a></div>
 <section class="band" id="deals" data-v="deals"><h2>실거래 찾기</h2><p class="lead">거래를 누르면 동네 시세와 비교한 분석을 볼 수 있어요.</p>
 <div class="filters">
 <label>동 이름이나 지번<input id="q" type="search" placeholder="예: 역삼동"></label>
@@ -750,7 +750,7 @@ let VIEW='home';const qcVis=()=>{$('qc').style.visibility=(['ask','join'].includ
 // 화면 전환
 const SUB={coffee:'join',jF:'join',value:'tools',cost:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
 function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','news','magazine','market','deals','map','sales','cases','join','tools','insight','ask'].includes(v)?(v=='map'?'deals':v):'home';
- for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);VIEW=ok;const mv=ok=='deals'&&h=='map';if(ok=='deals'){$('deals').hidden=mv;$('map').hidden=!mv;$('vtL').toggleAttribute('aria-current',!mv);$('vtM').toggleAttribute('aria-current',mv)}qcVis();if(mv)setTimeout(showMap,0);if(ok=='sales')setTimeout(sdraw,0);for(const a of $('nav').children)(a.getAttribute('href')=='./'?'home':a.getAttribute('href').slice(1))==ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);VIEW=ok;const mv=ok=='deals'&&h=='map';if(ok=='deals'){$('deals').hidden=mv;$('map').hidden=!mv;$('vtL').toggleAttribute('aria-current',!mv);$('vtM').toggleAttribute('aria-current',mv)}qcVis();if(mv)setTimeout(showMap,0);if(ok=='sales')setTimeout(sdraw,0);for(const a of $('nav').children)(a.getAttribute('href')=='./'?'home':a.getAttribute('href')=='#map'?'deals':a.getAttribute('href').slice(1))==ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  if(ok=='home'&&location.hash)history.replaceState(null,'',location.pathname+location.search);if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
 
