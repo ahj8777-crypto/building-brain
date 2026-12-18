@@ -42,7 +42,7 @@ header nav{display:flex;gap:0;margin-left:auto;white-space:nowrap}
 header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px 8px;font-size:15px;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}header nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}[data-v][hidden]{display:none!important}
 </style>
 <div id="note">지금 보이는 거래와 시세는 화면 확인용 예시 데이터입니다. 실제 거래가 아닙니다.</div>
-<header><a href="#home"><b>빌딩브레인</b></a><nav class="scroll" id="nav"><a href="#home">홈</a><a href="#market">시세</a><a href="#deals">실거래</a><a href="#map">지도</a><a href="#cases">매각사례</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
+<header><a href="./"><b>빌딩브레인</b></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#market">시세</a><a href="#deals">실거래</a><a href="#map">지도</a><a href="#cases">매각사례</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
 
 <style>
 #home{background:linear-gradient(#131211,#2a2420);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;padding-bottom:0}
@@ -502,8 +502,8 @@ $('jf').onsubmit=async e=>{e.preventDefault();if(!jv.이름?.trim()||!jv.연락�
 // 화면 전환
 const SUB={coffee:'join',jF:'join',value:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
 function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','market','deals','map','cases','join','tools','insight','ask'].includes(v)?v:'home';
- for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);$('qc').style.visibility=['ask','join','map'].includes(ok)?'hidden':'';if(ok=='map')setTimeout(drawMap,0);for(const a of $('nav').children)a.getAttribute('href')=='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
- if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
+ for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);$('qc').style.visibility=['ask','join','map'].includes(ok)?'hidden':'';if(ok=='map')setTimeout(drawMap,0);for(const a of $('nav').children)(a.getAttribute('href')=='./'?'home':a.getAttribute('href').slice(1))==ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ if(ok=='home'&&location.hash)history.replaceState(null,'',location.pathname+location.search);if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 const dec=b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('euc-kr').decode(b)}};
