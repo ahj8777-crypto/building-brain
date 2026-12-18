@@ -191,7 +191,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <div class="two"><form id="cf"><div class="seg" id="aK" role="group" aria-label="상담 종류" style="margin-bottom:20px"></div><div class="fields" id="aF"></div>
 <div class="cta" style="margin-top:18px"><button class="go" id="aS">문자로 보내기</button><button type="button" id="aC">내용 복사하기</button></div>
 <p class="small" id="cO" role="status" style="margin-top:12px">적은 내용은 이 사이트에 저장되지 않고, 보내신 문자로만 전달됩니다.</p></form>
-<div><p style="font-size:21px;font-weight:600">안형준</p><p>원빌딩중개법인 수석팀장, 공인중개사</p>
+<div><p style="font-size:21px;font-weight:600">안형준</p><p>원빌딩부동산중개(주) 수석팀장, 공인중개사</p>
 <p style="margin-top:20px"><a class="go tel" href="tel:010-8784-4935">휴대폰 010-8784-4935</a></p>
 <p style="margin-top:14px">회사 <a href="tel:02-512-0740">02-512-0740</a></p><p style="margin-top:4px">Threads <a href="https://www.threads.com/@building_brain_ahn">@building_brain_ahn</a></p></div></div></section>
 
@@ -203,9 +203,35 @@ dialog{width:min(620px,calc(100vw - 32px));max-height:86vh;background:var(--pane
 tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#ffffff0a}.lk{border:0;padding:0;min-height:0;text-align:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 #bar{display:none}@media(max-width:600px){#bar{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:1fr 1fr;background:var(--deep);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}#bar a{text-align:center;padding:11px;border-radius:4px;border:1px solid var(--line);text-decoration:none}body{padding-bottom:66px}}</style>
 <dialog id="dlg" aria-labelledby="dT"><h2 id="dT" style="font-size:26px"></h2><p class="lead" id="dL"></p><ul class="out num" id="dO" style="margin-top:16px"></ul><h3 style="margin-top:22px">같은 동네, 비슷한 크기 거래</h3><ul class="out num" id="dS" style="margin-top:8px"></ul><div class="cta"><a class="go" href="#ask" id="dA">이런 건물 상담하기</a><button id="dX">닫기</button></div></dialog>
+<style>
+#qc{position:fixed;right:20px;bottom:20px;z-index:7;width:300px;background:#22303f;color:#f3eee7;border-radius:10px;padding:20px;box-shadow:0 12px 40px #0009}
+#qc h3{font-size:19px}#qc .sm{font-size:14px;color:#c9d2da;margin:6px 0 14px}
+#qc .me{display:flex;gap:12px;align-items:center;background:#ffffff12;border:1px solid #ffffff22;border-radius:8px;padding:12px}
+#qc .av{flex:none;width:54px;height:54px;border-radius:8px;background:var(--cu);color:#1b1a19;display:grid;place-items:center;font:700 24px "Noto Serif KR",serif}
+#qc .me b{display:block;font-size:17px}#qc .me a{display:block;color:#e7a86a;font-size:20px;font-weight:700;text-decoration:none;white-space:nowrap}
+#qc .bt{display:grid;gap:8px;margin-top:14px}#qc .bt a{display:block;text-align:center;padding:12px;border-radius:6px;font-weight:700;text-decoration:none}
+#qc .sell{background:#fff;color:#1b1a19}#qc .buy{background:var(--cu);color:#1b1a19}
+#qc .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#qc .two2 a{background:#ffffff1a;color:#f3eee7;font-weight:500}
+#qc .x{position:absolute;top:8px;right:8px;min-height:36px;min-width:36px;padding:0;border:0;color:#c9d2da;font-size:20px}
+#qcp{position:fixed;right:20px;bottom:20px;z-index:7;background:var(--cu);color:#1b1a19;border:0;border-radius:24px;padding:12px 20px;font-weight:700;box-shadow:0 8px 24px #0008}
+#qc[hidden],#qcp[hidden]{display:none}
+@media(max-width:1099px){#qc,#qcp{display:none!important}}
+</style>
+<aside id="qc" aria-label="빠른 문의"><button class="x" id="qcx" aria-label="문의 카드 접기">×</button>
+<h3>매각·매입, 바로 문의하세요</h3><p class="sm">건물 주소나 원하는 조건만 남겨주시면 검토 후 연락드립니다.</p>
+<div class="me"><span class="av" aria-hidden="true">안</span><div><span style="font-size:13px;color:#c9d2da">원빌딩부동산중개(주) 수석팀장</span><b>안형준</b><a href="tel:010-8784-4935">010-8784-4935</a></div></div>
+<div class="bt"><a class="sell" href="#ask" data-ask="sell">빌딩 매각 상담</a><a class="buy" href="#ask" data-ask="buy">빌딩 매입 상담</a></div>
+<div class="bt two2"><a href="tel:010-8784-4935">전화하기</a><a href="sms:01087844935">문자 보내기</a></div></aside>
+<button id="qcp" hidden>매각·매입 문의</button>
 <div id="bar"><a href="tel:010-8784-4935">전화하기</a><a class="go" href="#ask">상담 남기기</a></div>
 
 <footer class="band" style="background:var(--deep);padding-block:32px">
+<style>.biz p{font-size:14px;color:var(--mute);line-height:1.9}.biz b{color:var(--ink)}.biz i{font-style:normal;margin:0 8px;color:var(--line)}</style>
+<div class="biz" style="margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:20px">
+<p><b>빌딩브레인 운영 안형준(개인)</b></p>
+<p><b>원빌딩부동산중개(주)</b><i>·</i>대표이사 신동성<i>·</i>소속공인중개사 안형준<i>·</i>휴대폰 <a href="tel:010-8784-4935">010-8784-4935</a><i>·</i>직통 <a href="tel:02-512-0740">02-512-0740</a></p>
+<p>사업자등록번호 211-88-26141<i>·</i>부동산중개 등록번호 9250-9519<i>·</i>서울특별시 강남구 논현로152길 13(신사동)</p>
+<p>대표전화 02-512-7651<i>·</i>팩스 02-512-8820<i>·</i>이 사이트는 방문자 정보를 저장하지 않습니다. 상담 내용은 보내주신 문자와 전화로만 받습니다.<i>·</i>© 2026 빌딩브레인</p></div>
 <p class="small" id="src"></p>
 <details style="margin-top:14px"><summary style="cursor:pointer;min-height:44px;padding:8px 0">데이터 관리</summary>
 <p class="lead" style="margin:4px 0 14px">국토교통부 실거래가 공개시스템에서 받은 ‘상업·업무용 매매’나 ‘단독·다가구 매매’ CSV를 고르세요. 여러 개를 한꺼번에 골라도 됩니다. 집합건물, 지분거래, 해제된 거래는 빼고 계산합니다. 불러온 자료는 이 브라우저에만 저장됩니다.</p>
@@ -385,10 +411,11 @@ $('bZ').addEventListener('input',()=>{zone();bld()});for(const i of['bL','bC','b
 function park(){const v=i=>(+$('p'+i).value||0)*PY/i,t=v(134)+v(100)+v(67)+v(200),n=Math.floor(t+.5);$('pO').innerHTML=`<li class="hit">필요한 주차<strong>${n}대</strong></li>`+[[134,'근린생활·숙박'],[100,'업무·판매·의료'],[67,'위락'],[200,'그 밖']].filter(([i])=>v(i)).map(([i,k])=>li(k,v(i).toFixed(2)+'대')).join('')+li('합계(0.5 이상이면 1대로 올림)',t.toFixed(2)+'대')}
 for(const i of[134,100,67,200])$('p'+i).addEventListener('input',park);
 
+{const k='bb-qc',set=c=>{$('qc').hidden=c;$('qcp').hidden=!c;try{localStorage.setItem(k,c?'1':'')}catch{}};let c='';try{c=localStorage.getItem(k)}catch{}set(!!c);$('qcx').onclick=()=>set(true);$('qcp').onclick=()=>set(false)}
 // 화면 전환
 const SUB={value:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
 function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','market','deals','tools','insight','ask'].includes(v)?v:'home';
- for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);for(const a of $('nav').children)a.getAttribute('href')=='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);$('qc').style.visibility=ok=='ask'?'hidden':'';for(const a of $('nav').children)a.getAttribute('href')=='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
 
