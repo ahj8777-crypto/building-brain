@@ -14,7 +14,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -25,6 +25,16 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
           if [ "$(TZ=Asia/Seoul date +%u)" = 7 ]; then python3 fetch_deals.py --full; else python3 fetch_deals.py; fi
+      - name: 건축물대장 보관본 불러오기
+        uses: actions/cache@v4
+        with:
+          path: data/bld
+          key: bld-${{ github.run_id }}
+          restore-keys: bld-
+      - name: 지번 확인 (건축물대장과 대조, 상업·업무용만)
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 fetch_jibun.py
       - name: 실데이터가 있는지 확인 (예시 데이터는 배포하지 않음)
         run: |
           [ -f site/deals.csv ] || { echo "::error::실거래 데이터가 없습니다. DATA_GO_KR_KEY 비밀값을 등록하고 다시 실행하세요."; exit 1; }
@@ -32,7 +42,7 @@ jobs:
         run: |
           git config user.name "deal-bot"
           git config user.email "deal-bot@users.noreply.github.com"
-          git add site/deals.csv
+          git add site/deals.csv; [ -f site/jibun.csv ] && git add site/jibun.csv
           git diff --cached --quiet || { git commit -m "실거래 갱신"; git push; }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

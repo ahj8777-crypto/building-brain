@@ -29,18 +29,20 @@ button:hover{border-color:var(--cu)}button:disabled{opacity:.4;cursor:default}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head><body>
 
 <style>
 #note{background:var(--cu);color:#1b1a19;padding:9px 16px;text-align:center;font-size:14px;font-weight:500}
 #note[hidden]{display:none}
 header{position:sticky;top:0;z-index:5;background:var(--deep);display:flex;align-items:center;gap:28px;padding:0 max(16px,calc((100vw - 1240px)/2),4vw);height:60px}
-header b{font:700 20px "Noto Serif KR",serif;white-space:nowrap}
-header nav{display:flex;gap:4px;margin-left:auto;white-space:nowrap}
-header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px;font-size:15px;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}header nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}[data-v][hidden]{display:none!important}
+header>a{flex:none}header b{font:700 20px "Noto Serif KR",serif;white-space:nowrap}
+header nav{display:flex;gap:0;margin-left:auto;white-space:nowrap}
+header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px 8px;font-size:15px;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}header nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}[data-v][hidden]{display:none!important}
 </style>
 <div id="note">지금 보이는 거래와 시세는 화면 확인용 예시 데이터입니다. 실제 거래가 아닙니다.</div>
-<header><a href="#home"><b>빌딩브레인</b></a><nav class="scroll" id="nav"><a href="#home">홈</a><a href="#market">시세</a><a href="#deals">실거래</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#ask">매각·매입 상담</a></nav></header>
+<header><a href="#home"><b>빌딩브레인</b></a><nav class="scroll" id="nav"><a href="#home">홈</a><a href="#market">시세</a><a href="#deals">실거래</a><a href="#map">지도</a><a href="#cases">매각사례</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
 
 <style>
 #home{background:linear-gradient(#131211,#2a2420);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;padding-bottom:0}
@@ -82,7 +84,7 @@ h1{font-size:clamp(32px,4.4vw,52px)}
 #sel p.big{font-size:21px;font-weight:600;margin:2px 0}
 @media(max-width:820px){#top{grid-template-columns:minmax(0,1fr);gap:0}#top>div:first-child{display:contents}#top>div:last-child{order:1}#sel{order:2;margin-top:20px}.keys{gap:8px 24px;margin:18px 0}.keys strong{font-size:22px}}
 </style>
-<section class="band" data-v="market deals" style="background:var(--deep);padding-block:18px"><div class="seg" id="seg" role="group" aria-label="건물 종류" hidden></div></section>
+<section class="band" data-v="market deals map" style="background:var(--deep);padding-block:18px"><div class="seg" id="seg" role="group" aria-label="건물 종류" hidden></div></section>
 <section class="band" id="top" data-v="market">
 <div><h2>서울 빌딩, 지금 평당 얼마에 팔리나</h2>
 <p class="lead">건물이 높을수록 대지 평당가가 높고, 구릿빛이 진할수록 1년 새 많이 올랐어요. 구를 눌러보세요.</p>
@@ -187,13 +189,42 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <p class="small" style="margin-top:20px">상업·업무용 일반건물 기준. 계약 후 30일 안에 신고하므로 최근 달은 건수가 더 늘 수 있습니다.</p></section>
 <section class="band" data-v="insight"><h2>빌딩 거래 기본기</h2><div id="posts" style="margin-top:20px"></div></section>
 
+<style>
+#mapw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;margin-top:20px}
+#lmap{height:min(70vh,640px);border-radius:6px;background:#0e0d0c}
+#mp{background:var(--panel);border-radius:6px;padding:18px;max-height:min(70vh,640px);overflow:auto}
+#mp ol{list-style:none;margin:12px 0 0;padding:0}#mp li{border-top:1px solid var(--line);padding:9px 0;font-size:14px;cursor:pointer}#mp li:hover{color:var(--cu)}
+.leg{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px;flex-wrap:wrap}.leg i{display:inline-block;width:26px;height:12px}
+.leaflet-container{font:inherit}.leaflet-tooltip{font:13px/1.4 "IBM Plex Sans KR",sans-serif}
+@media(max-width:900px){#mapw{grid-template-columns:minmax(0,1fr)}#lmap{height:60vh}#mp{max-height:none}}
+.jb{font-size:12px;color:var(--cu);margin-left:4px;white-space:nowrap}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:24px}
+.cases article{background:var(--panel);border-radius:6px;padding:20px}.cases .tag{font-size:13px;color:var(--cu)}.cases h3{margin:6px 0 10px;font-size:19px}
+.cases dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0}.cases dt{color:var(--mute)}.cases dd{margin:0;text-align:right}
+.cases ul{margin:12px 0 0;padding-left:18px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}.steps div{border-top:3px solid var(--cu);padding-top:12px}.steps b{display:block;font-size:17px;margin-bottom:6px}.steps p{color:var(--mute);font-size:15px}
+</style>
+<section class="band" id="map" data-v="map"><h2>지도로 보는 동네 시세</h2><p class="lead">색이 진할수록 최근 12개월 대지 평당가가 높은 동네예요. 동을 누르면 그 동네 거래가 나옵니다.</p>
+<div id="mapw"><div id="lmap" role="region" aria-label="서울 동별 시세 지도"></div><div id="mp"><p class="small">동을 눌러 보세요.</p></div></div>
+<div class="leg" id="leg"></div><p class="small" style="margin-top:8px">동 경계: 도로명주소 전자지도(2015, southkorea/seoul-maps). 배경 지도 © OpenStreetMap 기여자.</p></section>
+
+<section class="band" id="cases" data-v="cases"><h2>빌딩 매각사례 분석</h2><p class="lead">직접 진행한 거래를 숫자와 함께 정리합니다. 어떤 건물이 어떤 이유로 그 값에 팔렸는지 보세요.</p>
+<div class="cases" id="cl"></div>
+<p style="margin-top:28px"><a class="go tel" href="#ask" data-ask="sell">내 빌딩 매각 상담하기</a></p></section>
+
+<section class="band" id="join" data-v="join"><h2>원빌딩에서 빌딩 컨설턴트로 함께 일해요</h2>
+<p class="lead">원빌딩부동산중개(주)는 30년 동안 빌딩 매매를 해 온 회사입니다. 안형준 수석팀장 팀은 중개인이 아니라 컨설턴트를 키웁니다. 경력이 없어도 수습 기간에 실제 거래를 옆에서 배웁니다.</p>
+<div class="steps"><div><b>물건 작업</b><p>매물 분석, 기획, 마케팅 자료를 직접 만들어 봅니다.</p></div><div><b>미팅 동행</b><p>매수·매도 고객 미팅에 함께 나가 협상을 봅니다.</p></div><div><b>법무·세무 협업</b><p>법인 절세 구조, 계약 검토 미팅에 동석합니다.</p></div><div><b>팀장으로 성장</b><p>수습교육, 직무교육, 신입팀장 교육으로 이어집니다.</p></div></div>
+<h3 style="margin-top:36px">입사 지원</h3><p class="small" style="margin-top:4px">아래를 채우고 보내면 문자 또는 이메일로 바로 전달됩니다. 이력서는 hjahn@wonbuilding.com으로 보내주세요.</p>
+<form id="jf" style="margin-top:16px"><div class="fields" id="jF"></div><div class="cta" style="margin-top:18px"><button class="go" id="jS">문자로 지원하기</button><button type="button" id="jM">이메일로 지원하기</button></div><p class="small" id="jO" role="status" style="margin-top:12px">적은 내용은 이 사이트에 저장되지 않습니다.</p></form></section>
+
 <section class="band" id="ask" data-v="ask"><h2 id="aT">매각 상담</h2><p class="lead">아래를 채우면 문자로 바로 보낼 수 있게 정리해 드려요. 모르는 칸은 비워두셔도 됩니다.</p>
 <div class="two"><form id="cf"><div class="seg" id="aK" role="group" aria-label="상담 종류" style="margin-bottom:20px"></div><div class="fields" id="aF"></div>
-<div class="cta" style="margin-top:18px"><button class="go" id="aS">문자로 보내기</button><button type="button" id="aC">내용 복사하기</button></div>
+<div class="cta" style="margin-top:18px"><button class="go" id="aS">문자로 보내기</button><button type="button" id="aE">이메일로 보내기</button><button type="button" id="aC">내용 복사하기</button></div>
 <p class="small" id="cO" role="status" style="margin-top:12px">적은 내용은 이 사이트에 저장되지 않고, 보내신 문자로만 전달됩니다.</p></form>
 <div><p style="font-size:21px;font-weight:600">안형준</p><p>원빌딩부동산중개(주) 수석팀장, 공인중개사</p>
 <p style="margin-top:20px"><a class="go tel" href="tel:010-8784-4935">휴대폰 010-8784-4935</a></p>
-<p style="margin-top:14px">회사 <a href="tel:02-512-0740">02-512-0740</a></p><p style="margin-top:4px">Threads <a href="https://www.threads.com/@building_brain_ahn">@building_brain_ahn</a></p></div></div></section>
+<p style="margin-top:14px">회사 <a href="tel:02-512-0740">02-512-0740</a></p><p style="margin-top:4px">이메일 <a href="mailto:hjahn@wonbuilding.com">hjahn@wonbuilding.com</a></p><p style="margin-top:4px">Threads <a href="https://www.threads.com/@building_brain_ahn">@building_brain_ahn</a></p></div></div></section>
 
 <section class="band" data-v="home ask" style="background:var(--cu);color:#1b1a19"><h2>숫자 다음은 사람이 봅니다</h2>
 <div class="four ab"><div><b>70건 이상</b><p>6년간 빌딩 매도·매수</p></div><div><b>6,000억 이상</b><p>함께한 거래금액</p></div><div><b>3년 연속</b><p>원빌딩 110클럽(연 10건 이상 계약) 2024~2026</p></div><div><b>직접 투자</b><p>강남 신축, 성수 대수선, 해운대 매입·매각</p></div></div>
@@ -202,7 +233,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 dialog{width:min(620px,calc(100vw - 32px));max-height:86vh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,4vw,34px)}dialog::backdrop{background:#000a}
 tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#ffffff0a}.lk{border:0;padding:0;min-height:0;text-align:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 #bar{display:none}@media(max-width:600px){#bar{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:1fr 1fr;background:var(--deep);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}#bar a{text-align:center;padding:11px;border-radius:4px;border:1px solid var(--line);text-decoration:none}body{padding-bottom:66px}}</style>
-<dialog id="dlg" aria-labelledby="dT"><h2 id="dT" style="font-size:26px"></h2><p class="lead" id="dL"></p><ul class="out num" id="dO" style="margin-top:16px"></ul><h3 style="margin-top:22px">같은 동네, 비슷한 크기 거래</h3><ul class="out num" id="dS" style="margin-top:8px"></ul><div class="cta"><a class="go" href="#ask" id="dA">이런 건물 상담하기</a><button id="dX">닫기</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dT"><h2 id="dT" style="font-size:26px"></h2><p class="lead" id="dL"></p><ul class="out num" id="dO" style="margin-top:16px"></ul><h3 style="margin-top:22px">같은 동네, 비슷한 크기 거래</h3><ul class="out num" id="dS" style="margin-top:8px"></ul><div class="cta"><a class="go" href="#ask" id="dA">이런 건물 상담하기</a><button id="dM">지도에서 보기</button><button id="dX">닫기</button></div></dialog>
 <style>
 #qc{position:fixed;right:20px;bottom:20px;z-index:7;width:300px;background:#22303f;color:#f3eee7;border-radius:10px;padding:20px;box-shadow:0 12px 40px #0009}
 #qc h3{font-size:19px}#qc .sm{font-size:14px;color:#c9d2da;margin:6px 0 14px}
@@ -221,7 +252,7 @@ tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#ffffff0a}.lk{border:0;pad
 <h3>매각·매입, 바로 문의하세요</h3><p class="sm">건물 주소나 원하는 조건만 남겨주시면 검토 후 연락드립니다.</p>
 <div class="me"><span class="av" aria-hidden="true">안</span><div><span style="font-size:13px;color:#c9d2da">원빌딩부동산중개(주) 수석팀장</span><b>안형준</b><a href="tel:010-8784-4935">010-8784-4935</a></div></div>
 <div class="bt"><a class="sell" href="#ask" data-ask="sell">빌딩 매각 상담</a><a class="buy" href="#ask" data-ask="buy">빌딩 매입 상담</a></div>
-<div class="bt two2"><a href="tel:010-8784-4935">전화하기</a><a href="sms:01087844935">문자 보내기</a></div></aside>
+<div class="bt two2"><a href="tel:010-8784-4935">전화하기</a><a href="mailto:hjahn@wonbuilding.com">이메일</a></div><a href="#join" style="display:block;margin-top:12px;text-align:center;font-size:14px;color:#e7a86a">함께 일할 컨설턴트를 상시 모집해요 →</a></aside>
 <button id="qcp" hidden>매각·매입 문의</button>
 <div id="bar"><a href="tel:010-8784-4935">전화하기</a><a class="go" href="#ask">상담 남기기</a></div>
 
@@ -229,7 +260,7 @@ tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#ffffff0a}.lk{border:0;pad
 <style>.biz p{font-size:14px;color:var(--mute);line-height:1.9}.biz b{color:var(--ink)}.biz i{font-style:normal;margin:0 8px;color:var(--line)}</style>
 <div class="biz" style="margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:20px">
 <p><b>빌딩브레인 운영 안형준(개인)</b></p>
-<p><b>원빌딩부동산중개(주)</b><i>·</i>대표이사 신동성<i>·</i>소속공인중개사 안형준<i>·</i>휴대폰 <a href="tel:010-8784-4935">010-8784-4935</a><i>·</i>직통 <a href="tel:02-512-0740">02-512-0740</a></p>
+<p><b>원빌딩부동산중개(주)</b><i>·</i>대표이사 신동성<i>·</i>소속공인중개사 안형준<i>·</i>휴대폰 <a href="tel:010-8784-4935">010-8784-4935</a><i>·</i>직통 <a href="tel:02-512-0740">02-512-0740</a><i>·</i>이메일 <a href="mailto:hjahn@wonbuilding.com">hjahn@wonbuilding.com</a></p>
 <p>사업자등록번호 211-88-26141<i>·</i>부동산중개 등록번호 9250-9519<i>·</i>서울특별시 강남구 논현로152길 13(신사동)</p>
 <p>대표전화 02-512-7651<i>·</i>팩스 02-512-8820<i>·</i>이 사이트는 방문자 정보를 저장하지 않습니다. 상담 내용은 보내주신 문자와 전화로만 받습니다.<i>·</i>© 2026 빌딩브레인</p></div>
 <p class="small" id="src"></p>
@@ -268,7 +299,7 @@ function csv(t){const R=[];let f='',w=[],q=false;for(let i=0;i<t.length;i++){con
  if(f||w.length){w.push(f);R.push(w)}return R}
 function parse(t){const R=csv(t.replace(/^\uFEFF/,'')),h=R.findIndex(r=>r.some(c=>c.trim()=='시군구')&&r.some(c=>c.includes('거래금액')));
  if(h<0)throw Error('‘시군구’와 ‘거래금액’ 열을 찾지 못했습니다. 상업·업무용 매매 CSV가 맞는지 확인해 주세요.');
- const H=R[h].map(c=>c.replace(/\s/g,'')),ix=(...a)=>H.findIndex(c=>a.some(x=>c.includes(x))),I={s:ix('시군구'),t:ix('유형'),j:ix('지번','번지'),z:ix('용도지역'),A:ix('연면적'),L:ix('대지면적'),p:ix('거래금액'),y:ix('계약년월'),sh:ix('지분'),c:ix('건축년도'),x:ix('해제사유')};
+ const H=R[h].map(c=>c.replace(/\s/g,'')),ix=(...a)=>H.findIndex(c=>a.some(x=>c.includes(x))),I={s:ix('시군구'),t:ix('유형'),j:ix('지번','번지'),z:ix('용도지역'),A:ix('연면적'),L:ix('대지면적'),p:ix('거래금액'),y:ix('계약년월'),sh:ix('지분'),c:ix('건축년도'),x:ix('해제사유'),dd:ix('계약일')};
  I.t=H.findIndex(c=>c=='유형'||c=='주택유형');
  if([I.L,I.p,I.y].includes(-1))throw Error('대지면적, 거래금액, 계약년월 열이 필요합니다.');
  const N=v=>parseFloat(String(v??'').replace(/,/g,'')),o=[];
@@ -276,7 +307,7 @@ function parse(t){const R=csv(t.replace(/^\uFEFF/,'')),h=R.findIndex(r=>r.some(c
   if(!a[0]?.startsWith('서울')||!G[short(a[1]||'')])continue;
   if(v('t').includes('집합')||v('sh').includes('지분')||/\d/.test(v('x')))continue;
   const L=N(v('L')),p=N(v('p')),y=parseInt(v('y').replace(/\D/g,'').slice(0,6));if(!(L>0&&p>0&&y>200000))continue;
-  o.push({g:a[1],d:a.slice(2).join(' '),j:v('j'),z:v('z').replace(/지역$/,''),h:/^(단독|다가구)/.test(v('t'))?v('t'):'',L,A:N(v('A'))||0,p,y,c:+v('c')>1900?+v('c'):0})}
+  o.push({g:a[1],d:a.slice(2).join(' '),j:v('j'),z:v('z').replace(/지역$/,''),h:/^(단독|다가구)/.test(v('t'))?v('t'):'',L,A:N(v('A'))||0,p,y,c:+v('c')>1900?+v('c'):0,k:[v('s'),v('j'),v('y'),v('dd'),v('p'),v('L')].join('|')})}
  return o}
 
 let D=[],S={},upd='',ALL=[],KIND='sample',seg='c',cur='강남구',page=0,last=0;
@@ -288,7 +319,7 @@ const opts=(a,all)=>(all?`<option value="">${all}</option>`:'')+a.map(x=>`<optio
 const keep=(e,h)=>{const v=e.value;e.innerHTML=h;if([...e.options].some(o=>o.value==v))e.value=v};
 
 const SEG={c:['상업·업무용',d=>!d.h],h:['단독·다가구',d=>d.h],a:['전체',()=>true]};
-function load(rows,kind){ALL=rows;KIND=kind;last=0;for(const d of ALL){d.u=d.p/(d.L/PY);last=Math.max(last,ym(d.y))}
+function load(rows,kind){ALL=rows;KIND=kind;try{jbApply()}catch{}last=0;for(const d of ALL){d.u=d.p/(d.L/PY);last=Math.max(last,ym(d.y))}
  const both=ALL.some(d=>d.h)&&ALL.some(d=>!d.h);if(!both)seg='a';else if(seg=='a'&&$('seg').hidden)seg='c';$('seg').hidden=!both;show()}
 $('seg').onclick=e=>{const k=e.target.dataset.k;if(k){seg=k;show();$('seg').querySelector(`[data-k=${k}]`).focus()}};
 function show(){const kind=KIND;D=ALL.filter(SEG[seg][1]);$('seg').innerHTML=Object.entries(SEG).map(([k,[n]])=>`<button data-k="${k}" aria-pressed="${k==seg}">${n}</button>`).join('');
@@ -299,7 +330,7 @@ function show(){const kind=KIND;D=ALL.filter(SEG[seg][1]);$('seg').innerHTML=Obj
  $('src').textContent=kind=='sample'?'예시 데이터로 표시 중입니다. 실제 거래가 아니므로 투자나 가격 판단에 쓰지 마세요.':`자료: 국토교통부 실거래가 공개시스템, ${$('seg').hidden?(ALL[0]?.h?'단독·다가구':'상업·업무용'):SEG[seg][0]} 매매 ${n0(D.length)}건, ${end} 계약분까지${upd?`, ${upd} 수집`:''}. 집합건물·해제 거래 제외${D.some(d=>!d.h)?', 상업·업무용은 지분 거래도 제외':''}${D.some(d=>d.h)?'. 단독·다가구는 원자료에 지분 여부와 용도지역이 없음':''}. 참고용이며 법적 효력이 없습니다.`;
  const gs=Object.keys(S).sort((a,b)=>a.localeCompare(b,'ko')),zs=[...new Set(D.map(d=>d.z).filter(Boolean))].sort();
  keep($('fG'),opts(gs,'전체'));keep($('fZ'),opts(zs,'전체'));keep($('vZ'),opts(zs,'상관없음'));const first=!$('vG').value;keep($('vG'),opts(gs));if(first)$('vG').value='강남구';keep($('hG'),opts(gs));if(first)$('hG').value='강남구';
- dongs();hub();city();pick(cur);page=0;list();value()}
+ dongs();hub();city();pick(cur);page=0;list();value();if(LM&&!$('map').hidden)drawMap()}
 
 function city(){const el=$('city'),W=el.clientWidth||600,cw=W/6.15,ch=Math.max(92,Math.min(cw*1.15,122)),bw=cw*.56,dp=cw*.17,ms=Object.values(S).map(s=>s.m||0),mx=Math.max(...ms,1),top=ch-14,H=top+ch*6-ch*.55;
  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H+'px';
@@ -327,14 +358,14 @@ function trend(){const el=$('trend'),W=el.clientWidth,H=290;if(!W||!D.length)ret
  el.innerHTML=`<path d="M0 ${H-34}H${W-60}" stroke="#5b544d"/><path d="${path(A)}" fill="none" stroke="#b5aca1" stroke-width="2"/><path d="${path(B)}" fill="none" stroke="#d98e52" stroke-width="4"/>`+B.map((u,i)=>u==null?'':`<circle cx="${x(i)}" cy="${y(u)}" r="5" fill="#d98e52"><title>${cur} ${ql(i)} 평당 ${n0(u)}만원</title></circle>`).join('')+(b?`<text x="${W-58}" y="${yb+5}" style="fill:#f0a96f;font-weight:600">${cur}</text><text x="${x(b[0])}" y="${y(b[1])-13}" text-anchor="middle">${n0(b[1])}</text>`:'')+(a?`<text x="${W-58}" y="${ya+5}">서울</text>`:'')+`<text x="0" y="${H-12}">${ql(0)}</text><text x="${W-60}" y="${H-12}" text-anchor="end">${ql(q-1)}</text>`}
 
 function list(){const N=innerWidth<=600?6:15,q=$('q').value.trim(),g=$('fG').value,z=$('fZ').value,[lo,hi]=$('fP').value.split('-').map(Number),s=$('fS').value;
- const a=D.filter(d=>(!g||d.g==g)&&(!z||d.z==z)&&d.p/1e4>=lo&&d.p/1e4<hi&&(!q||`${d.g} ${d.d} ${d.j}`.includes(q))).sort({d:(x,y)=>y.y-x.y,a:(x,y)=>y.p-x.p,u:(x,y)=>y.u-x.u,l:(x,y)=>x.u-y.u}[s]),P=Math.max(1,Math.ceil(a.length/N));page=Math.min(page,P-1);
+ const a=D.filter(d=>(!g||d.g==g)&&(!z||d.z==z)&&d.p/1e4>=lo&&d.p/1e4<hi&&(!q||`${d.g} ${d.d} ${jn(d)} ${d.J?.j||''} ${d.J?.nm||''}`.includes(q))).sort({d:(x,y)=>y.y-x.y,a:(x,y)=>y.p-x.p,u:(x,y)=>y.u-x.u,l:(x,y)=>x.u-y.u}[s]),P=Math.max(1,Math.ceil(a.length/N));page=Math.min(page,P-1);
  $('cnt').textContent=a.length?`${n0(a.length)}건, 평당가 중앙값 ${n0(med(a.map(d=>d.u)))}만원`:'조건에 맞는 거래가 없습니다. 금액대나 용도지역을 넓혀보세요.';
  $('tb').innerHTML=a.slice(page*N,page*N+N).map(d=>`<tr data-i="${ALL.indexOf(d)}"><td data-l="계약">${ymT(d.y)}</td><td data-l="위치"><button class="lk">${loc(d)}</button></td><td data-l="용도지역">${esc(d.h||d.z)}</td><td data-l="대지" class="r">${n0(d.L/PY)}평</td><td data-l="연면적" class="r">${d.A?n0(d.A/PY)+'평':''}</td><td data-l="준공" class="r">${d.c||''}</td><td data-l="거래금액" class="r">${eok(d.p)}</td><td data-l="대지 평당가" class="r p">${n0(d.u)}만원</td></tr>`).join('');
  $('pn').textContent=`${page+1} / ${P}`;$('prev').disabled=!page;$('next').disabled=page>=P-1}
 for(const i of['q','fG','fZ','fP','fS'])$(i).addEventListener('input',()=>{page=0;list()});
 $('prev').onclick=()=>{page--;list()};$('next').onclick=()=>{page++;list()};
 
-const loc=d=>`${esc(d.g)} ${esc(d.d)} ${esc(d.j)}`,pool=t=>ALL.filter(d=>t=='h'?d.h:!d.h);
+const jn=d=>d.J?.n==1?d.J.j:d.j,loc=d=>`${esc(d.g)} ${esc(d.d)} ${esc(jn(d))}`+(d.J?`<span class="jb">${d.J.n==1?'대장 일치':'후보 '+d.J.n+'곳'}</span>`:''),pool=t=>ALL.filter(d=>t=='h'?d.h:!d.h);
 const ds=(el,t,g)=>keep(el,opts([...new Set(pool(t).filter(d=>d.g==g).map(d=>d.d))].sort((a,b)=>a.localeCompare(b,'ko')),'구 전체'));
 function dongs(){ds($('vD'),$('vT').value,$('vG').value);ds($('hD'),$('hT').value,$('hG').value)}
 // 조건에 맞는 최근 24개월 거래. 5건보다 적으면 범위를 넓힌다
@@ -379,10 +410,10 @@ $('teaser').innerHTML=POSTS.map(([t,l],i)=>`<a href="#post-${i+1}"><h3>${t}</h3>
 // 거래 분석
 document.addEventListener('click',e=>{const t=e.target.closest('tr[data-i]');if(t)deal(ALL[+t.dataset.i])});
 function deal(d){const A=ALL.filter(x=>x.d==d.d&&x.g==d.g&&!x.h==!d.h&&x!==d&&Math.abs(ym(x.y)-ym(d.y))<=24),ok=A.length>=5,m=ok?med(A.map(x=>x.u)):0,f=ok?d.u/m-1:0;
- $('dT').textContent=`${d.g} ${d.d} ${d.j}`;$('dL').textContent=ok?`대지 평당 ${n0(d.u)}만원으로, 앞뒤 2년 ${d.d} 중앙값 ${n0(m)}만원보다 ${Math.abs(f*100).toFixed(0)}% ${f>=0?'높게':'낮게'} 거래됐습니다.`:'같은 동네에 비교할 거래가 5건보다 적습니다.';
- $('dO').innerHTML=li('계약',ymT(d.y))+li('거래금액',eok(d.p))+li('대지',n0(d.L/PY)+'평')+(d.A?li('연면적',n0(d.A/PY)+'평')+li('연면적 평당가',n0(d.p/(d.A/PY))+'만원')+li('용적률(연면적 ÷ 대지)',n0(d.A/d.L*100)+'%, 지하 포함'):'')+li(d.h?'유형':'용도지역',esc(d.h||d.z||'-'))+li('준공',d.c||'미상');
+ $('dT').textContent=`${d.g} ${d.d} ${jn(d)}`+(d.J?.nm?` ${d.J.nm}`:'');$('dL').textContent=ok?`대지 평당 ${n0(d.u)}만원으로, 앞뒤 2년 ${d.d} 중앙값 ${n0(m)}만원보다 ${Math.abs(f*100).toFixed(0)}% ${f>=0?'높게':'낮게'} 거래됐습니다.`:'같은 동네에 비교할 거래가 5건보다 적습니다.';
+ $('dO').innerHTML=li('계약',ymT(d.y))+li('거래금액',eok(d.p))+li('대지',n0(d.L/PY)+'평')+(d.A?li('연면적',n0(d.A/PY)+'평')+li('연면적 평당가',n0(d.p/(d.A/PY))+'만원')+li('용적률(연면적 ÷ 대지)',n0(d.A/d.L*100)+'%, 지하 포함'):'')+li(d.h?'유형':'용도지역',esc(d.h||d.z||'-'))+li('준공',d.c||'미상')+li('지번',d.J?(d.J.n==1?`${esc(d.J.j)} (건축물대장 면적·준공연도 일치)`:`후보 ${esc(d.J.j)}`):d.h?'주거용이라 동까지만 공개':'원자료에서 가려짐, 대장 일치 필지 없음')+(d.J?.fl?li('대장 기준',`지상 ${d.J.fl}층, ${esc(d.J.u)}`):'');
  $('dS').innerHTML=near(A,d.L/PY).slice(0,3).map(x=>li(`${ymT(x.y)} ${esc(x.j)}, ${n0(x.L/PY)}평`,`${eok(x.p)}, 평당 ${n0(x.u)}만원`)).join('')||'<li>비교할 거래가 없습니다.</li>';
- $('dA').onclick=()=>{$('dlg').close();ask('buy',{지역:`${d.g} ${d.d}`})};$('dlg').showModal();$('dlg').scrollTop=0}
+ $('dA').onclick=()=>{$('dlg').close();ask('buy',{지역:`${d.g} ${d.d}`})};$('dM').onclick=()=>{$('dlg').close();mapDong=d.g+' '+d.d;location.hash='map'};$('dlg').showModal();$('dlg').scrollTop=0}
 $('dX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
 
 // 상담
@@ -392,8 +423,8 @@ function ask(k,fill={}){ak=k;Object.assign(saved,fill);$('aT').textContent=ASK[k
 $('aF').addEventListener('input',e=>{saved[e.target.dataset.f]=e.target.value});$('aK').onclick=e=>{if(e.target.dataset.a)ask(e.target.dataset.a)};
 const msg=()=>`[${ASK[ak][0]}]\n`+[...ASK[ak][1],'내용'].filter(f=>saved[f]?.trim()).map(f=>`${f}: ${saved[f].trim()}`).join('\n');
 const copy=async()=>{try{await navigator.clipboard.writeText(msg());$('cO').textContent='복사했습니다. 010-8784-4935 문자나 Threads 메시지에 붙여 보내주세요.'}catch{$('cO').textContent='자동 복사가 막혀 있습니다. 010-8784-4935로 전화 주세요.'}};
-$('aC').onclick=copy;$('cf').onsubmit=e=>{e.preventDefault();if(/Android|iPhone|iPad/i.test(navigator.userAgent)){location.href='sms:01087844935?&body='+encodeURIComponent(msg());$('cO').textContent='문자 앱에서 내용을 확인하고 보내주세요.'}else copy()};
-if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){$('aS').textContent='내용 복사해서 문자 보내기';$('aC').hidden=true}
+$('aC').onclick=copy;$('aE').onclick=()=>{location.href='mailto:hjahn@wonbuilding.com?subject='+encodeURIComponent('[빌딩브레인] '+ASK[ak][0])+'&body='+encodeURIComponent(msg())};$('cf').onsubmit=e=>{e.preventDefault();if(/Android|iPhone|iPad/i.test(navigator.userAgent)){location.href='sms:01087844935?&body='+encodeURIComponent(msg());$('cO').textContent='문자 앱에서 내용을 확인하고 보내주세요.'}else copy()};
+if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){$('aS').textContent='내용 복사해서 문자 보내기';$('aC').hidden=true;$('jS').textContent='내용 복사하기'}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a)ask(a.dataset.ask)});
 $('hAsk').onclick=()=>ask('sell',{'건물 주소':`${$('hG').value} ${$('hD').value}`.trim(),'대지면적(평)':$('hL').value});ask('sell');
 
@@ -412,10 +443,45 @@ function park(){const v=i=>(+$('p'+i).value||0)*PY/i,t=v(134)+v(100)+v(67)+v(200
 for(const i of[134,100,67,200])$('p'+i).addEventListener('input',park);
 
 {const k='bb-qc',set=c=>{$('qc').hidden=c;$('qcp').hidden=!c;try{localStorage.setItem(k,c?'1':'')}catch{}};let c='';try{c=localStorage.getItem(k)}catch{}set(!!c);$('qcx').onclick=()=>set(true);$('qcp').onclick=()=>set(false)}
+// 지번(건축물대장 대조 결과)
+let JB=null;const jbApply=()=>{if(!JB)return;for(const d of ALL){const x=JB.get(d.k);if(x)d.J=x;else delete d.J}};
+fetch('jibun.csv',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{if(!t)return;JB=new Map();for(const r of csv(t).slice(1))if(r.length>=3)JB.set(r[0],{j:r[1],n:+r[2],nm:r[3]||'',fl:+r[4]||0,u:r[5]||''});jbApply();list()}).catch(()=>{});
+
+// 지도
+let LM=null,GJ=null,GEO=null,mapDong='',LY=null;
+const ramp=['#3a3f44','#5a4a3d','#80583a','#a86437','#d98e52','#f2b98a'];
+function dongStat(){const b={};for(const d of within(D,0,12))(b[d.g+' '+d.d]??=[]).push(d);const o={};for(const k in b)o[k]={m:med(b[k].map(d=>d.u)),n:b[k].length};return o}
+async function drawMap(){if(!window.L){$('lmap').innerHTML='<p class="small" style="padding:20px">지도를 불러오지 못했습니다. 네트워크를 확인해 주세요.</p>';return}
+ if(!GEO){try{GEO=await (await fetch('dong.geojson')).json()}catch{return}}
+ if(!LM){LM=L.map('lmap',{scrollWheelZoom:false,zoomSnap:.5}).setView([37.55,126.99],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LM);LM.on('focus',()=>LM.scrollWheelZoom.enable())}
+ LM.invalidateSize();const st=dongStat(),ms=Object.values(st).filter(s=>s.n>=2).map(s=>s.m).sort((a,b)=>a-b),cut=[.2,.4,.6,.8,.95].map(p=>qt(ms,p));
+ const col=s=>!s||s.n<2?'#2a2826':ramp[cut.filter(c=>s.m>c).length];
+ if(GJ)GJ.remove();GJ=L.geoJSON(GEO,{style:f=>({color:'#1b1a19',weight:1,fillColor:col(st[f.properties.gu+' '+f.properties.dong]),fillOpacity:.72}),
+  onEachFeature:(f,l)=>{const k=f.properties.gu+' '+f.properties.dong,s=st[k];l.bindTooltip(`<b>${esc(k)}</b><br>${s?`평당 ${n0(s.m)}만원 · ${s.n}건`:'최근 12개월 거래 없음'}`,{sticky:true});l.on('click',()=>side(k,l))}}).addTo(LM);
+ $('leg').innerHTML='대지 평당가(최근 12개월)'+ramp.map((c,i)=>`<span><i style="background:${c}"></i> ${i?n0(cut[i-1])+'만원~':'하위'}</span>`).join('')+'<span><i style="background:#2a2826"></i> 거래 1건 이하</span>';
+ if(mapDong){let hit=null;GJ.eachLayer(l=>{const p=l.feature.properties;if(p.gu+' '+p.dong==mapDong)hit=l});if(hit){LM.fitBounds(hit.getBounds(),{maxZoom:15});side(mapDong,hit)}mapDong=''}}
+function side(k,l){if(LY)GJ.resetStyle(LY);LY=l;l.setStyle({color:'#f3eee7',weight:3});const a=D.filter(d=>d.g+' '+d.d==k).sort((x,y)=>y.y-x.y),s=dongStat()[k];
+ $('mp').innerHTML=`<h3>${esc(k)}</h3><p class="big num" style="font-size:22px;margin-top:6px">${s?`평당 ${n0(s.m)}만원`:'최근 12개월 거래 없음'}</p><p class="small num">3년간 ${a.length}건${s?`, 최근 12개월 ${s.n}건`:''}</p><ol>${a.slice(0,30).map(d=>`<li data-i="${ALL.indexOf(d)}">${ymT(d.y)} · ${esc(jn(d))}${d.J?.n==1?' <span class="jb">대장 일치</span>':''}<br><b>${eok(d.p)}</b> <span class="small">대지 ${n0(d.L/PY)}평, 평당 ${n0(d.u)}만원</span></li>`).join('')}</ol>`}
+$('mp').addEventListener('click',e=>{const t=e.target.closest('li[data-i]');if(t)deal(ALL[+t.dataset.i])});
+
+// 매각사례 (site/cases.json)
+fetch('cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(c=>{
+ $('cl').innerHTML=c.length?c.map(x=>`<article><span class="tag">${esc(x.date||'')} · ${esc(x.area||'')}</span><h3>${esc(x.title)}</h3><dl>${(x.facts||[]).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${x.points?.length?`<ul>${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}</article>`).join(''):'<article><h3>첫 사례를 정리하고 있어요</h3><p class="small">매주 거래 사례를 분석해 올립니다.</p></article>'});
+
+// 입사지원
+const JOIN=['이름','연락처','현재 하는 일·경력','공인중개사 자격(있음·준비 중·없음)','일을 시작할 수 있는 시기'];const jv={};
+$('jF').innerHTML=JOIN.map(f=>`<label>${f}<input data-f="${f}"></label>`).join('')+'<label style="grid-column:1/-1">지원 동기<textarea data-f="지원 동기" rows="4"></textarea></label>';
+$('jF').addEventListener('input',e=>{jv[e.target.dataset.f]=e.target.value});
+const jmsg=()=>'[빌딩브레인 입사지원]\n'+[...JOIN,'지원 동기'].filter(f=>jv[f]?.trim()).map(f=>`${f}: ${jv[f].trim()}`).join('\n');
+$('jM').onclick=()=>{location.href='mailto:hjahn@wonbuilding.com?subject='+encodeURIComponent('[입사지원] '+(jv.이름||''))+'&body='+encodeURIComponent(jmsg())};
+$('jf').onsubmit=async e=>{e.preventDefault();if(!jv.이름?.trim()||!jv.연락처?.trim()){$('jO').textContent='이름과 연락처는 꼭 적어주세요.';return}
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)){location.href='sms:01087844935?&body='+encodeURIComponent(jmsg());$('jO').textContent='문자 앱에서 확인하고 보내주세요.'}
+ else{try{await navigator.clipboard.writeText(jmsg());$('jO').textContent='복사했습니다. 010-8784-4935 문자나 이메일로 보내주세요.'}catch{$('jO').textContent='hjahn@wonbuilding.com으로 보내주세요.'}}};
+
 // 화면 전환
-const SUB={value:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
-function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','market','deals','tools','insight','ask'].includes(v)?v:'home';
- for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);$('qc').style.visibility=ok=='ask'?'hidden':'';for(const a of $('nav').children)a.getAttribute('href')=='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+const SUB={jF:'join',value:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
+function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','market','deals','map','cases','join','tools','insight','ask'].includes(v)?v:'home';
+ for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);$('qc').style.visibility=['ask','join','map'].includes(ok)?'hidden':'';if(ok=='map')setTimeout(drawMap,0);for(const a of $('nav').children)a.getAttribute('href')=='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
 
