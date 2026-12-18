@@ -37,12 +37,12 @@ button:hover{border-color:var(--cu)}button:disabled{opacity:.4;cursor:default}
 #note{background:var(--cu);color:#1b1a19;padding:9px 16px;text-align:center;font-size:14px;font-weight:500}
 #note[hidden]{display:none}
 header{position:sticky;top:0;z-index:5;background:var(--deep);display:flex;align-items:center;gap:28px;padding:0 max(16px,calc((100vw - 1240px)/2),4vw);height:60px}
-header>a{flex:none}header b{font:700 20px "Noto Serif KR",serif;white-space:nowrap}
+header>a{flex:none}.logo{display:flex;align-items:baseline;gap:8px;text-decoration:none}.logo span{font-size:13px;letter-spacing:.04em;color:var(--cu);font-weight:600}@media(max-width:900px){.logo span{display:none}}header b{font:700 20px "Noto Serif KR",serif;white-space:nowrap}
 header nav{display:flex;gap:0;margin-left:auto;white-space:nowrap}
 header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px 8px;font-size:15px;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}header nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}[data-v][hidden]{display:none!important}
 </style>
 <div id="note">지금 보이는 거래와 시세는 화면 확인용 예시 데이터입니다. 실제 거래가 아닙니다.</div>
-<header><a href="./"><b>빌딩브레인</b></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#market">시세</a><a href="#deals">실거래</a><a href="#map">지도</a><a href="#cases">매각사례</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
+<header><a href="./" class="logo"><b>빌딩브레인</b><span>Building-brain</span></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#market">시세</a><a href="#deals">실거래</a><a href="#map">지도</a><a href="#cases">매각사례</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#join">입사지원</a><a href="#ask">매각·매입 상담</a></nav></header>
 
 <style>
 #home{background:linear-gradient(#131211,#2a2420);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;padding-bottom:0}
