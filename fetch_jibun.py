@@ -44,6 +44,8 @@ def get(key, code, page):
             d = json.loads(raw)
         except urllib.error.HTTPError as e:
             why = f"HTTP {e.code}"
+            if e.code == 429:
+                raise Fatal("하루 호출 한도(10,000회)를 다 썼습니다. 내일 이어서 받습니다.")
             if e.code in (401, 403):
                 raise Fatal(f"{why}: 건축물대장정보 서비스 활용신청이 아직 승인되지 않았거나 키가 다릅니다.")
             continue
@@ -102,7 +104,7 @@ def load(path):
 def dong(key, code):
     path = os.path.join(CACHE, f"{code}.json")
     old = load(path)
-    if old and time.time() - old["t"] < MAX_AGE:
+    if old and time.time() - old["t"] < MAX_AGE + (int(code[-5:-2]) % 10) * 86400:  # 갱신일을 동마다 흩어 놓는다
         return old["p"]
     items, total, page = [], None, 1
     while total is None or len(items) < total:
@@ -164,10 +166,8 @@ def main():
         with ThreadPoolExecutor(8) as ex:
             for c, ps in zip(order, ex.map(lambda c: dong(key, c), order)):
                 cache[c] = ps
-    except Fatal as e:
-        print(f"::warning::{e} 지번 확인은 건너뛰고 기존 결과를 유지합니다.")
-        if not os.path.exists(OUT):
-            return
+    except (Fatal, RuntimeError) as e:
+        print(f"::warning::{e} 지금까지 받은 건축물대장으로 대조합니다.")
         cache = {c: (load(os.path.join(CACHE, f"{c}.json")) or {}).get("p") for c in order}
     out, one, many = [], 0, 0
     for c, rs in work.items():

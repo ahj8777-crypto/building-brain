@@ -209,11 +209,10 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <div class="leg" id="leg"></div><p class="small" style="margin-top:8px">동 경계: 도로명주소 전자지도(2015, southkorea/seoul-maps). 배경 지도 © OpenStreetMap 기여자.</p></section>
 
 <section class="band" id="track" data-v="cases" style="background:var(--deep)"><h2>중개실적</h2>
-<p class="lead">실제 진행한 거래사례들입니다.</p>
-<style>#tk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}#tk div{border-top:1px solid var(--line);padding-top:12px}#tk span{display:block;font-size:14px;color:var(--mute)}#tk strong{display:block;font-size:clamp(22px,3vw,30px);margin-top:4px}@media(max-width:700px){#tk{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><div class="num" id="tk"></div>
-<div class="filters" style="margin-top:24px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:680px"><label>지역<select id="tG"></select></label><label>구분<select id="tS"><option value="">전체</option><option>매도</option><option>매수</option><option>양측</option></select></label><label>연도<select id="tY"></select></label></div>
-<table class="stack num" style="margin-top:12px"><thead><tr><th>연도</th><th>위치</th><th>맡은 쪽</th><th class="r">매매금액</th><th></th></tr></thead><tbody id="tt"></tbody></table>
-<div class="pg"><button id="tP">이전</button><span id="tN" class="num"></span><button id="tX">다음</button></div></section>
+<p class="lead">실제 진행한 거래사례들입니다.</p><p class="small" style="margin-top:6px">양측 중개는 매도·매수 각각 계산 · 임대 금액은 환산보증금 기준 · 위치는 구·동까지만 공개</p>
+<style>.ty{margin-top:28px;font-size:20px}.ty span{font-size:14px;color:var(--mute);margin-left:6px}.tl{list-style:none;margin:10px 0 0;padding:0}.tl li{display:grid;grid-template-columns:56px minmax(0,1.4fr) minmax(0,1.2fr) 90px 90px;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.tl b{text-align:right;color:var(--cu)}.tt{font-size:13px;border:1px solid var(--cu);color:var(--cu);border-radius:4px;text-align:center;padding:2px 0}.tt.ls{border-color:var(--mute);color:var(--mute)}.ts{color:var(--mute);font-size:14px}.tl a{text-align:right}@media(max-width:700px){.tl li{grid-template-columns:48px minmax(0,1fr) auto;row-gap:2px}.ts{grid-column:2}.tl b{grid-row:1;grid-column:3}.tl a{grid-column:3}}#tk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}#tk div{border-top:1px solid var(--line);padding-top:12px}#tk span{display:block;font-size:14px;color:var(--mute)}#tk strong{display:block;font-size:clamp(22px,3vw,30px);margin-top:4px}@media(max-width:700px){#tk{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><div class="num" id="tk"></div>
+<div class="filters" style="margin-top:24px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:680px"><label>지역<select id="tG"></select></label><label>구분<select id="tS"><option value="">전체</option><option>매도</option><option>매수</option><option>양측</option><option>임대</option></select></label><label>연도<select id="tY"></select></label></div>
+<div id="tt"></div></section>
 
 <section class="band" id="cases" data-v="cases"><h2>빌딩 매각사례 분석</h2><p class="lead">직접 진행한 거래를 숫자와 함께 정리합니다. 어떤 건물이 어떤 이유로 그 값에 팔렸는지 보세요.</p>
 <div class="cases" id="cl"></div>
@@ -236,7 +235,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <p style="margin-top:20px"><a class="go tel" href="tel:010-8784-4935">휴대폰 010-8784-4935</a></p>
 <p style="margin-top:14px">회사 <a href="tel:02-512-0740">02-512-0740</a></p><p style="margin-top:4px">이메일 <a href="mailto:hjahn@wonbuilding.com">hjahn@wonbuilding.com</a></p><p style="margin-top:4px">Threads <a href="https://www.threads.com/@building_brain_ahn">@building_brain_ahn</a></p></div></div></section>
 
-<section class="band" data-v="home ask" style="background:var(--cu);color:#1b1a19"><h2>숫자 다음은 사람이 봅니다</h2>
+<section class="band" data-v="home ask" style="background:var(--cu);color:#1b1a19"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end"><div><h2>숫자 다음은 사람이 봅니다</h2><p style="margin-top:8px">원빌딩부동산중개(주) 수석팀장 안형준</p></div><img src="me-wide.jpg" alt="안형준 수석팀장" width="160" height="200" style="border-radius:6px;object-fit:cover;width:clamp(110px,16vw,160px);height:auto"></div>
 <div class="four ab"><div><b>70건 이상</b><p>6년간 빌딩 매도·매수</p></div><div><b>6,000억 이상</b><p>함께한 거래금액</p></div><div><b>3년 연속</b><p>원빌딩 110클럽(연 10건 이상 계약) 2024~2026</p></div><div><b>직접 투자</b><p>강남 신축, 성수 대수선, 해운대 매입·매각</p></div></div>
 <p style="margin-top:22px;max-width:64ch">사옥, 데이터센터, 재단, 가족법인 거래를 맡아왔습니다. 『빌딩투자는 원빌딩에서 성공한다』를 함께 썼습니다.</p></section>
 <style>.ab b,.ab p{color:#1b1a19!important}.ab div{border-top:1px solid #1b1a1966;padding:16px 0}
@@ -260,7 +259,7 @@ tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#ffffff0a}.lk{border:0;pad
 </style>
 <aside id="qc" aria-label="빠른 문의"><button class="x" id="qcx" aria-label="문의 카드 접기">×</button>
 <h3>매각·매입, 바로 문의하세요</h3><p class="sm">건물 주소나 원하는 조건만 남겨주시면 검토 후 연락드립니다.</p>
-<div class="me"><span class="av" aria-hidden="true">안</span><div><span style="font-size:13px;color:#c9d2da">원빌딩부동산중개(주) 수석팀장</span><b>안형준</b><a href="tel:010-8784-4935">010-8784-4935</a></div></div>
+<div class="me"><img class="av" src="me.jpg" alt="안형준 수석팀장" width="54" height="54" style="object-fit:cover"><div><span style="font-size:13px;color:#c9d2da">원빌딩부동산중개(주) 수석팀장</span><b>안형준</b><a href="tel:010-8784-4935">010-8784-4935</a></div></div>
 <div class="bt"><a class="sell" href="#ask" data-ask="sell">빌딩 매각 상담</a><a class="buy" href="#ask" data-ask="buy">빌딩 매입 상담</a></div>
 <div class="bt two2"><a href="tel:010-8784-4935">전화하기</a><a href="mailto:hjahn@wonbuilding.com">이메일</a></div><a href="#coffee" style="display:block;margin-top:12px;text-align:center;font-size:14px;color:#e7a86a">컨설턴트 상시 모집 · 커피챗 신청 →</a></aside>
 <button id="qcp" hidden>매각·매입 문의</button>
@@ -479,26 +478,16 @@ fetch('cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).t
  $('cl').innerHTML=c.length?c.map(x=>`<article><span class="tag">${esc(x.date||'')} · ${esc(x.area||'')}</span><h3>${esc(x.title)}</h3><dl>${(x.facts||[]).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${x.points?.length?`<ul>${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}</article>`).join(''):'<article><h3>첫 사례를 정리하고 있어요</h3><p class="small">매주 거래 사례를 분석해 올립니다.</p></article>'});
 
 // 계약 실적 (site/track.json, 지번 없음)
-let TR=[],tp=0;
+let TR=[];
+const tside=x=>x.t=='임대'?'임대차 중개':x.s=='양측'?'매도·매수 양측 중개':x.s+' 측 중개';
 fetch('track.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{TR=a;if(!a.length){$('track').hidden=true;return}
- const sum=a.reduce((t,x)=>t+x.p,0),c=k=>a.filter(x=>x.s==k).length;
- $('tk').innerHTML=[['계약 건수',a.length+'건'],['계약 금액 합계',eok(sum)],['매도 측',c('매도')+c('양측')+'건'],['매수 측',c('매수')+c('양측')+'건']].map(x=>`<div><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
- const gs=[...new Set(a.map(x=>x.r=='서울'?x.g:x.r))].sort((p,q)=>p.localeCompare(q,'ko'));$('tG').innerHTML=opts(gs,'전체');$('tY').innerHTML=opts([...new Set(a.map(x=>x.y))].sort((p,q)=>q-p).map(String),'전체');tlist()});
-function tlist(){const g=$('tG').value,s=$('tS').value,y=$('tY').value,N=innerWidth<=600?8:15,a=TR.filter(x=>(!g||(x.r=='서울'?x.g:x.r)==g)&&(!s||x.s==s)&&(!y||x.y==+y)),P=Math.max(1,Math.ceil(a.length/N));tp=Math.min(tp,P-1);
- $('tt').innerHTML=a.slice(tp*N,tp*N+N).map(x=>`<tr><td data-l="연도">${x.y}</td><td data-l="위치">${x.r=='서울'?'':esc(x.r)+' '}${esc(x.g)} ${esc(x.d)} ***</td><td data-l="맡은 쪽">${esc(x.s)}</td><td data-l="매매금액" class="r p">${eok(x.p)}</td><td><a href="#ask" data-tr="${esc(x.g+' '+x.d)}" class="small">이 동네 상담</a></td></tr>`).join('')||'<tr><td colspan="5">조건에 맞는 거래가 없습니다.</td></tr>';
- $('tN').textContent=`${tp+1} / ${P}`;$('tP').disabled=!tp;$('tX').disabled=tp>=P-1}
-for(const i of['tG','tS','tY'])$(i).addEventListener('input',()=>{tp=0;tlist()});$('tP').onclick=()=>{tp--;tlist()};$('tX').onclick=()=>{tp++;tlist()};
+ const n=a.reduce((t,x)=>t+x.n,0),m=a.filter(x=>x.t=='매매').reduce((t,x)=>t+x.n,0);
+ $('tk').innerHTML=[['누적 거래액',(a.reduce((t,x)=>t+x.p*x.n,0)/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1})+'억'],['누적 거래',n+'건'],['매매',m+'건'],['임대',(n-m)+'건']].map(x=>`<div><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+ $('tG').innerHTML=opts([...new Set(a.map(x=>x.r=='서울'?x.g:x.r))].sort((p,q)=>p.localeCompare(q,'ko')),'전체');$('tY').innerHTML=opts([...new Set(a.map(x=>x.y))].sort((p,q)=>q-p).map(String),'전체');tlist()});
+function tlist(){const g=$('tG').value,s=$('tS').value,y=$('tY').value,a=TR.filter(x=>(!g||(x.r=='서울'?x.g:x.r)==g)&&(!s||(s=='임대'?x.t=='임대':x.t=='매매'&&x.s==s))&&(!y||x.y==+y)),ys=[...new Set(a.map(x=>x.y))];
+ $('tt').innerHTML=ys.map(Y=>{const b=a.filter(x=>x.y==Y);return `<h3 class="ty">${Y}년 <span>${b.reduce((t,x)=>t+x.n,0)}건</span></h3><ul class="tl">${b.map(x=>`<li><span class="tt ${x.t=='임대'?'ls':''}">${x.t}</span><span class="tw">${x.r=='서울'?'':esc(x.r)+' '}${esc(x.g)} ${esc(x.d)}</span><span class="ts">${tside(x)}</span><b class="num">${eok(x.p)}</b><a href="#ask" data-tr="${esc(x.g+' '+x.d)}" class="small">이 동네 상담</a></li>`).join('')}</ul>`}).join('')||'<p class="small" style="margin-top:16px">조건에 맞는 거래가 없습니다.</p>'}
+for(const i of['tG','tS','tY'])$(i).addEventListener('input',tlist);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tr]');if(a)ask('sell',{'건물 주소':a.dataset.tr})});
-
-// 커피챗
-const CC=['이름','연락처','편한 요일·시간','만나는 방식(사무실·전화)'];const cv={};
-$('cF').innerHTML=CC.map(f=>`<label>${f}<input data-f="${f}"></label>`).join('')+'<label style="grid-column:1/-1">궁금한 점<textarea data-f="궁금한 점" rows="3"></textarea></label>';
-$('cF').addEventListener('input',e=>{cv[e.target.dataset.f]=e.target.value});
-const cmsg=()=>'[빌딩브레인 커피챗 신청]\n'+[...CC,'궁금한 점'].filter(f=>cv[f]?.trim()).map(f=>`${f}: ${cv[f].trim()}`).join('\n');
-$('cM').onclick=()=>{location.href='mailto:hjahn@wonbuilding.com?subject='+encodeURIComponent('[커피챗 신청] '+(cv.이름||''))+'&body='+encodeURIComponent(cmsg())};
-$('cc').onsubmit=async e=>{e.preventDefault();if(!cv.이름?.trim()||!cv.연락처?.trim()){$('cOo').textContent='이름과 연락처는 꼭 적어주세요.';return}
- if(/Android|iPhone|iPad/i.test(navigator.userAgent)){location.href='sms:01087844935?&body='+encodeURIComponent(cmsg());$('cOo').textContent='문자 앱에서 확인하고 보내주세요.'}
- else{try{await navigator.clipboard.writeText(cmsg());$('cOo').textContent='복사했습니다. 010-8784-4935 문자로 보내주세요.'}catch{$('cOo').textContent='hjahn@wonbuilding.com으로 보내주세요.'}}};
 
 // 입사지원
 const JOIN=['이름','연락처','현재 하는 일·경력','공인중개사 자격(있음·준비 중·없음)','일을 시작할 수 있는 시기'];const jv={};
