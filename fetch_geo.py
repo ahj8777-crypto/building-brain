@@ -54,7 +54,7 @@ def main():
                 want.add(f"{sgg} {r[1]}")
     if os.path.exists(SALES):
         for x in json.load(open(SALES, encoding="utf-8")).get("items", []):
-            want.add(x["a"].split(",")[0].strip())  # 여러 필지면 첫 필지
+            want.add(x["a"].split(",")[0].split(" 외")[0].strip())  # 여러 필지면 첫 필지
     calls = 0
     for q in sorted(want - set(cache)):
         if calls >= BUDGET:

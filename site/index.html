@@ -290,7 +290,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}.steps div{border-top:3px solid var(--cu);padding-top:12px}.steps b{display:block;font-size:17px;margin-bottom:6px}.steps p{color:var(--mute);font-size:15px}
 </style>
 <section class="band" id="map" data-v="deals"><h2>지도로 보는 빌딩 거래</h2><p class="lead">멀리서는 구별 평당가, 가까이 가면 실제 거래 한 건 한 건이 건물 위에 보여요. 핀을 누르면 거래 분석이 열립니다.</p>
-<div class="mf" id="mf"><label>기간<select id="fY"><option value="12">최근 1년</option><option value="36" selected>최근 3년</option><option value="48">2023년부터</option></select></label>
+<div class="mf" id="mf"><label>기간<select id="fY"><option value="12">최근 1년</option><option value="36" selected>최근 3년</option><option value="48">최근 4년</option><option value="240">전체(2006년~)</option></select></label>
 <label>매매가<select id="fP"><option value="">전체</option><option value="0-30">30억 이하</option><option value="30-100">30억~100억</option><option value="100-300">100억~300억</option><option value="300-">300억 이상</option></select></label>
 <label>대지면적<select id="fL"><option value="">전체</option><option value="0-50">50평 이하</option><option value="50-100">50~100평</option><option value="100-200">100~200평</option><option value="200-">200평 이상</option></select></label>
 <label>핀 표시<select id="fV"><option value="p">거래 총액</option><option value="u">대지 평당가</option></select></label>
@@ -498,7 +498,7 @@ for(const i of['hT','hG'])$(i).addEventListener('input',()=>{dongs();quick()});f
 function hub(){const C=pool('c'),h=pool('h'),c=stat(C),b=stat(h),card=(v,t)=>`<a href="#market"><b>${v}</b><p>${t}</p></a>`;
  $('mk').innerHTML=card(c.n?n0(c.m)+'만원':'-','상업·업무용 대지 평당가 중앙값')+card(c.yo==null?'-':pct(c.yo),'상업·업무용 1년 변동')+(b.n?card(n0(b.m)+'만원','단독·다가구 대지 평당가 중앙값'):'')+card(n0(c.n+b.n)+'건','최근 12개월 거래');
  $('nw').innerHTML=[...C].sort((x,y)=>y.y-x.y).slice(0,innerWidth<=600?3:6).map(d=>`<tr data-i="${ALL.indexOf(d)}"><td data-l="계약">${ymT(d.y)}</td><td data-l="위치"><button class="lk">${loc(d)}</button></td><td data-l="대지" class="r">${n0(d.L/PY)}평</td><td data-l="거래금액" class="r">${eok(d.p)}</td><td data-l="대지 평당가" class="r p">${n0(d.u)}만원</td></tr>`).join('');
- const ms=[...new Set(C.map(d=>d.y))].filter(m=>m>=202301).sort((x,y)=>y-x),keepM=picked?$('rM').value:'';$('rM').innerHTML=ms.map(m=>`<option value="${m}">${Math.floor(m/100)}년 ${m%100}월</option>`).join('');$('rM').value=ms.includes(+keepM)?keepM:ms[1]??ms[0];report();quick()}
+ const ms=[...new Set(C.map(d=>d.y))].sort((x,y)=>y-x),keepM=picked?$('rM').value:'';$('rM').innerHTML=ms.map(m=>`<option value="${m}">${Math.floor(m/100)}년 ${m%100}월</option>`).join('');$('rM').value=ms.includes(+keepM)?keepM:ms[1]??ms[0];report();quick()}
 
 function report(){const m=+$('rM').value;if(!m)return;const C=pool('c'),a=C.filter(d=>d.y==m),pm=m%100==1?m-89:m-1,b=C.filter(d=>d.y==pm),y=C.filter(d=>d.y==m-100),u=x=>med(x.map(d=>d.u)),by={};for(const d of a)by[d.g]=(by[d.g]||0)+1;
  const G=Object.entries(by).sort((x,z)=>z[1]-x[1]).slice(0,6),sum=a.reduce((t,d)=>t+d.p,0),big=[...a].sort((x,z)=>z.p-x.p).slice(0,5),k=(v,t)=>`<div><b>${v}</b><p>${t}</p></div>`;
@@ -646,8 +646,8 @@ fetch('sales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{items:[]}).catch((
  $('sW').innerHTML='<option value="">전체</option>'+SW.map(w=>`<option value="${w}">${wkT(w)} 주간</option>`).join('');
  const gs=[...new Set(SL.map(sgu))].sort((a,b)=>a.localeCompare(b,'ko'));$('sG').innerHTML='<option value="">서울 전체</option>'+gs.map(g=>`<option>${esc(g)}</option>`).join('');slist()});
 function spool(){const w=$('sW').value,g=$('sG').value,fp=rng($('sP').value),q=$('sQ').value.trim();return SL.filter(x=>(!w||x.w==w)&&(!g||sgu(x)==g)&&fp(x.p)&&(!q||(x.n+' '+x.a).includes(q)))}
-function scard(x,i){const A=x.A?Math.round(x.p*1e4/x.A):null;return`<article class="sc" id="sc${i}" data-i="${i}"><div class="t"><h3>${esc(x.n)}</h3><span class="pr num">${eokT(x.p)}</span></div><p class="ad">${esc(x.a.replace('서울특별시 ','서울 '))}</p><dl class="num">
-<dt>대지 / 연면적</dt><dd>${pyT(x.L)} / ${x.A?pyT(x.A):'-'}</dd><dt>대지 평당가</dt><dd><b>${x.u?n0(x.u)+'만원':'-'}</b></dd>${A?`<dt>연면적 평당가</dt><dd>${n0(A)}만원</dd>`:''}${x.y!=null?`<dt>수익률</dt><dd>${x.y}%</dd>`:''}${x.bp?`<dt>건물가 산정시 평당</dt><dd>${n0(x.bp)}만원</dd>`:''}<dt>대출</dt><dd>${lnT(x)}</dd><dt>계약 → 잔금</dt><dd>${x.c.replace(/-/g,'.')} → ${x.s.replace(/-/g,'.')}</dd></dl><p class="by">매수자 <b>${esc(x.by)}</b></p></article>`}
+function scard(x,i){const A=x.A?Math.round(x.p*1e4/x.A):null;return`<article class="sc" id="sc${i}" data-i="${i}"><div class="t"><h3>${esc(x.n)}</h3><span class="pr num">${eokT(x.p)}${x.e?'<small style="display:block;font-size:11px;font-weight:500;color:var(--mute);text-align:right">추정가</small>':''}</span></div><p class="ad">${esc(x.a.replace('서울특별시 ','서울 '))}</p><dl class="num">
+${x.L||x.A?`<dt>대지 / 연면적</dt><dd>${x.L?pyT(x.L):'-'} / ${x.A?pyT(x.A):'-'}</dd>`:''}${x.u?`<dt>대지 평당가</dt><dd><b>${n0(x.u)}만원</b></dd>`:''}${A?`<dt>연면적 평당가</dt><dd>${n0(A)}만원</dd>`:''}${x.y!=null?`<dt>수익률</dt><dd>${x.y}%</dd>`:''}${x.bp?`<dt>건물가 산정시 평당</dt><dd>${n0(x.bp)}만원</dd>`:''}${x.ln!=null?`<dt>대출</dt><dd>${lnT(x)}</dd>`:''}${x.c?`<dt>계약 → 잔금</dt><dd>${x.c.replace(/-/g,'.')} → ${(x.s||'').replace(/-/g,'.')}</dd>`:''}</dl>${x.by?`<p class="by">매수자 <b>${esc(x.by)}</b></p>`:''}</article>`}
 function slist(){const a=spool(),o=$('sO').value,k=(v,t)=>`<div><b>${v}</b><p>${t}</p></div>`,us=a.map(x=>x.u).filter(Boolean),ys=a.map(x=>x.y).filter(v=>v!=null);
  $('sN').textContent=`${SW.length}주 · ${SL.length}건`;
  $('sK').innerHTML=k(a.length+'건','사례')+k(a.length?eokT(Math.round(a.reduce((t,x)=>t+x.p,0))):'-','거래 총액')+k(us.length?n0(med(us))+'만원':'-','대지 평당가 중앙값')+k(ys.length?med(ys).toFixed(2)+'%':'-','수익률 중앙값');
@@ -658,7 +658,7 @@ function slist(){const a=spool(),o=$('sO').value,k=(v,t)=>`<div><b>${v}</b><p>${
 async function sdraw(){try{await kload();await kgeo()}catch{$('smw').hidden=true;return}
  if(!SMAP){SMAP=new kakao.maps.Map($('smap'),{center:new kakao.maps.LatLng(37.53,127.0),level:8})}
  for(const o of SOV)o.setMap(null);SOV=[];const bd=new kakao.maps.LatLngBounds();let n=0;
- for(const x of spool()){const i=SL.indexOf(x),k=x.a.split(',')[0].trim();let c=GEOX.get(k);if(!c){const d=DOC[sgu(x)+' '+sdo(x)];if(!d)continue;const j=(i*7919%100)/100-.5;c=[d[0]+j*.003,d[1]+((i*104729%100)/100-.5)*.004]}
+ for(const x of spool()){const i=SL.indexOf(x),k=x.a.split(',')[0].split(' 외')[0].trim();let c=GEOX.get(k);if(!c){const d=DOC[sgu(x)+' '+sdo(x)];if(!d)continue;const j=(i*7919%100)/100-.5;c=[d[0]+j*.003,d[1]+((i*104729%100)/100-.5)*.004]}
   const el=document.createElement('div');el.className='spin'+(x.p>=300?' big':'');el.textContent=eokT(x.p);el.title=x.n;el.onclick=()=>{const e=$('sc'+i);if(!e)return;for(const q of document.querySelectorAll('.sc.on'))q.classList.remove('on');e.classList.add('on');e.scrollIntoView({behavior:'smooth',block:'center'})};
   const p=new kakao.maps.LatLng(c[0],c[1]);SOV.push(new kakao.maps.CustomOverlay({position:p,content:el,yAnchor:1.2,map:SMAP}));bd.extend(p);n++}
  SMAP.relayout();if(n>1)SMAP.setBounds(bd);else if(n)SMAP.setCenter(bd.getSouthWest())}

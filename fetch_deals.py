@@ -1,7 +1,7 @@
 """서울 25개 구 상업업무용·단독다가구 매매 실거래를 공공데이터포털 오픈API로 받아 site/deals.csv에 저장한다.
 인증키는 환경변수 DATA_GO_KR_KEY로만 받는다. 코드나 로그에 남기지 않는다.
 사용: python fetch_deals.py        최근 4개월만 다시 받기 (파일이 없으면 36개월 전부)
-      python fetch_deals.py --full  36개월 전부 다시 받기
+      python fetch_deals.py --full  최근 48개월 다시 받기(그 이전은 유지)
 """
 import csv, os, sys, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -12,7 +12,7 @@ HOST = os.environ.get("API_BASE", "https://apis.data.go.kr/1613000")
 API = {"상업업무용": "RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade", "단독다가구": "RTMSDataSvcSHTrade/getRTMSDataSvcSHTrade"}
 HOUSE = ("단독", "다가구")
 OUT = os.environ.get("OUT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "deals.csv"))
-MONTHS, RECENT, PAGE = 48, 4, 1000  # 2023년 1월부터
+START, RECENT, PAGE, NEWMAX = 200601, 4, 1000, 110  # 2006년 1월부터. 비어 있는 옛 달은 한 번에 NEWMAX개월씩 채운다
 WAIT = float(os.environ.get("WAIT", "0.15"))
 GU = {"11110": "종로구", "11140": "중구", "11170": "용산구", "11200": "성동구", "11215": "광진구", "11230": "동대문구",
       "11260": "중랑구", "11290": "성북구", "11305": "강북구", "11320": "도봉구", "11350": "노원구", "11380": "은평구",
@@ -82,9 +82,11 @@ def main():
         return
     now = datetime.now(timezone(timedelta(hours=9)))
     t = now.year * 12 + now.month - 1
-    allm = [f"{(t - i) // 12}{(t - i) % 12 + 1:02d}" for i in range(MONTHS)]
+    s0 = (START // 100) * 12 + START % 100 - 1
+    allm = [f"{m // 12}{m % 12 + 1:02d}" for m in range(t, s0 - 1, -1)]
     old = []
-    if os.path.exists(OUT) and "--full" not in sys.argv:
+    recent = 48 if "--full" in sys.argv else RECENT  # 일요일엔 최근 4년을 다시 받고, 그 이전 자료는 그대로 둔다
+    if os.path.exists(OUT):
         with open(OUT, encoding="utf-8-sig", newline="") as f:
             old = [r for r in csv.reader(f) if len(r) == len(HEAD) and r[8].isdigit()]
     rows = []
@@ -92,7 +94,8 @@ def main():
         for kind in API:
             had = [r for r in old if (r[1] in HOUSE) == (kind == "단독다가구") and r[8] in allm]
             have = {r[8] for r in had}
-            get, new = [m for i, m in enumerate(allm) if i < RECENT or m not in have], []  # 최근 달 + 아직 없는 달
+            miss = [m for m in allm[recent:] if m not in have][:NEWMAX]  # 최근 쪽부터 빈 달을 채운다
+            get, new = allm[:recent] + miss, []
             try:
                 for ym in get:
                     n = len(new)
