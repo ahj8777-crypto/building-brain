@@ -756,7 +756,7 @@ $('jX').onclick=()=>{location.href='sms:01087844935?&body='+encodeURIComponent(j
  else{try{await navigator.clipboard.writeText(jmsg());$('jO').textContent='복사했습니다. 010-8784-4935 문자나 이메일로 보내주세요.'}catch{$('jO').textContent='hjahn@wonbuilding.com으로 보내주세요.'}}};
 
 // 첫 화면에서는 소개가 문의 역할을 하므로 카드는 스크롤한 뒤에 보인다
-let VIEW='home';const qcVis=()=>{$('qc').style.visibility=(['ask','join'].includes(VIEW)||location.hash=='#map')||(VIEW=='home'&&scrollY<$('pro').offsetHeight-200)?'hidden':''};addEventListener('scroll',qcVis,{passive:true});
+let VIEW='home';const qcVis=()=>{$('qc').style.visibility=(['ask','join','seminar'].includes(VIEW)||location.hash=='#map')||(VIEW=='home'&&scrollY<$('pro').offsetHeight-200)?'hidden':''};addEventListener('scroll',qcVis,{passive:true});
 // 화면 전환
 const SUB={coffee:'join',jF:'join',value:'tools',cost:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
 function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','news','magazine','seminar','market','deals','map','sales','cases','join','tools','insight','ask'].includes(v)?(v=='map'?'deals':v):'home';
