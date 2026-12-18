@@ -36,6 +36,11 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: python3 fetch_jibun.py
+      - name: 지번 좌표 변환 (카카오 주소 검색)
+        if: github.event_name != 'push'
+        env:
+          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+        run: python3 fetch_geo.py
       - name: 건축물대장 보관본 저장 (실패해도 받은 만큼)
         if: always() && github.event_name != 'push' && hashFiles('data/bld/*.json') != ''
         uses: actions/cache/save@v4
@@ -49,7 +54,7 @@ jobs:
         run: |
           git config user.name "deal-bot"
           git config user.email "deal-bot@users.noreply.github.com"
-          git add site/deals.csv; [ -f site/jibun.csv ] && git add site/jibun.csv
+          git add site/deals.csv; [ -f site/jibun.csv ] && git add site/jibun.csv; [ -f site/geo.csv ] && git add site/geo.csv data/geo.json
           git diff --cached --quiet || { git commit -m "실거래 갱신"; git pull --rebase -X theirs origin main && git push; }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

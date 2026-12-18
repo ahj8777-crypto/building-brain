@@ -231,6 +231,10 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 #mp{background:var(--panel);border-radius:6px;padding:18px;max-height:min(70vh,640px);overflow:auto}
 #mp ol{list-style:none;margin:12px 0 0;padding:0}#mp li{border-top:1px solid var(--line);padding:9px 0;font-size:14px;cursor:pointer}#mp li:hover{color:var(--cuT)}
 .leg{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px;flex-wrap:wrap}.leg i{display:inline-block;width:26px;height:12px}
+.mf{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:20px}.mf label{min-width:130px}.mt{display:flex;gap:0;margin-left:auto}.mt button{border-radius:0;min-height:46px;margin-left:-1px;background:#fff}.mt button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kgu{background:#1d1b19;color:#fff;border-radius:6px;padding:5px 10px;font-size:12px;line-height:1.35;text-align:center;box-shadow:0 2px 6px #0003;cursor:pointer;white-space:nowrap}.kgu b{display:block;font-size:14px}.kdo{background:#fff;color:#1d1b19;border:1px solid #1d1b19;border-radius:14px;padding:3px 9px;font-size:12px;white-space:nowrap;cursor:pointer}.kdo b{color:var(--cuT)}
+.kpin{position:relative;background:var(--green);color:#fff;border-radius:5px;padding:4px 8px;font-size:12px;line-height:1.3;text-align:center;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #0004}.kpin b{display:block;font-size:13px}.kpin:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--green)}.kpin.hot{background:var(--cu)}.kpin.hot:after{border-top-color:var(--cu)}.kpin:hover{z-index:9;transform:scale(1.06)}
+@media(max-width:700px){.mt{margin-left:0;width:100%}.mt button{flex:1;padding:8px 4px;font-size:14px}}
 .leaflet-container{font:inherit}.leaflet-tooltip{font:13px/1.4 "IBM Plex Sans KR",sans-serif}
 @media(max-width:900px){#mapw{grid-template-columns:minmax(0,1fr)}#lmap{height:60vh}#mp{max-height:none}}
 .cons{display:grid;gap:8px;margin-top:18px;font-size:14px}.cons label{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}.cons label>*{margin-top:2px}.cons input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--cu)}.cons a{color:var(--cuT)}.cons details{margin:-4px 0 2px 26px;font-size:13px;color:var(--mute)}.cons summary{cursor:pointer;width:max-content}.cons details p{margin-top:4px;background:var(--deep);padding:8px 10px;border-radius:4px}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.jb{font-size:12px;color:var(--green);font-weight:600;margin-left:4px;white-space:nowrap}
@@ -240,9 +244,14 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 .cases ul{margin:12px 0 0;padding-left:18px;font-size:15px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}.steps div{border-top:3px solid var(--cu);padding-top:12px}.steps b{display:block;font-size:17px;margin-bottom:6px}.steps p{color:var(--mute);font-size:15px}
 </style>
-<section class="band" id="map" data-v="map"><h2>지도로 보는 동네 시세</h2><p class="lead">색이 진할수록 최근 12개월 대지 평당가가 높은 동네예요. 동을 누르면 그 동네 거래가 나옵니다.</p>
+<section class="band" id="map" data-v="map"><h2>지도로 보는 빌딩 거래</h2><p class="lead">멀리서는 구별 평당가, 가까이 가면 실제 거래 한 건 한 건이 건물 위에 보여요. 핀을 누르면 거래 분석이 열립니다.</p>
+<div class="mf" id="mf"><label>기간<select id="fY"><option value="12">최근 1년</option><option value="36" selected>최근 3년</option></select></label>
+<label>매매가<select id="fP"><option value="">전체</option><option value="0-30">30억 이하</option><option value="30-100">30억~100억</option><option value="100-300">100억~300억</option><option value="300-">300억 이상</option></select></label>
+<label>대지면적<select id="fL"><option value="">전체</option><option value="0-50">50평 이하</option><option value="50-100">50~100평</option><option value="100-200">100~200평</option><option value="200-">200평 이상</option></select></label>
+<label>표시<select id="fV"><option value="p">총액</option><option value="u">대지 평당가</option></select></label>
+<div class="mt" id="mt"><button type="button" data-m="road" aria-pressed="true">지도</button><button type="button" data-m="sky" aria-pressed="false">스카이뷰</button><button type="button" data-m="cad" aria-pressed="false">지적편집도</button><button type="button" data-m="rv" aria-pressed="false">로드뷰 길</button></div></div>
 <div id="mapw"><div id="lmap" role="region" aria-label="서울 동별 시세 지도"></div><div id="mp"><p class="small">동을 눌러 보세요.</p></div></div>
-<div class="leg" id="leg"></div><p class="small" style="margin-top:8px">동 경계: 도로명주소 전자지도(2015, southkorea/seoul-maps). 배경 지도 © OpenStreetMap 기여자.</p></section>
+<div class="leg" id="leg"></div><p class="small" style="margin-top:8px" id="mnote">자료: 국토교통부 실거래가, 건축물대장. 핀은 실거래의 가려진 지번을 건축물대장의 대지·연면적·준공연도와 맞춰 한 필지로 확정된 상업·업무용 거래만 표시합니다. 단독·다가구는 구·동 단위로만 보여드려요.</p></section>
 
 <section class="band" id="track" data-v="cases" style="background:var(--deep)"><h2>중개실적</h2>
 <p class="lead">실제 진행한 거래사례들입니다.</p><p class="small" style="margin-top:6px">양측 중개는 매도·매수 각각 계산 · 임대 금액은 환산보증금 기준 · 위치는 구·동까지만 공개</p>
@@ -373,7 +382,7 @@ function show(){const kind=KIND;D=ALL.filter(SEG[seg][1]);$('seg').innerHTML=Obj
  $('src').textContent=kind=='sample'?'예시 데이터로 표시 중입니다. 실제 거래가 아니므로 투자나 가격 판단에 쓰지 마세요.':`자료: 국토교통부 실거래가 공개시스템, ${$('seg').hidden?(ALL[0]?.h?'단독·다가구':'상업·업무용'):SEG[seg][0]} 매매 ${n0(D.length)}건, ${end} 계약분까지${upd?`, ${upd} 수집`:''}. 집합건물·해제 거래 제외${D.some(d=>!d.h)?', 상업·업무용은 지분 거래도 제외':''}${D.some(d=>d.h)?'. 단독·다가구는 원자료에 지분 여부와 용도지역이 없음':''}. 참고용이며 법적 효력이 없습니다.`;
  const gs=Object.keys(S).sort((a,b)=>a.localeCompare(b,'ko')),zs=[...new Set(D.map(d=>d.z).filter(Boolean))].sort();
  keep($('fG'),opts(gs,'전체'));keep($('fZ'),opts(zs,'전체'));keep($('vZ'),opts(zs,'상관없음'));const first=!$('vG').value;keep($('vG'),opts(gs));if(first)$('vG').value='강남구';keep($('hG'),opts(gs));if(first)$('hG').value='강남구';
- dongs();hub();city();pick(cur);page=0;list();value();if(LM&&!$('map').hidden)drawMap()}
+ dongs();hub();city();pick(cur);page=0;list();value();if(!$('map').hidden)(KM?kdraw():LM&&drawMap())}
 
 function city(){const el=$('city'),W=el.clientWidth||600,cw=W/6.15,ch=Math.max(92,Math.min(cw*1.15,122)),bw=cw*.56,dp=cw*.17,ms=Object.values(S).map(s=>s.m||0),mx=Math.max(...ms,1),top=ch-14,H=top+ch*6-ch*.55;
  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H+'px';
@@ -511,6 +520,34 @@ $('mp').addEventListener('click',e=>{const t=e.target.closest('li[data-i]');if(t
 fetch('cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(c=>{
  $('cl').innerHTML=c.length?c.map(x=>`<article><span class="tag">${esc(x.date||'')} · ${esc(x.area||'')}</span><h3>${esc(x.title)}</h3><dl>${(x.facts||[]).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${x.points?.length?`<ul>${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}</article>`).join(''):'<article><h3>첫 사례를 정리하고 있어요</h3><p class="small">매주 거래 사례를 분석해 올립니다.</p></article>'});
 
+// 카카오 지도 (건별 거래 핀)
+const KAKAO_JS='49d998d2cba9fe137da3f811fa626ec3';
+let KM=null,KOV=[],GEOX=null,GUC=null,DOC=null,KMT={cad:false,rv:false};
+const kload=()=>new Promise((res,rej)=>{if(window.kakao?.maps?.LatLng)return res();const t=document.createElement('script');t.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey='+KAKAO_JS;t.onload=()=>kakao.maps.load(res);t.onerror=rej;document.head.appendChild(t)});
+async function kgeo(){if(GEOX)return;GEOX=new Map();try{const t=await (await fetch('geo.csv',{cache:'no-cache'})).text();for(const r of csv(t).slice(1))if(r.length>=3)GEOX.set(r[0],[+r[1],+r[2]])}catch{}
+ if(!GEO){try{GEO=await (await fetch('dong.geojson')).json()}catch{GEO={features:[]}}}GUC={};DOC={};
+ for(const f of GEO.features){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const walk=c=>typeof c[0]=='number'?(x0=Math.min(x0,c[0]),x1=Math.max(x1,c[0]),y0=Math.min(y0,c[1]),y1=Math.max(y1,c[1])):c.forEach(walk);walk(f.geometry.coordinates);const p=f.properties,c=[(y0+y1)/2,(x0+x1)/2];DOC[p.gu+' '+p.dong]=c;(GUC[p.gu]??=[]).push(c)}
+ for(const g in GUC){const a=GUC[g];GUC[g]=[a.reduce((t,c)=>t+c[0],0)/a.length,a.reduce((t,c)=>t+c[1],0)/a.length]}}
+const rng=v=>{if(!v)return()=>true;const[a,b]=v.split('-').map(Number);return x=>x>=a&&(!b||x<b)};
+function kpool(){const m=+$('fY').value,fp=rng($('fP').value),fl=rng($('fL').value);return within(D,0,m).filter(d=>fp(d.p/1e4)&&fl(d.L/PY))}
+const kpos=d=>{if(d.J?.n!=1)return null;const g=GEOX.get(`서울특별시 ${d.g} ${d.d} ${d.J.j}`);return g?new kakao.maps.LatLng(g[0],g[1]):null};
+function kov(pos,html,on,z){const el=document.createElement('div');el.innerHTML=html;const n=el.firstChild;if(on)n.onclick=on;const o=new kakao.maps.CustomOverlay({position:pos,content:n,yAnchor:z??1.15,clickable:true});o.setMap(KM);KOV.push(o)}
+function kdraw(){if(!KM)return;for(const o of KOV)o.setMap(null);KOV=[];const lv=KM.getLevel(),b=KM.getBounds(),a=kpool(),V=$('fV').value,stat=x=>V=='u'?'평당 '+n0(med(x.map(d=>d.u)))+'만':eok(med(x.map(d=>d.p)));
+ const tag=(x)=>V=='u'?n0(x.u)+'만/평':eok(x.p);
+ if(lv>=8){const by={};for(const d of a)(by[d.g]??=[]).push(d);for(const g in by)if(GUC[g])kov(new kakao.maps.LatLng(...GUC[g]),`<div class="kgu">${esc(g)}<b>${stat(by[g])}</b>${by[g].length}건</div>`,()=>{KM.setLevel(6,{anchor:new kakao.maps.LatLng(...GUC[g])})},1)}
+ else if(lv>=6){const by={};for(const d of a)(by[d.g+' '+d.d]??=[]).push(d);for(const k in by){const c=DOC[k];if(!c)continue;const ll=new kakao.maps.LatLng(...c);if(!b.contain(ll))continue;kov(ll,`<div class="kdo">${esc(k.split(' ')[1])} <b>${stat(by[k])}</b> · ${by[k].length}건</div>`,()=>{KM.setLevel(4,{anchor:ll});kside(k)},1)}}
+ else{let n=0;const vis=[];for(const d of a){const ll=kpos(d);if(!ll||!b.contain(ll))continue;vis.push(d);if(n++<400)kov(ll,`<div class="kpin${TR.some(t=>t.g==d.g&&t.d==d.d&&Math.round(t.p)==Math.round(d.p))?' hot':''}"><b>${tag(d)}</b>${String(Math.floor(d.y/100)).slice(2)}.${String(d.y%100).padStart(2,'0')}</div>`,()=>deal(d))}
+  kside(null,vis)}
+ $('leg').innerHTML=lv>=8?'구를 누르면 동별로, 동을 누르면 건별 거래가 보여요.':lv>=6?'동을 누르면 그 동네 거래가 건물 위에 표시돼요.':'초록 핀: 건축물대장으로 지번이 확정된 실거래. 숫자는 '+(V=='u'?'대지 평당가':'거래 총액')+', 아래는 계약 연월.'}
+function kside(k,vis){let a=vis||kpool().filter(d=>d.g+' '+d.d==k);a=a.slice().sort((x,y)=>y.y-x.y);const s=k?k:'지금 화면의 거래';
+ $('mp').innerHTML=`<h3>${esc(s)}</h3><p class="small num" style="margin-top:4px">${a.length}건${vis&&!a.length?' · 지번이 확정된 거래가 이 화면에 없어요':''}</p><ol>${a.slice(0,40).map(d=>`<li data-i="${ALL.indexOf(d)}">${ymT(d.y)} · ${esc(d.d)} ${esc(jn(d))}${d.J?.n==1?' <span class="jb">대장 일치</span>':''}<br><b>${eok(d.p)}</b> <span class="small">대지 ${n0(d.L/PY)}평, 평당 ${n0(d.u)}만원</span></li>`).join('')}</ol>`}
+async function drawK(){try{await kload();await kgeo()}catch{KAKAO_OFF=1;return drawMap()}
+ if(!KM){$('lmap').innerHTML='';KM=new kakao.maps.Map($('lmap'),{center:new kakao.maps.LatLng(37.535,127.0),level:8});KM.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);kakao.maps.event.addListener(KM,'idle',kdraw);
+  for(const i of['fY','fP','fL','fV'])$(i).addEventListener('input',kdraw);
+  $('mt').onclick=e=>{const m=e.target.dataset.m;if(!m)return;const T=kakao.maps.MapTypeId;if(m=='road'||m=='sky'){KM.setMapTypeId(m=='road'?T.ROADMAP:T.HYBRID);for(const x of['road','sky'])$('mt').querySelector(`[data-m=${x}]`).setAttribute('aria-pressed',x==m)}else{KMT[m]=!KMT[m];const id=m=='cad'?T.USE_DISTRICT:T.ROADVIEW;KMT[m]?KM.addOverlayMapTypeId(id):KM.removeOverlayMapTypeId(id);e.target.setAttribute('aria-pressed',KMT[m])}}}
+ KM.relayout();if(mapDong&&DOC[mapDong]){KM.setLevel(4);KM.setCenter(new kakao.maps.LatLng(...DOC[mapDong]));kside(mapDong);mapDong=''}kdraw()}
+let KAKAO_OFF=0;const showMap=()=>KAKAO_JS&&!KAKAO_OFF?drawK():drawMap();
+
 // 신청 저장 (구글 시트, Apps Script 웹 앱)
 const LEAD_URL='https://script.google.com/macros/s/AKfycbwF_p5RP_PolsvSVuORewR_L6X2in05DTpFw9gX5OIT6RFevnQAqFLUiBxJbVbhVioH/exec';
 async function lead(k,kind,name,phone,body,out){const o=$(out);
@@ -561,7 +598,7 @@ let VIEW='home';const qcVis=()=>{$('qc').style.visibility=['ask','join','map'].i
 // 화면 전환
 const SUB={coffee:'join',jF:'join',value:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
 function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','market','deals','map','cases','join','tools','insight','ask'].includes(v)?v:'home';
- for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);VIEW=ok;qcVis();if(ok=='map')setTimeout(drawMap,0);for(const a of $('nav').children)(a.getAttribute('href')=='./'?'home':a.getAttribute('href').slice(1))==ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);VIEW=ok;qcVis();if(ok=='map')setTimeout(showMap,0);for(const a of $('nav').children)(a.getAttribute('href')=='./'?'home':a.getAttribute('href').slice(1))==ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  if(ok=='home'&&location.hash)history.replaceState(null,'',location.pathname+location.search);if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
 
