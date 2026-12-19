@@ -96,12 +96,19 @@ def main():
             have = {r[8] for r in had}
             miss = [m for m in allm[recent:] if m not in have][:NEWMAX]  # 최근 쪽부터 빈 달을 채운다
             get, new = allm[:recent] + miss, []
+            failed = set()
             try:
                 for ym in get:
-                    n = len(new)
-                    for got in pool.map(lambda code: month(key, kind, code, ym), GU):
-                        new += got
-                    print(kind, ym, len(new) - n, "건", flush=True)
+                    try:  # 한 달이 서버 오류로 실패해도 그 달만 건너뛰고 나머지는 저장한다
+                        part = []
+                        for got in pool.map(lambda code: month(key, kind, code, ym), GU):
+                            part += got
+                    except RuntimeError as e:
+                        failed.add(ym)
+                        print(f"::warning::{e} 이 달은 기존 자료를 두고 다음에 다시 받습니다.", flush=True)
+                        continue
+                    new += part
+                    print(kind, ym, len(part), "건", flush=True)
             except Fatal as e:
                 if kind == "상업업무용":
                     raise
@@ -110,7 +117,7 @@ def main():
                 continue
             if not new:
                 raise RuntimeError(f"{kind} 거래가 0건이라 기존 파일을 그대로 둡니다.")
-            rows += new + [r for r in had if r[8] not in get]
+            rows += new + [r for r in had if r[8] not in get or r[8] in failed]
     rows.sort(key=lambda r: (r[8], r[9].zfill(2), r[0], r[2]), reverse=True)
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8-sig", newline="") as f:
