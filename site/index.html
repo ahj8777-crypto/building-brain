@@ -65,7 +65,7 @@ h1{font-size:clamp(32px,4.4vw,52px)}h1.ht{font-size:clamp(27px,3.4vw,44px);line-
 @media(max-width:820px){#home{grid-template-columns:minmax(0,1fr)}#home>div:first-child{padding-bottom:0}}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px}.head a{padding:10px 0}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}.duo a{padding:clamp(22px,3vw,40px);text-decoration:none;min-height:190px}.duo a:first-child{background:var(--cu);color:#1b1a19}.duo a:last-child{background:var(--ink);color:#faf7f2}.duo h3{font:700 clamp(22px,2.6vw,32px)/1.25 "Noto Serif KR",serif}.duo p{margin-top:10px}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin-top:20px}.four a{border-top:1px solid var(--line);padding:18px 0;text-decoration:none}.four a:hover{border-color:var(--cu)}.four p{color:var(--mute);margin-top:4px}
+.colist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}.colist a{display:flex;flex-direction:column;gap:8px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit}.colist a:hover{border-color:var(--cu)}.colist .ce{font-size:13px;font-weight:700;color:var(--cu)}.colist h3{font-size:19px;line-height:1.4;margin:0}.colist p{margin:0;font-size:15px;color:var(--mute);line-height:1.6}.colist .ck{display:flex;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}.colist .ck b{display:block;font-size:17px;color:var(--ink)}.colist .ck span{font-size:12px;color:var(--mute)}.colist .cd{font-size:13px;color:var(--mute)}@media(max-width:900px){.colist{grid-template-columns:1fr}}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin-top:20px}.four a{border-top:1px solid var(--line);padding:18px 0;text-decoration:none}.four a:hover{border-color:var(--cu)}.four p{color:var(--mute);margin-top:4px}
 .four b{display:block;font-size:30px;line-height:1.25;color:var(--cu)}
 @media(max-width:820px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.duo{grid-template-columns:minmax(0,1fr)}.duo a{min-height:0}}
 </style>
@@ -105,6 +105,7 @@ h1{font-size:clamp(32px,4.4vw,52px)}h1.ht{font-size:clamp(27px,3.4vw,44px);line-
 <div><svg id="three" role="img" aria-label="가격 범위를 건물 높이로 표시"></svg></div></section>
 <section class="band" data-v="home" style="background:var(--deep)"><h2>팔 때와 살 때, 준비가 다릅니다</h2>
 <div class="duo"><a href="#ask" data-ask="sell"><h3>건물을 팔고 싶어요</h3><p>가격 범위부터 매수자 찾기, 계약까지. 주소와 희망 시기만 알려주시면 검토를 시작합니다.</p></a><a href="#ask" data-ask="buy"><h3>건물을 사고 싶어요</h3><p>예산과 지역, 쓰임새를 알려주세요. 사옥인지 임대수익인지에 따라 볼 물건이 달라집니다.</p></a></div></section>
+<section class="band" data-v="home"><div class="head"><h2>최근 사례 분석</h2><a href="#column">칼럼 전체 보기</a></div><div class="colist" id="coH"></div></section>
 <section class="band" data-v="home"><div class="head"><h2>지금 서울 시장</h2><a href="#market">구별 시세 보기</a></div><div class="four num" id="mk"></div>
 <div class="head" style="margin-top:44px"><h3 style="font-size:21px">새로 신고된 빌딩 거래</h3><a href="#deals">전체 거래 찾기</a></div>
 <table class="stack num" style="margin-top:8px"><thead><tr><th>계약</th><th>위치</th><th class="r">대지</th><th class="r">거래금액</th><th class="r">대지 평당가</th></tr></thead><tbody id="nw"></tbody></table></section>
@@ -314,6 +315,10 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <section class="band" id="magazine" data-v="magazine"><div class="head"><h2>월간 원매거진</h2><label>연도<select id="mgY"></select></label></div>
 <p class="lead">원빌딩이 매달 펴내는 빌딩 전문 매거진입니다. 표지를 누르면 바로 읽을 수 있고, 내려받아 두고 볼 수도 있습니다.</p>
 <div class="mg" id="mgL"></div></section>
+<div class="vt" data-v="sales column"><a href="#sales" id="vtSa">주간 매매사례</a><a href="#column" id="vtCo">사례 분석 칼럼</a></div>
+<section class="band" id="column" data-v="column"><div class="head"><h2>빌딩 매매 사례 분석</h2><span class="small" id="coN"></span></div>
+<p class="small" style="margin-top:4px;max-width:760px">실제로 거래된 서울 빌딩 한 건을 골라 국토교통부 실거래와 주변 거래로 가격을 풀어 봅니다. 매주 월·목요일에 안형준 수석이 올립니다.</p>
+<div class="colist" id="coL"></div></section>
 <section class="band" id="sales" data-v="sales"><div class="head"><h2>빌딩 매매사례 분석</h2><span class="small" id="sN"></span></div>
 <p class="lead">빌딩브레인이 매주 정리하는 서울 빌딩 매매사례입니다. 실거래가 공개 자료에는 없는 건물명, 정확한 주소, 매수자, 대출, 수익률까지 담았습니다.</p>
 <div class="filters sf"><label>주간<select id="sfW"></select></label><label>지역<select id="sG"></select></label><label>매매가<select id="sP"><option value="">전체</option><option value="0-30">30억 이하</option><option value="30-100">30억~100억</option><option value="100-300">100억~300억</option><option value="300-">300억 이상</option></select></label><label>정렬<select id="sfO"><option value="w">최신순</option><option value="p">금액 큰 순</option><option value="u">대지 평당가 높은 순</option><option value="y">수익률 높은 순</option></select></label><label>건물명·동 검색<input id="sQ" type="search" placeholder="예: 신사동, 재건축부지"></label></div>
@@ -762,11 +767,15 @@ $('jX').onclick=()=>{location.href='sms:01087844935?&body='+encodeURIComponent(j
 let VIEW='home';const qcVis=()=>{$('qc').style.visibility=(['ask','join','seminar'].includes(VIEW)||location.hash=='#map')||(VIEW=='home'&&scrollY<$('pro').offsetHeight-200)?'hidden':''};addEventListener('scroll',qcVis,{passive:true});
 // 화면 전환
 const SUB={coffee:'join',jF:'join',value:'tools',cost:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
-function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','news','magazine','seminar','market','deals','map','sales','cases','join','tools','insight','ask'].includes(v)?(v=='map'?'deals':v):'home';
- for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);VIEW=ok;const mv=ok=='deals'&&h=='map';if(ok=='deals'){$('deals').hidden=mv;$('map').hidden=!mv;$('vtL').toggleAttribute('aria-current',!mv);$('vtM').toggleAttribute('aria-current',mv)}qcVis();if(mv)setTimeout(showMap,0);if(ok=='sales')setTimeout(sdraw,0);if(ok=='seminar'||ok=='join'){$('vtS').toggleAttribute('aria-current',ok=='seminar');$('vtJ').toggleAttribute('aria-current',ok=='join')}for(const a of $('nav').children)(a.getAttribute('href')=='./'?'home':a.getAttribute('href')=='#map'?'deals':a.getAttribute('href').slice(1))==ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
- {const w=$('nav').querySelector('.nwk');if(ok=='join')w.setAttribute('aria-current','page')}
+function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','news','magazine','seminar','market','deals','map','sales','column','cases','join','tools','insight','ask'].includes(v)?(v=='map'?'deals':v):'home';
+ for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);VIEW=ok;const mv=ok=='deals'&&h=='map';if(ok=='deals'){$('deals').hidden=mv;$('map').hidden=!mv;$('vtL').toggleAttribute('aria-current',!mv);$('vtM').toggleAttribute('aria-current',mv)}qcVis();if(mv)setTimeout(showMap,0);if(ok=='sales')setTimeout(sdraw,0);if(ok=='sales'||ok=='column'){$('vtSa').toggleAttribute('aria-current',ok=='sales');$('vtCo').toggleAttribute('aria-current',ok=='column')}if(ok=='seminar'||ok=='join'){$('vtS').toggleAttribute('aria-current',ok=='seminar');$('vtJ').toggleAttribute('aria-current',ok=='join')}for(const a of $('nav').children)(a.getAttribute('href')=='./'?'home':a.getAttribute('href')=='#map'?'deals':a.getAttribute('href').slice(1))==ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ {const w=$('nav').querySelector('.nwk');if(ok=='join')w.setAttribute('aria-current','page');if(ok=='column')$('nav').querySelector('a[href="#sales"]').setAttribute('aria-current','page')}
  if(ok=='home'&&location.hash)history.replaceState(null,'',location.pathname+location.search);if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
+// 사례 분석 칼럼 (columns.json, 매주 월·목)
+fetch('columns.json?v='+Date.now()).then(r=>r.ok?r.json():[]).then(C=>{const card=c=>`<a href="column/${c.slug}.html"><span class="ce">${esc(c.eyebrow)}</span><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p><div class="ck">${(c.kpi||[]).map(k=>`<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div><span class="cd">${c.date.replace(/-/g,'.')} · 안형준</span></a>`;
+ $('coL').innerHTML=C.map(card).join('')||'<p class="small">첫 글을 준비하고 있습니다.</p>';$('coN').textContent=C.length?C.length+'편':'';$('coH').innerHTML=C.slice(0,3).map(card).join('');if(!C.length)$('coH').closest('section').hidden=true}).catch(()=>{});
+
 
 const dec=b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('euc-kr').decode(b)}};
 $('file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;try{const seen=new Set(),o=[];for(const f of fs)for(const d of parse(dec(await f.arrayBuffer()))){const k=[d.g,d.d,d.j,d.L,d.A,d.p,d.y].join('|');if(!seen.has(k)){seen.add(k);o.push(d)}}
