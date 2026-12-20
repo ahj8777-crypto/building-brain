@@ -90,15 +90,22 @@ def main():
         with open(OUT, encoding="utf-8-sig", newline="") as f:
             old = [r for r in csv.reader(f) if len(r) == len(HEAD) and r[8].isdigit()]
     rows = []
+    t0 = time.time()
+    budget = int(os.environ.get("DEAL_SECONDS", "6600"))  # 받기는 최대 110분, 넘으면 받은 만큼 저장하고 나머지는 다음 날
     with ThreadPoolExecutor(6) as pool:  # 응답이 한 건에 몇 초씩 걸려 여러 구를 동시에 받는다
         for kind in API:
             had = [r for r in old if (r[1] in HOUSE) == (kind == "단독다가구") and r[8] in allm]
             have = {r[8] for r in had}
             miss = [m for m in allm[recent:] if m not in have][:NEWMAX]  # 최근 쪽부터 빈 달을 채운다
-            get, new = allm[:recent] + miss, []
+            get, new = allm[:RECENT] + miss + allm[RECENT:recent], []  # 최근 4개월 → 빈 옛 달 → (일요일) 나머지 재점검 순
+            until = t0 + budget * (0.5 if kind == "상업업무용" else 1.0)
             failed = set()
             try:
-                for ym in get:
+                for i, ym in enumerate(get):
+                    if i and time.time() > until:
+                        failed.update(get[i:])
+                        print(f"::warning::{kind} 시간 한도로 {len(get) - i}개월은 다음 실행에서 이어 받습니다.", flush=True)
+                        break
                     try:  # 한 달이 서버 오류로 실패해도 그 달만 건너뛰고 나머지는 저장한다
                         part = []
                         for got in pool.map(lambda code: month(key, kind, code, ym), GU):
