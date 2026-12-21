@@ -42,7 +42,7 @@ blockquote{margin:40px 0;padding:24px 26px;background:#1d1b19;color:#fff;border-
 .au{display:flex;gap:16px;align-items:center;margin-top:44px;padding:18px;background:#fff;border:1px solid #e3dcd1;border-radius:10px}
 .au img{width:72px;height:86px;object-fit:cover;border-radius:6px}.au p{margin:0;font-size:15px;line-height:1.6}
 .cta{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}.cta a,.cta button{flex:1;min-width:150px;text-align:center;padding:14px 10px;border-radius:8px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid #1d1b19;background:#fff;color:#1d1b19}
-.cta a.on{background:#e2661c;border-color:#e2661c;color:#fff}.tags{margin-top:22px;font-size:14px;color:#8a8178}.note{font-size:13px;color:#8a8178}
+.sv,.adm{display:none!important}body.ad .sv{display:inline-block!important}body.ad .adm{display:flex!important}.cta a.on{background:#e2661c;border-color:#e2661c;color:#fff}.tags{margin-top:22px;font-size:14px;color:#8a8178}.note{font-size:13px;color:#8a8178}
 .rel{margin-top:34px}.rel a{display:block;padding:12px 0;border-bottom:1px solid #e3dcd1;text-decoration:none;color:#1d1b19}
 @media(max-width:640px){h1{font-size:25px}.sub{font-size:16px}.kpi{grid-template-columns:1fr 1fr}.kpi div:nth-child(3){border-left:0}.kpi div{border-top:1px solid #3a3632}.kpi b{font-size:20px}
 .loc{grid-template-columns:1fr}.loc>div{height:220px}.tips{grid-template-columns:1fr}.hd nav a{margin-left:10px}.fig{padding:14px 10px 10px}}</style>
@@ -67,7 +67,7 @@ blockquote{margin:40px 0;padding:24px 26px;background:#1d1b19;color:#fff;border-
 </article>
 <div class="au"><img src="../me.jpg" alt="안형준"><p><b>안형준</b> 원빌딩부동산중개(주) 수석 · 공인중개사<br>2021년부터 서울 빌딩 매매만 73건, 6,005억 원을 중개했습니다. 2025년 원빌딩 매출 1위, 110클럽 3년 연속.</p></div>
 <div class="cta"><a class="on" href="../#ask">이 동네 건물 매각·매입 상담</a><a href="tel:010-8784-4935">전화 010-8784-4935</a></div>
-<div class="cta"><button type="button" id="cp">네이버 블로그용 글 복사</button><button type="button" id="all">그래프 이미지 모두 저장</button></div>
+<div class="cta adm"><button type="button" id="cp">네이버 블로그용 글 복사</button><button type="button" id="all">그래프 이미지 모두 저장</button></div>
 <div class="rel"><b>다른 사례 분석</b><a href="samseong-158-25-office-480eok.html">삼성동 업무빌딩 480억, 비싸게 산 걸까 싸게 산 걸까</a><a href="../#column">사례 분석 전체 보기 →</a></div>
 </main>
 <textarea id="bt" hidden>청담동 99평 구옥이 220억에 팔린 이유
@@ -153,6 +153,7 @@ A. 3종일반주거지역이면 서울시 조례상 용적률 250%로 지상 연
 
 #청담동빌딩매매 #청담동꼬마빌딩 #신축부지 #재건축부지 #빌딩실거래 #빌딩매매사례 #안형준 #원빌딩</textarea>
 <script>
+if(/[?&]admin/.test(location.search))document.body.classList.add('ad');
 document.getElementById('cp').onclick=function(){var t=document.getElementById('bt').value,b=this;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='복사됐습니다'},function(){var a=document.getElementById('bt');a.hidden=false;a.select();document.execCommand('copy');a.hidden=true;b.textContent='복사됐습니다'})};
 function png(f,done){var s=f.querySelector('svg'),c=s.cloneNode(true),vb=s.viewBox.baseVal,k=2,W=vb.width*k,H=vb.height*k+((f.querySelector('figcaption')?70:20));c.setAttribute('width',vb.width*k);c.setAttribute('height',vb.height*k);
  var i=new Image();i.onload=function(){var cv=document.createElement('canvas');cv.width=W+40;cv.height=H+60;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#1d1b19';x.font='bold 30px sans-serif';var cap=f.querySelector('figcaption');var y=20;if(cap){x.fillText(cap.textContent,20,50);y=70}x.drawImage(i,20,y);x.fillStyle='#8a8178';x.font='22px sans-serif';x.fillText('빌딩브레인 · building-brain.co.kr',20,cv.height-20);
