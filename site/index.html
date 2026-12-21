@@ -53,7 +53,7 @@ header nav{display:flex;gap:0;margin-left:auto;white-space:nowrap}
 header nav a{flex:none}header a{text-decoration:none}header nav a{padding:10px 8px;font-size:15px;color:var(--mute)}header nav a.nwk{margin-left:10px;padding-left:16px;border-left:1px solid var(--line);border-radius:0}header nav a:hover,header nav a[aria-current]{color:var(--ink)}header nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}[data-v][hidden]{display:none!important}
 </style>
 <div id="note">지금 보이는 거래와 시세는 화면 확인용 예시 데이터입니다. 실제 거래가 아닙니다.</div>
-<header><a href="./" class="logo"><img src="logo-mark.svg" alt="" width="26" height="28"><b>빌딩브레인</b><span>BUILDING·BRAIN</span></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#news">뉴스</a><a href="#map">실거래</a><a href="#sales">매매사례</a><a href="#cases">중개실적</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#magazine">매거진</a><a href="#ask">매각·매입 상담</a><a href="#seminar" class="nwk">함께 일하기</a></nav></header>
+<header><a href="./" class="logo"><img src="logo-mark.svg" alt="" width="26" height="28"><b>빌딩브레인</b><span>BUILDING·BRAIN</span></a><nav class="scroll" id="nav"><a href="./">홈</a><a href="#news">뉴스</a><a href="#map">실거래</a><a href="#sales">매매사례</a><a href="#cases">중개실적</a><a href="#tools">계산기</a><a href="#insight">인사이트</a><a href="#magazine">매거진</a><a href="#ask">매각·매입 상담</a><a href="#join" class="nwk">함께 일하기</a></nav></header>
 
 <style>
 #home{background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;padding-bottom:0}
@@ -328,7 +328,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <p class="small" style="margin-top:20px">자료: 등기부·실거래 신고 기반. 대지 평당가는 매매가 ÷ 대지면적으로 다시 계산했습니다. 대출금액은 등기부 채권최고액 기준일 수 있습니다.</p>
 <p style="margin-top:20px"><a class="go" href="#ask" data-ask="sell">이 동네 내 빌딩 매각 상담</a></p></section>
 
-<div class="vt" data-v="seminar join"><a href="#seminar" id="vtS">강의·세미나</a><a href="#join" id="vtJ">입사지원</a><a href="#coffee">커피챗</a></div>
+<div class="vt" data-v="seminar join"><a href="#join" id="vtJ">입사지원</a><a href="#coffee">커피챗</a><a href="#seminar" id="vtS">강의·세미나</a></div>
 <section class="band" id="seminar" data-v="seminar"><p class="eyebrow">SEMINAR</p><h2>강의·세미나 신청</h2>
 <p class="lead">빌딩 매입·매각, 세금, 대출, 그리고 빌딩 컨설턴트라는 직업까지. 현장에서 6,000억 원을 계약하며 직접 겪은 이야기로 강의합니다.</p>
 <div id="smOpen" class="ncore" style="margin-top:20px"></div>
@@ -768,7 +768,7 @@ let VIEW='home';const qcVis=()=>{$('qc').style.visibility=(['ask','join','semina
 const SUB={coffee:'join',jF:'join',value:'tools',cost:'tools',yield:'tools',build:'tools',parking:'tools',top:'market',gu:'market',rep:'insight'};
 function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?'insight':SUB[h]||h,ok=['home','news','magazine','seminar','market','deals','map','sales','column','cases','join','tools','insight','ask'].includes(v)?(v=='map'?'deals':v):'home';
  for(const e of document.querySelectorAll('[data-v]'))e.hidden=!e.dataset.v.split(' ').includes(ok);VIEW=ok;const mv=ok=='deals'&&h=='map';if(ok=='deals'){$('deals').hidden=mv;$('map').hidden=!mv;$('vtL').toggleAttribute('aria-current',!mv);$('vtM').toggleAttribute('aria-current',mv)}qcVis();if(mv)setTimeout(showMap,0);if(ok=='sales')setTimeout(sdraw,0);if(ok=='sales'||ok=='column'){$('vtSa').toggleAttribute('aria-current',ok=='sales');$('vtCo').toggleAttribute('aria-current',ok=='column')}if(ok=='seminar'||ok=='join'){$('vtS').toggleAttribute('aria-current',ok=='seminar');$('vtJ').toggleAttribute('aria-current',ok=='join')}for(const a of $('nav').children)(a.getAttribute('href')=='./'?'home':a.getAttribute('href')=='#map'?'deals':a.getAttribute('href').slice(1))==ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
- {const w=$('nav').querySelector('.nwk');if(ok=='join')w.setAttribute('aria-current','page');if(ok=='column')$('nav').querySelector('a[href="#sales"]').setAttribute('aria-current','page')}
+ {const w=$('nav').querySelector('.nwk');if(ok=='seminar')w.setAttribute('aria-current','page');if(ok=='column')$('nav').querySelector('a[href="#sales"]').setAttribute('aria-current','page')}
  if(ok=='home'&&location.hash)history.replaceState(null,'',location.pathname+location.search);if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
 // 사례 분석 칼럼 (columns.json, 매주 월·목)
