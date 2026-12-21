@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빌딩 계산기 | 매입 총비용·임대 수익률·신축 규모 - 빌딩브레인</title>
+<meta name="description" content="빌딩 가치 범위, 매입 총비용, 임대 수익률, 신축 규모와 공사비, 용도변경 주차대수까지 결정 전에 직접 계산해 보세요.">
+<link rel="canonical" href="https://www.building-brain.co.kr/tools/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website"><meta property="og:site_name" content="빌딩브레인">
+<meta property="og:title" content="빌딩 계산기 | 매입 총비용·임대 수익률·신축 규모 - 빌딩브레인"><meta property="og:description" content="빌딩 가치 범위, 매입 총비용, 임대 수익률, 신축 규모와 공사비, 용도변경 주차대수까지 결정 전에 직접 계산해 보세요.">
+<meta property="og:url" content="https://www.building-brain.co.kr/tools/"><meta property="og:image" content="https://www.building-brain.co.kr/me-hero.jpg"><meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@600;700&display=swap">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "빌딩브레인", "item": "https://www.building-brain.co.kr/"}, {"@type": "ListItem", "position": 2, "name": "빌딩 계산기", "item": "https://www.building-brain.co.kr/tools/"}]}]</script>
+<style>:root{--bg:#faf7f2;--deep:#f2ede5;--panel:#fff;--line:#e3dcd1;--ink:#1d1b19;--mute:#5f5850;--cu:#e2661c;--cuT:#a9480d;--green:#1e5a43}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+header{position:sticky;top:0;z-index:5;background:#faf7f2f2;border-bottom:1px solid var(--line);backdrop-filter:blur(8px);display:flex;align-items:center;gap:24px;padding:0 max(16px,calc((100vw - 1240px)/2),4vw);min-height:60px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;flex:none}.logo b{font-size:20px;white-space:nowrap}.logo span{font-size:11px;letter-spacing:.22em;color:var(--cuT);font-weight:700}
+nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;white-space:nowrap}nav a{padding:10px 8px;font-size:15px;color:var(--mute);text-decoration:none;flex:none}nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]{box-shadow:inset 0 -3px var(--cu)}
+main{max-width:1240px;margin:0 auto;padding:clamp(36px,6vw,72px) max(16px,4vw,48px) 80px}
+.eyebrow{color:var(--cuT);font-weight:700;font-size:14px;letter-spacing:.08em;margin:0 0 10px}
+h1{font:700 clamp(30px,4.4vw,48px)/1.25 "Noto Serif KR",serif;margin:0;text-wrap:balance}h1 em{font-style:normal;color:var(--cuT)}
+h2{font:700 clamp(24px,3vw,34px)/1.3 "Noto Serif KR",serif;margin:52px 0 12px}h3{font-size:19px;margin:0 0 6px}
+.lead{color:var(--mute);font-size:18px;max-width:62ch;margin:16px 0 0}.small{font-size:14px;color:var(--mute)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.cta a{display:inline-block;padding:12px 22px;border-radius:4px;border:1px solid var(--line);text-decoration:none;color:inherit;font-weight:600}
+.cta a.go{background:var(--cu);border-color:var(--cu);color:#1b1a19}.cta a.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px}.card p{color:var(--mute);margin:0}.card a{color:var(--cuT);font-weight:600}
+a.card{text-decoration:none;color:inherit}a.card:hover{border-color:var(--cu)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:30px 0}.kpi div{border-top:3px solid var(--cu);padding-top:10px}.kpi b{display:block;font-size:clamp(22px,3vw,30px)}.kpi span{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}td,th{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left}td.r,th.r{text-align:right}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}.steps div{border-top:3px solid var(--green);padding-top:12px}.steps b{display:block;font-size:17px;margin-bottom:6px}.steps p{color:var(--mute);margin:0}
+details{border-top:1px solid var(--line);padding:16px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700;font-size:17px}details p{color:var(--mute);max-width:70ch}
+.band{background:var(--green);color:#fff;border-radius:10px;padding:clamp(24px,4vw,40px);margin-top:56px}.band p{max-width:56ch}.band .cta a{border-color:#ffffff88;color:#fff}.band .cta a.go{background:var(--cu);color:#1b1a19;border-color:var(--cu)}
+footer{background:#1d1b19;color:#b5aca1;padding:32px max(16px,4vw,48px);font-size:14px;line-height:1.9}footer b{color:#f3eee7}footer a{color:inherit}
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px;margin-top:24px}.covers figure{margin:0}.covers img{width:100%;height:auto;display:block;border-radius:4px;box-shadow:0 2px 10px #0002}.covers figcaption{font-size:14px;margin-top:8px}
+@media(max-width:700px){.logo span{display:none}table{font-size:14px;display:block;overflow-x:auto;white-space:nowrap}}</style></head><body>
+<header><a href="../" class="logo"><img src="../logo-mark.svg" alt="" width="26" height="28"><b>빌딩브레인</b><span>BUILDING·BRAIN</span></a><nav aria-label="주 메뉴"><a href="../sell/">매각 상담</a><a href="../buy/">매입 상담</a><a href="../market/">데이터</a><a href="../insights/">인사이트</a><a href="../ahn-hyungjun/">안형준 수석</a><a href="../coffee-chat/">커피챗</a></nav></header>
+<main>
+<p class="eyebrow">데이터 · 계산기</p>
+<h1>결정 전에 <em>직접 계산</em>해 보세요</h1>
+<p class="lead">가격, 세금, 수익률, 공사비까지 숫자를 먼저 놓고 판단할 수 있게 만든 계산기입니다. 입력값은 저장되지 않습니다.</p>
+<div class="grid">
+<div class="card"><h3>가치 범위</h3><p>최근 24개월 주변 거래의 대지 평당가 범위를 내 땅 크기에 곱해 가격 범위를 봅니다. 감정평가가 아닌 참고 범위입니다.</p><p><a href="../#value">계산하기</a></p></div>
+<div class="card"><h3>매입 총비용</h3><p>매매가에 취득세, 중개보수, 등기 비용까지 더해 실제로 필요한 돈을 봅니다.</p><p><a href="../#cost">계산하기</a></p></div>
+<div class="card"><h3>임대 수익률</h3><p>표면 수익률과 대출 이자를 뺀 뒤 내 돈 대비 수익률을 함께 봅니다.</p><p><a href="../#yield">계산하기</a></p></div>
+<div class="card"><h3>신축 규모·공사비</h3><p>대지면적과 용도지역으로 서울시 조례상 최대 건축면적·연면적과 공사비를 봅니다.</p><p><a href="../#build">계산하기</a></p></div>
+<div class="card"><h3>용도변경 주차대수</h3><p>건물 일부 용도를 바꿀 때 부설주차장을 몇 대 더 확보해야 하는지 계산합니다.</p><p><a href="../#parking">계산하기</a></p></div>
+</div>
+<p class="small">계산 결과는 개략 추정치입니다. 세율, 조례, 주차 기준은 개별 조건과 관할 구청 해석에 따라 달라질 수 있으니 실제 판단은 상담과 전문가 확인을 거치세요.</p>
+<div class="band"><h2 style="margin-top:0;color:#fff">빌딩 매입 상담 신청</h2><p>건물 주소나 원하는 조건만 남겨주시면 안형준 수석이 검토 후 연락드립니다. 상담 내용은 비공개로 관리합니다.</p><div class="cta"><a class="go" href="../#ask-buy">빌딩 매입 상담 신청</a><a href="tel:010-8784-4935">010-8784-4935 전화하기</a></div></div>
+</main>
+<footer><p><b>원빌딩부동산중개(주)</b> · 대표이사 신동성 · 소속공인중개사 안형준 · 중개등록번호 제9250-9519호<br>
+서울특별시 강남구 논현로152길 13(신사동) · 휴대폰 <a href="tel:010-8784-4935">010-8784-4935</a> · 대표전화 <a href="tel:02-512-0740">02-512-0740</a> · <a href="mailto:hjahn@wonbuilding.com">hjahn@wonbuilding.com</a><br>
+사업자등록번호 211-88-26141 · <a href="../privacy.html">개인정보처리방침</a> · © 2026 빌딩브레인</p></footer>
+</body></html>
