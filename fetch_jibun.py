@@ -3,8 +3,9 @@
 국토교통부 실거래 자료는 지번 앞자리만 보여준다. 같은 동 건축물대장(표제부)에서
   ① 본번 자릿수와 앞자리가 같고
   ② 대지면적이 거의 같고(±1% 또는 ±1㎡)
-  ③ 연면적이 비슷하거나(±3%) 사용승인연도가 건축년도와 같은
-필지를 찾는다. 후보가 하나면 '대장 일치', 여러 개면 후보 수를 남긴다.
+  ③ 연면적(±3%)·사용승인연도(건축년도)·건축물주용도가 모두 맞는
+필지를 먼저 찾는다. 그런 필지가 없으면 연면적 또는 준공연도 중 하나만
+맞는 필지로 넓혀 후보를 남긴다. 후보가 하나면 '대장 일치', 여러 개면 후보 수를 남긴다.
 상업·업무용 거래에만 적용한다. 단독·다가구(주거)는 동까지만 공개한다.
 
 입력: site/deals.csv, site/dong.geojson   출력: site/jibun.csv
@@ -127,12 +128,25 @@ def near(a, b, pct, absol=0.0):
     return a > 0 and b > 0 and abs(a - b) <= max(absol, b * pct)
 
 
-def match(mask, land, floor, year, ps):
+def use_match(deal_use, ledger_use):
+    def norm(s):
+        return re.sub(r"[\s·]", "", (s or "")).replace("시설", "")
+    a, b = norm(deal_use), norm(ledger_use)
+    return bool(a and b and (a == b or a in b or b in a))
+
+
+def match(mask, land, floor, year, use, ps):
     m = re.fullmatch(r"(\d)(\**)", mask.strip())
     if not m:
         return []
     head, width = m.group(1), 1 + len(m.group(2))
     c = [p for p in ps if len(str(p["bun"])) == width and str(p["bun"])[0] == head and near(p["plat"], land, 0.01, 1)]
+    strict = [p for p in c
+              if (not floor or near(p["tot"], floor, 0.03, 1))
+              and (not year or year in p["yr"])
+              and (not use or use_match(use, p.get("use", "")))]
+    if strict:
+        return strict
     good = [p for p in c if near(p["tot"], floor, 0.03, 1) or (year and year in p["yr"])]
     return good or ([] if floor or year else c)
 
@@ -176,7 +190,7 @@ def main():
             continue
         for r in rs:
             yr = int(r[10]) if r[10].isdigit() and int(r[10]) > 1900 else 0
-            hit = match(r[2], num(r[6]), num(r[5]), yr, ps)
+            hit = match(r[2], num(r[6]), num(r[5]), yr, r[4], ps)
             if not hit:
                 continue
             if len(hit) == 1:
