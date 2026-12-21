@@ -79,7 +79,7 @@ def build(spec):
                        "cap": f"국토교통부 실거래(상업·업무용) {dong['이름']} 연도별 대지 평당가 중앙값. 아래 숫자는 거래 건수이며, 거래가 적은 해는 들쭉날쭉합니다."})
     near = d["near"]
     if near:
-        short = lambda z: z.replace("일반주거", "종").replace("제", "").replace("전용주거", "종전용") if "주거" in z else z
+        short = lambda z: z.replace("일반주거", "").replace("제", "").replace("전용주거", "종전용") if "주거" in z else z
         dots = sorted([[f"{n['계약']} {short(n['용도지역'])}", n["대지평당만원"], False] for n in near] + [[f"이 거래 {short(zone)}", u, True]], key=lambda r: -r[1])
         blocks.append({"t": "dots", "h": f"{dong['이름']}, 비슷한 크기 땅의 거래", "rows": dots,
                        "cap": f"최근 3년 {dong['이름']} 상업·업무용 거래 중 대지면적이 비슷한 곳의 대지 평당가."})
