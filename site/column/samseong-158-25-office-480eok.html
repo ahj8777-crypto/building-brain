@@ -152,7 +152,7 @@ A. 서울시 조례상 일반상업지역의 용적률 상한은 800%로, 3종�
 
 #삼성동빌딩매매 #강남빌딩 #업무빌딩 #일반상업지역 #빌딩실거래 #빌딩매매사례 #안형준 #원빌딩</textarea>
 <script>
-if(/[?&]admin/.test(location.search))document.body.classList.add('ad');
+if(/[?&]admin/.test(location.search))document.body.classList.add('ad');
 document.getElementById('cp').onclick=function(){var t=document.getElementById('bt').value,b=this;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='복사됐습니다'},function(){var a=document.getElementById('bt');a.hidden=false;a.select();document.execCommand('copy');a.hidden=true;b.textContent='복사됐습니다'})};
 function png(f,done){var s=f.querySelector('svg'),c=s.cloneNode(true),vb=s.viewBox.baseVal,k=2,W=vb.width*k,H=vb.height*k+((f.querySelector('figcaption')?70:20));c.setAttribute('width',vb.width*k);c.setAttribute('height',vb.height*k);
  var i=new Image();i.onload=function(){var cv=document.createElement('canvas');cv.width=W+40;cv.height=H+60;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#1d1b19';x.font='bold 30px sans-serif';var cap=f.querySelector('figcaption');var y=20;if(cap){x.fillText(cap.textContent,20,50);y=70}x.drawImage(i,20,y);x.fillStyle='#8a8178';x.font='22px sans-serif';x.fillText('빌딩브레인 · building-brain.co.kr',20,cv.height-20);
