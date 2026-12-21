@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-98F57L0ZJ7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-98F57L0ZJ7');</script>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>빌딩브레인 | 서울 빌딩 매각·매입 전문 안형준 수석 (원빌딩)</title>
 <meta name="description" content="원빌딩 안형준 수석의 서울 빌딩 매각·매입 중개. 누적 중개 거래액 6,005.7억 원, 실거래 데이터와 주간 매매사례, 계산기로 가격·세금·계약 구조까지 검토합니다.">
@@ -731,7 +735,7 @@ async function lead(k,kind,name,phone,body,out){const o=$(out);
  if(!LEAD_URL){o.textContent='온라인 접수를 준비 중입니다. 010-8784-4935로 문자나 전화 주세요.';return}
  o.textContent='보내는 중입니다…';bt.disabled=true;
  try{await fetch(LEAD_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({kind,name,phone,body,agree:'Y',share:'Y',mkt:$(k+'Mk').checked?'Y':'N',ref:location.hash||'#home',website:$(k+'W').value})});
-  o.textContent='접수됐습니다. 안형준 수석이 확인하고 곧 연락드리겠습니다.';bt.textContent='접수 완료'}
+  o.textContent='접수됐습니다. 안형준 수석이 확인하고 곧 연락드리겠습니다.';bt.textContent='접수 완료';if(window.gtag)gtag('event','lead_submit',{lead_kind:kind})}
  catch{bt.disabled=false;o.textContent='전송에 실패했습니다. 010-8784-4935로 문자나 전화 주세요.'}}
 for(const k of['a','c','j','s']){$(k+'All').onchange=e=>{for(const c of['A','B','Mk'])$(k+c).checked=e.target.checked};for(const c of['A','B','Mk'])$(k+c).addEventListener('change',()=>{$(k+'All').checked=['A','B','Mk'].every(x=>$(k+x).checked)})}
 
@@ -776,6 +780,7 @@ function route(){const h=location.hash.slice(1),post=/^post-\d$/.test(h),v=post?
  {const w=$('nav').querySelector('.nwk');if(ok=='seminar'||ok=='join')w.setAttribute('aria-current','page')}
  if(ok=='home'&&location.hash)history.replaceState(null,'',location.pathname+location.search);if(post)$(h).open=true;if(post||SUB[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{if(window.gtag)gtag('event','page_view',{page_path:location.pathname+location.hash,page_title:document.title})}); // virtual pageview for hash screens
 // 사례 분석 칼럼 (columns.json, 매주 월·목)
 fetch('columns.json?v='+Date.now()).then(r=>r.ok?r.json():[]).then(C=>{const card=c=>`<a href="column/${c.slug}.html"><span class="ce">${esc(c.eyebrow)}</span><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p><div class="ck">${(c.kpi||[]).map(k=>`<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div><span class="cd">${c.date.replace(/-/g,'.')} · 안형준</span></a>`;
  $('coL').innerHTML=C.map(card).join('')||'<p class="small">첫 글을 준비하고 있습니다.</p>';$('coN').textContent=C.length?C.length+'편':'';$('coH').innerHTML=C.slice(0,3).map(card).join('');if(!C.length)$('coH').closest('section').hidden=true}).catch(()=>{});
