@@ -75,8 +75,14 @@ def info(case, deals, jib):
                      "대지평": round(num(d[6]) / PY, 1), "연면적평": round(num(d[5]) / PY, 1),
                      "금액억": round(num(d[7]) / 10000, 2), "대지평당만원": round(unit(d)), "건축년도": d[10]}
     med = lambda a: round(statistics.median(a)) if a else None
+    geo = {}
+    with open(os.path.join(ROOT, "geo.csv"), encoding="utf-8-sig", newline="") as f:
+        for x in csv.reader(f):
+            geo[x[0]] = x[1:3]
+    ll = geo.get(case["a"].split(",")[0].split(" 외")[0].strip())
     return {
         "case": case,
+        "lat": float(ll[0]) if ll else None, "lng": float(ll[1]) if ll else None,
         "deal": row(deal) | {"계약일": deal[9], "거래유형": deal[11]} if deal else None,
         "floors": floors,
         "dong": {"이름": dong, "최근3년건수": len(same), "대지평당중앙값": med([unit(d) for d in same]),
