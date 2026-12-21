@@ -41,6 +41,8 @@ def blog_page(p, nfig):
         elif b["t"] == "table":
             out.append(h + "<table border=1 cellpadding=6 style='border-collapse:collapse'><tr>" + "".join(f"<th>{E(c)}</th>" for c in b["head"]) + "</tr>"
                        + "".join("<tr>" + "".join(f"<td>{'<b>' if j == b.get('me') else ''}{E(str(c))}{'</b>' if j == b.get('me') else ''}</td>" for c in r) + "</tr>" for j, r in enumerate(b["rows"])) + f"</table><p><small>{E(b.get('cap', ''))}</small></p>")
+        elif b["t"] == "why":
+            out.append(h + "".join(f"<p><b>{i}. {E(x[0])}</b> <small>({'자료로 확인' if x[2] == '자료' else '현장 판단'})</small><br>{x[1]}</p>" for i, x in enumerate(b["items"], 1)))
         elif b["t"] == "tips":
             out.append(h + "".join(f"<p><b>✔ {E(a)}</b><br>{c}</p>" for a, c in b["items"]))
         else:

@@ -3,6 +3,15 @@
 빌딩브레인 '매매사례 > 사례 분석 칼럼'에 실제 거래 한 건을 분석한 글을 올린다.
 글은 `tools/column/posts/<slug>.json` 하나, 페이지는 `python3 tools/column/build.py`가 만든다.
 
+## 새 방식(권장): 원고만 쓰고 나머지는 자동
+- `tools/column/specs_2026.py`, `specs_2026b.py`의 원고 형식(S(...))을 보고 새 원고를 `tools/column/specs/<slug>.json`으로 쓴다
+  (필드: slug, date, addr, eyebrow, title, sub, summary, tags, points[3], t1{h,html}, why[[제목,설명,"자료"|"추정"]×3], t2(선택), tips[3], take, faq[3], rebuild).
+- `python3 tools/column/make.py $PWD/tools/column/specs/<slug>.json` → 그래프·표·개요가 자동으로 붙은 posts/<slug>.json
+- `python3 tools/column/build.py` → `python3 tools/column/blog.py <slug>`(블로그용 이미지·원고; playwright 필요, 설치 안 되면 건너뛰고 보고)
+- **핵심은 '매수인은 왜 샀을까'(why) 3개**: 고객이 가장 궁금해하는 부분. 숫자로 확인되는 것은 "자료", 해석·추측은 "추정"으로 반드시 구분.
+  위치(대로변·역세권·코너), 매수인 정체(법인·기관), 용도(사옥·플래그십), 개발 계획은 자료가 없으면 전부 "추정"이고 '현장 확인 필요'를 적는다.
+- 보고할 때 "추정"으로 쓴 판단을 목록으로 따로 적어 안형준 수석이 맞는지 확인할 수 있게 한다.
+
 ## 순서
 1. `git pull` 후 `python3 tools/column/comps.py --list 40` 으로 아직 안 쓴 최근 사례를 본다.
 2. 고를 때 기준

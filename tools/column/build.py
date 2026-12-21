@@ -152,6 +152,11 @@ def blocks(p):
         if t == "table":
             out.append((f'<h2>{E(b["h"])}</h2>' if b.get("h") else "") + table(b["head"], b["rows"], b.get("me")) + f'<p class="cap">{E(b.get("cap", ""))}</p>')
             continue
+        if t == "why":
+            out.append(f'<h2>{E(b["h"])}</h2><div class="why">' + "".join(
+                f'<div><span class="no">{i}</span><div><b>{E(x[0])}</b><em class="{"ok" if x[2] == "자료" else "gs"}">{"자료로 확인" if x[2] == "자료" else "현장 판단"}</em><p>{x[1]}</p></div></div>'
+                for i, x in enumerate(b["items"], 1)) + '</div><p class="cap">‘자료로 확인’은 실거래·건축물대장 숫자로 확인한 내용, ‘현장 판단’은 숫자를 바탕으로 한 안형준 수석의 해석입니다. 매수인의 실제 목적과 다를 수 있습니다.</p>')
+            continue
         if t == "tips":
             out.append((f'<h2>{E(b["h"])}</h2>' if b.get("h") else "") + '<div class="tips">' + "".join(f'<div><b>{E(a)}</b><p>{c}</p></div>' for a, c in b["items"]) + "</div>")
             continue
@@ -184,6 +189,8 @@ def blog_text(p, url):
             out += [" | ".join(map(str, r)) for r in [b["head"]] + b["rows"]]
         elif b["t"] == "tips":
             out += [f"· {a}: {plain(c)}" for a, c in b["items"]]
+        elif b["t"] == "why":
+            out += [f"{i}. {x[0]} ({'자료로 확인' if x[2] == '자료' else '현장 판단'})\n{plain(x[1])}" for i, x in enumerate(b["items"], 1)]
         else:
             n += 1
             out.append(f"[그래프 {n}] {b.get('cap', '')}")
@@ -215,7 +222,7 @@ p{margin:0 0 14px}
 .cap{font-size:13.5px;color:#8a8178;margin:8px 0 0;line-height:1.6}.sv{margin-top:8px;font:inherit;font-size:13px;background:none;border:1px solid #e3dcd1;border-radius:6px;padding:4px 10px;color:#5f5850;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #e3dcd1;padding:9px 8px;text-align:left}th{background:#f1ebe2;font-size:14px}
 .ov table{min-width:0!important}.ov th{width:34%;background:#f7f2ea;font-weight:600}.tw{overflow-x:auto;background:#fff;border:1px solid #e3dcd1;border-radius:10px}.tw table{min-width:560px}td.n,th.n{text-align:right;white-space:nowrap}tr.me td{background:#fdf0e6;font-weight:700}
-.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tips div{background:#fff;border:1px solid #e3dcd1;border-top:4px solid #2f5d4a;border-radius:10px;padding:16px}.tips div:first-child{border-top-color:#e2661c}.tips b{font-size:16px}.tips p{font-size:15px;line-height:1.65;margin:6px 0 0}
+.why{display:flex;flex-direction:column;gap:12px}.why>div{display:flex;gap:14px;background:#fff;border:1px solid #e3dcd1;border-left:5px solid #e2661c;border-radius:10px;padding:16px 18px}.why .no{flex:none;width:30px;height:30px;border-radius:50%;background:#1d1b19;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}.why b{font-size:17px}.why em{font-style:normal;white-space:nowrap;display:inline-block;font-size:12px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:10px;vertical-align:2px}.why em.ok{background:#e6efe9;color:#2f5d4a}.why em.gs{background:#fdf0e6;color:#c2560f}.why p{margin:6px 0 0;font-size:16px;line-height:1.7}.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tips div{background:#fff;border:1px solid #e3dcd1;border-top:4px solid #2f5d4a;border-radius:10px;padding:16px}.tips div:first-child{border-top-color:#e2661c}.tips b{font-size:16px}.tips p{font-size:15px;line-height:1.65;margin:6px 0 0}
 blockquote{margin:40px 0;padding:24px 26px;background:#1d1b19;color:#fff;border-radius:10px;font-size:19px;line-height:1.7}blockquote small{display:block;color:#f4a061;font-size:14px;font-weight:700;margin-bottom:6px}
 .faq details{border-bottom:1px solid #e3dcd1;padding:12px 0}.faq summary{font-weight:700;cursor:pointer}.faq p{margin:8px 0 0;color:#3d3833}
 .au{display:flex;gap:16px;align-items:center;margin-top:44px;padding:18px;background:#fff;border:1px solid #e3dcd1;border-radius:10px}
@@ -319,7 +326,7 @@ def rss(posts):
 
 def main():
     posts = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(HERE, "posts", "*.json"))]
-    posts.sort(key=lambda p: (p["date"], p["slug"]), reverse=True)
+    posts.sort(key=lambda p: (p["date"], p.get("ym", ""), p["slug"]), reverse=True)
     os.makedirs(os.path.join(SITE, "column", "img"), exist_ok=True)
     for p in posts:
         rel = [q for q in posts if q is not p][:3]
