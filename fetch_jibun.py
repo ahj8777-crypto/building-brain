@@ -141,6 +141,12 @@ def match(mask, land, floor, year, use, ps):
         return []
     head, width = m.group(1), 1 + len(m.group(2))
     c = [p for p in ps if len(str(p["bun"])) == width and str(p["bun"])[0] == head and near(p["plat"], land, 0.01, 1)]
+    exact = [p for p in c
+             if floor and abs(p["tot"] - floor) <= 0.01
+             and (not year or year in p["yr"])
+             and (not use or use_match(use, p.get("use", "")))]
+    if exact:
+        return exact
     strict = [p for p in c
               if (not floor or near(p["tot"], floor, 0.03, 1))
               and (not year or year in p["yr"])
