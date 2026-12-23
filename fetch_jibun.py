@@ -79,7 +79,7 @@ def parcels(items):
         bun, ji = int(num(it.get("bun"))), int(num(it.get("ji")))
         if not bun:
             continue
-        p = out.setdefault(f"{bun}-{ji}", {"bun": bun, "ji": ji, "plat": 0, "tot": 0, "yr": [], "nm": "", "fl": 0, "use": ""})
+        p = out.setdefault(f"{bun}-{ji}", {"bun": bun, "ji": ji, "plat": 0, "tot": 0, "yr": [], "nm": "", "fl": 0, "use": "", "zone": ""})
         p["plat"] = max(p["plat"], num(it.get("platArea")))
         p["tot"] += num(it.get("totArea"))
         y = str(it.get("useAprDay") or "")[:4]
@@ -90,6 +90,7 @@ def parcels(items):
             p["nm"] = (it.get("bldNm") or "").strip()
             p["fl"] = int(num(it.get("grndFlrCnt")))
             p["use"] = (it.get("mainPurpsCdNm") or "").strip()
+            p["zone"] = (it.get("jiyukCdNm") or "").strip()
     for p in out.values():
         p.pop("_big", None)
     return list(out.values())
@@ -132,10 +133,10 @@ def use_match(deal_use, ledger_use):
     def norm(s):
         return re.sub(r"[\s·]", "", (s or "")).replace("시설", "")
     a, b = norm(deal_use), norm(ledger_use)
-    return bool(a and b and (a == b or a in b or b in a))
+    return bool(a and b and a == b)
 
 
-def match(mask, land, floor, year, use, ps):
+def match(mask, land, floor, year, use, ps, zone=""):
     m = re.fullmatch(r"(\d)(\**)", mask.strip())
     if not m:
         return []
@@ -145,7 +146,8 @@ def match(mask, land, floor, year, use, ps):
              if land and abs(p["plat"] - land) <= 0.01
              and floor and abs(p["tot"] - floor) <= 0.01
              and (not year or year in p["yr"])
-             and (not use or use_match(use, p.get("use", "")))]
+             and (not use or use_match(use, p.get("use", "")))
+             and (not zone or not p.get("zone") or zone.strip() == p["zone"])]
     if exact:
         return exact
     strict = [p for p in c
@@ -197,7 +199,7 @@ def main():
             continue
         for r in rs:
             yr = int(r[10]) if r[10].isdigit() and int(r[10]) > 1900 else 0
-            hit = match(r[2], num(r[6]), num(r[5]), yr, r[4], ps)
+            hit = match(r[2], num(r[6]), num(r[5]), yr, r[4], ps, r[3])
             if not hit:
                 continue
             if len(hit) == 1:
