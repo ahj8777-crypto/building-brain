@@ -18,11 +18,23 @@
 후보가 하나면 '대장 일치', 여러 개면 후보 수를 남긴다.
 상업·업무용 거래에만 적용한다. 단독·다가구(주거)는 동까지만 공개한다.
 
+표제부에 더해 총괄표제부(getBrRecapTitleInfo)와 부속지번(getBrAtchJibunInfo)도
+같은 서비스로 받는다. 총괄표제부는 여러 필지·여러 동 단지의 대지 합계와
+연면적 합계를 주므로 다필지 거래의 대지면적 합계와 직접 맞출 수 있고,
+표제부가 없는(멸실 등) 단지도 총괄표제부만으로 남길 수 있다. 부속지번은
+거래 지번이 부속 필지 쪽으로 신고된 경우에도 대표 지번으로 묶어 찾게 하고,
+같은 단지의 대표·부속 필지가 후보로 겹치면 하나로 합친다.
+
+건축물대장으로 못 찾은 건은, 브이월드 인증키(VWORLD_KEY)가 있을 때만
+연속지적도(토지대장·지적)로 한 번 더 찾는다. 본번 마스크가 맞고 지적
+폴리곤 면적이 대지면적과 거의 같은(±0.5% 또는 ±1㎡) 필지가 유일할 때만
+확정으로 남긴다. 키가 없으면 이 단계는 건너뛴다.
+
 입력: site/deals.csv, site/dong.geojson   출력: site/jibun.csv
 건축물대장은 동 단위로 data/bld/<법정동코드>.json 에 저장해 두고 30일마다 새로 받는다.
 인증키는 환경변수 DATA_GO_KR_KEY (실거래와 같은 공공데이터포털 키)로만 받는다.
 """
-import csv, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import csv, json, math, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -30,7 +42,7 @@ HOST = os.environ.get("BLD_BASE", "https://apis.data.go.kr/1613000/BldRgstHubSer
 CACHE = os.path.join(ROOT, "data", "bld")
 DEALS = os.path.join(ROOT, "site", "deals.csv")
 OUT = os.path.join(ROOT, "site", "jibun.csv")
-ROWS, MAX_AGE = int(os.environ.get("BLD_ROWS", "100")), 30 * 86400
+ROWS, MAX_AGE = int(os.environ.get("BLD_ROWS", "1000")), 30 * 86400
 BUDGET = int(os.environ.get("BLD_BUDGET", "8000"))  # 한 번 실행에 쓸 최대 호출 수 (하루 한도 10,000)
 calls = 0
 
@@ -39,7 +51,7 @@ class Fatal(Exception):
     pass
 
 
-def get(key, code, page):
+def get(key, code, page, op="getBrTitleInfo"):
     global calls
     calls += 1
     q = urllib.parse.urlencode({"serviceKey": key, "sigunguCd": code[:5], "bjdongCd": code[5:], "platGbCd": "0",
@@ -49,7 +61,7 @@ def get(key, code, page):
         if n:
             time.sleep(2 ** n)
         try:
-            req = urllib.request.Request(f"{HOST}/getBrTitleInfo?{q}", headers={"User-Agent": "Mozilla/5.0"})
+            req = urllib.request.Request(f"{HOST}/{op}?{q}", headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 raw = r.read()
             d = json.loads(raw)
@@ -113,6 +125,88 @@ def parcels(items):
     return list(out.values())
 
 
+def road_of(it):
+    toks = (it.get("newPlatPlc") or "").split()
+    return next((t for t in toks if re.search(r"(로|길)$", t)), "")
+
+
+def recap_parcels(items):
+    """총괄표제부: 단지 단위 대지 합계·연면적 합계. 표제부가 없는 단지도 남는다."""
+    out = []
+    for it in items:
+        bun, ji = int(num(it.get("bun"))), int(num(it.get("ji")))
+        if not bun:
+            continue
+        y = str(it.get("useAprDay") or "")[:4]
+        out.append({"bun": bun, "ji": ji, "plat": num(it.get("platArea")), "tot": num(it.get("totArea")),
+                    "yr": [int(y)] if y.isdigit() else [], "nm": (it.get("bldNm") or "").strip(),
+                    "fl": 0, "ug": 0, "arch": num(it.get("archArea")), "pkng": int(num(it.get("totPkngCnt"))),
+                    "yr_main": int(y) if y.isdigit() else 0, "use": (it.get("mainPurpsCdNm") or "").strip(),
+                    "zone": (it.get("jiyukCdNm") or "").strip(), "road": road_of(it), "src": "recap"})
+    return out
+
+
+def merge_ledger(base, recap_items, atch_items, code):
+    """표제부 필지에 총괄표제부(단지 합계)와 부속지번(대표↔부속 관계)을 붙인다.
+
+    - 총괄표제부 대지가 표제부보다 크면(다필지 단지) 합계 필지를 따로 추가한다.
+      거래 대지면적이 필지 합계인 경우와 소수점까지 맞출 수 있다.
+    - 대지가 비슷하면 빈 항목(연도·용도·도로명)만 채우고 면적은 건드리지 않는다.
+    - 표제부에 없는 총괄표제부는 그대로 추가한다(멸실 등으로 표제부만 없는 단지).
+    - 부속지번은 대표 필지에 atch 목록으로, 부속 필지에는 rep(대표)로 적어 둔다.
+    """
+    ps = [dict(p) for p in base]
+    by_key = {(p["bun"], p["ji"]): p for p in ps}
+    for r in recap_parcels(recap_items):
+        p = by_key.get((r["bun"], r["ji"]))
+        if p is None:
+            ps.append(r)
+            by_key[(r["bun"], r["ji"])] = r
+        elif r["plat"] > p["plat"] * 1.001 and r["plat"] - p["plat"] > 1:
+            q = dict(p)
+            q.update({"plat": r["plat"], "tot": r["tot"] or p["tot"], "src": "recap",
+                      "nm": p["nm"] or r["nm"], "use": p["use"] or r["use"],
+                      "zone": p["zone"] or r["zone"], "road": p["road"] or r["road"],
+                      "yr": sorted(set(p["yr"]) | set(r["yr"]))})
+            ps.append(q)
+        else:
+            for f in ("use", "zone", "road", "nm"):
+                if not p.get(f) and r.get(f):
+                    p[f] = r[f]
+            p["yr"] = sorted(set(p["yr"]) | set(r["yr"]))
+            if not p.get("yr_main") and r["yr_main"]:
+                p["yr_main"] = r["yr_main"]
+    for it in atch_items:
+        if str(it.get("atchBjdongCd") or code[5:]) != code[5:]:
+            continue  # 다른 동의 부속 필지는 이 동 대조에 쓰지 않는다
+        bun, ji = int(num(it.get("bun"))), int(num(it.get("ji")))
+        ab, aj = int(num(it.get("atchBun"))), int(num(it.get("atchJi")))
+        if not bun or not ab or (bun, ji) == (ab, aj):
+            continue
+        for p in ps:
+            if (p["bun"], p["ji"]) == (bun, ji):
+                lst = p.setdefault("atch", [])
+                if [ab, aj] not in lst:
+                    lst.append([ab, aj])
+            if (p["bun"], p["ji"]) == (ab, aj):
+                p.setdefault("rep", [bun, ji])
+    return ps
+
+
+def fetch_all(key, code, op):
+    """한 동 한 오퍼레이션 전체 페이지. 호출 예산이 모자라면 None(부분 자료로 확정하지 않는다)."""
+    items, total, page = [], None, 1
+    while total is None or len(items) < total:
+        if calls >= BUDGET:
+            return None
+        got, total = get(key, code, page, op)
+        if not got:
+            break
+        items += got
+        page += 1
+    return items
+
+
 def load(path):
     try:
         return json.load(open(path, encoding="utf-8"))
@@ -120,27 +214,45 @@ def load(path):
         return None
 
 
+def save_cache(path, t, ps):
+    os.makedirs(CACHE, exist_ok=True)
+    tmp = path + ".tmp"
+    json.dump({"t": t, "v": 2, "p": ps}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
 def dong(key, code):
     path = os.path.join(CACHE, f"{code}.json")
     old = load(path)
     # 도로명 필드가 없는 옛 보관본은 한 번 새로 받아 도로명 대조를 바로 켠다 (호출 한도 안에서는 거래 많은 동부터).
     has_road = bool(old and (not old["p"] or "road" in old["p"][0]))
-    if old and has_road and time.time() - old["t"] < MAX_AGE + (int(code[-5:-2]) % 10) * 86400:  # 갱신일을 동마다 흩어 놓는다
+    fresh = bool(old and has_road and time.time() - old["t"] < MAX_AGE + (int(code[-5:-2]) % 10) * 86400)  # 갱신일을 동마다 흩어 놓는다
+    if fresh and old.get("v", 1) >= 2:
         return old["p"]
-    items, total, page = [], None, 1
-    while total is None or len(items) < total:
-        if calls >= BUDGET:
-            return old["p"] if old else None
-        got, total = get(key, code, page)
-        if not got:
-            break
-        items += got
-        page += 1
+    if fresh:
+        # 표제부는 그대로 두고 총괄표제부·부속지번만 얹는다. 예산이 모자라면 옛 보관본으로 대조하고 다음 실행에 이어 받는다.
+        recap = fetch_all(key, code, "getBrRecapTitleInfo")
+        atch = fetch_all(key, code, "getBrAtchJibunInfo") if recap is not None else None
+        if recap is None or atch is None:
+            return old["p"]
+        ps = merge_ledger(old["p"], recap, atch, code)
+        save_cache(path, old["t"], ps)
+        return ps
+    items = fetch_all(key, code, "getBrTitleInfo")
+    if items is None:
+        return old["p"] if old else None
+    recap = fetch_all(key, code, "getBrRecapTitleInfo")
+    atch = fetch_all(key, code, "getBrAtchJibunInfo") if recap is not None else None
     ps = parcels(items)
-    os.makedirs(CACHE, exist_ok=True)
-    tmp = path + ".tmp"
-    json.dump({"t": time.time(), "p": ps}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, path)
+    if recap is not None and atch is not None:
+        ps = merge_ledger(ps, recap, atch, code)
+        save_cache(path, time.time(), ps)
+    else:
+        # 총괄·부속을 다 못 받았으면 v1로 저장해 다음 실행에 얹는다.
+        os.makedirs(CACHE, exist_ok=True)
+        tmp = path + ".tmp"
+        json.dump({"t": time.time(), "v": 1, "p": ps}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, path)
     return ps
 
 
@@ -183,7 +295,7 @@ def parking_plausible(p, floor, year):
     return True
 
 
-def narrow(cands, land, floor, year, use, zone, road=""):
+def _narrow(cands, land, floor, year, use, zone, road=""):
     """후보가 여러 곳일 때만, 맞는 쪽 부분집합이 있으면 그쪽으로 좁힌다. 전부 탈락하면 원래 후보 유지."""
     steps = [
         lambda p: bool(road and p.get("road") and road.strip() == p["road"]),
@@ -203,12 +315,42 @@ def narrow(cands, land, floor, year, use, zone, road=""):
     return cands
 
 
+def narrow(cands, land, floor, year, use, zone, road=""):
+    return collapse(_narrow(cands, land, floor, year, use, zone, road))
+
+
+def collapse(hits):
+    """같은 지번(표제부/총괄표제부 중복)이나 같은 단지(대표/부속)는 하나로 합친다."""
+    out, seen = {}, []
+    for p in hits:
+        key = tuple(p["rep"]) if p.get("rep") else (p["bun"], p["ji"])
+        if key not in out:
+            out[key] = p
+            seen.append(key)
+        elif (p["bun"], p["ji"]) == key and (out[key]["bun"], out[key]["ji"]) != key:
+            out[key] = p  # 대표 필지 쪽을 남긴다
+    res = []
+    for k in seen:
+        p = out[k]
+        if p.get("rep") and (p["bun"], p["ji"]) != tuple(p["rep"]):
+            p = dict(p)
+            p["bun"], p["ji"] = p["rep"]
+            p.pop("rep", None)
+        res.append(p)
+    return res
+
+
 def match(mask, land, floor, year, use, ps, zone="", road=""):
     m = re.fullmatch(r"(\d)(\**)", mask.strip())
     if not m:
         return []
     head, width = m.group(1), 1 + len(m.group(2))
-    same_bun = [p for p in ps if len(str(p["bun"])) == width and str(p["bun"])[0] == head]
+
+    def bun_ok(bun):
+        return len(str(bun)) == width and str(bun)[0] == head
+
+    # 거래 지번이 부속 필지 쪽으로 신고됐어도 대표 지번으로 묶어 찾는다.
+    same_bun = [p for p in ps if bun_ok(p["bun"]) or any(bun_ok(a[0]) for a in p.get("atch", []))]
     c = [p for p in same_bun if near(p["plat"], land, 0.01, 1)]
 
     def zone_ok(p):
@@ -267,6 +409,74 @@ def match(mask, land, floor, year, use, ps, zone="", road=""):
     return [] if floor or year else narrow(c, land, floor, year, use, zone, road)
 
 
+def polygon_area(coords):
+    """경위도 폴리곤 면적(㎡) 근사. 지적 면적과 ±0.5% 대조용이라 이 정도면 충분하다."""
+    if not coords:
+        return 0.0
+    lat0 = math.radians(sum(c[1] for c in coords) / len(coords))
+    pts = [(math.radians(c[0]) * 6378137 * math.cos(lat0), math.radians(c[1]) * 6378137) for c in coords]
+    a = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]))
+    return abs(a) / 2
+
+
+def cadastral(code, bbox):
+    """브이월드 연속지적도(토지대장·지적)에서 동 안 필지의 지번과 면적을 받는다.
+
+    VWORLD_KEY가 없으면 빈 목록. 멸실·재건축으로 건축물대장에 없는 필지를
+    대지면적 소수점으로 찾기 위한 재료다.
+    """
+    vkey = os.environ.get("VWORLD_KEY", "").strip()
+    if not vkey or not bbox:
+        return []
+    out, page = [], 1
+    while page <= 20:
+        q = urllib.parse.urlencode({
+            "service": "data", "request": "GetFeature", "data": "LP_PA_CBND_BUBUN",
+            "key": vkey, "domain": os.environ.get("VWORLD_DOMAIN", "www.building-brain.co.kr"),
+            "geomFilter": "BOX(%f,%f,%f,%f)" % tuple(bbox), "size": 1000, "page": page,
+            "geometry": "true", "attribute": "true", "crs": "EPSG:4326", "format": "json"})
+        try:
+            req = urllib.request.Request(f"https://api.vworld.kr/req/data?{q}", headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                d = json.loads(r.read())
+        except (OSError, ValueError):
+            break
+        resp = d.get("response", {})
+        if resp.get("status") != "OK":
+            print(f"::warning::연속지적도 조회 실패({code}): {resp.get('status')} {resp.get('error', {})}")
+            break
+        feats = ((resp.get("result") or {}).get("featureCollection") or {}).get("features") or []
+        for f in feats:
+            pr = f.get("properties") or {}
+            pnu = str(pr.get("pnu") or "")
+            if not pnu.startswith(code) or len(pnu) != 19:
+                continue
+            bun, ji = int(pnu[11:15]), int(pnu[15:19])
+            geom = f.get("geometry") or {}
+            polys = geom.get("coordinates") or []
+            if geom.get("type") == "Polygon":
+                polys = [polys]
+            area = sum(polygon_area(ring) for poly in polys for ring in poly[:1])
+            if bun and area:
+                out.append({"bun": bun, "ji": ji, "plat": area, "tot": 0, "yr": [], "nm": "",
+                            "fl": 0, "ug": 0, "arch": 0, "pkng": 0, "yr_main": 0,
+                            "use": "토지대장·지적", "zone": "", "road": "", "src": "land"})
+        if len(feats) < 1000:
+            break
+        page += 1
+    return out
+
+
+def match_land(mask, land, ps):
+    """지적 필지 중 본번 마스크와 대지면적이 맞는 곳. 유일할 때만 확정으로 쓴다."""
+    m = re.fullmatch(r"(\d)(\**)", mask.strip())
+    if not m or not land:
+        return []
+    head, width = m.group(1), 1 + len(m.group(2))
+    return [p for p in ps if len(str(p["bun"])) == width and str(p["bun"])[0] == head
+            and abs(p["plat"] - land) <= max(1.0, land * 0.005)]
+
+
 def deal_key(r):
     return "|".join([r[0], r[2], r[8], r[9], r[7], r[6]])
 
@@ -276,10 +486,22 @@ def main():
     if not key:
         print("DATA_GO_KR_KEY 가 없어 지번 확인을 건너뜁니다.")
         return
-    codes = {}
+    codes, bboxes = {}, {}
     for f in json.load(open(os.path.join(ROOT, "site", "dong.geojson"), encoding="utf-8"))["features"]:
         p = f["properties"]
         codes[(p["gu"], p["dong"])] = p["code"]
+        pts = []
+
+        def walk(x):
+            if isinstance(x, list) and x and isinstance(x[0], (int, float)):
+                pts.append(x)
+            elif isinstance(x, list):
+                for y in x:
+                    walk(y)
+        walk((f.get("geometry") or {}).get("coordinates") or [])
+        if pts:
+            bboxes[p["code"]] = [min(q[0] for q in pts), min(q[1] for q in pts),
+                                 max(q[0] for q in pts), max(q[1] for q in pts)]
     rows = list(csv.reader(open(DEALS, encoding="utf-8")))[2:]
     work = {}
     for r in rows:
@@ -300,6 +522,7 @@ def main():
         print(f"::warning::{e} 지금까지 받은 건축물대장으로 대조합니다.")
         cache = {c: (load(os.path.join(CACHE, f"{c}.json")) or {}).get("p") for c in order}
     out, one, many = [], 0, 0
+    land_cache = {}
     for c, rs in work.items():
         ps = cache.get(c)
         if not ps:
@@ -307,6 +530,11 @@ def main():
         for r in rs:
             yr = int(r[10]) if r[10].isdigit() and int(r[10]) > 1900 else 0
             hit = match(r[2], num(r[6]), num(r[5]), yr, r[4], ps, r[3], r[12] if len(r) > 12 else "")
+            if not hit and os.environ.get("VWORLD_KEY", "").strip():
+                # 건축물대장에 없는 필지(멸실·재건축·토지 거래)는 토지대장·지적으로 찾는다.
+                if c not in land_cache:
+                    land_cache[c] = cadastral(c, bboxes.get(c))
+                hit = match_land(r[2], num(r[6]), land_cache[c])
             if not hit:
                 continue
             if len(hit) == 1:
