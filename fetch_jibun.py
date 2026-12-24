@@ -5,9 +5,14 @@
   ② 대지면적이 거의 같고(±1% 또는 ±1㎡)
   ③ 연면적(±3%)·사용승인연도(건축년도)·건축물주용도가 모두 맞는
 필지를 먼저 찾는다. 그런 필지가 없으면 연면적 또는 준공연도 중 하나만
-맞는 필지로 넓혀 후보를 남긴다. 후보가 여러 곳이면 주건축물 사용승인연도,
+맞는 필지로 넓혀 후보를 남긴다. 후보가 여러 곳이면 도로명, 주건축물 사용승인연도,
 용도지역, 주용도, 층수 타당성(연면적÷층수가 대지면적을 넘지 않는지),
 주차 타당성(연면적 대비 주차대수가 과하지 않은지) 순으로 좁힌다.
+그래도 없으면 강한 조건만으로 단계를 넓힌다: ① 여러 필지 거래(연면적·연도·
+주용도·용도지역이 정확히 맞고 대지면적이 대표 필지보다 큰 경우)
+② 증축 등으로 연면적이 달라진 경우(대지·연도·주용도·용도지역 정확 일치,
+연면적 ±10%) ③ 건축년도가 사용승인연도와 1년 어긋난 경우
+(대지·연면적 소수점 일치, 주용도·용도지역 일치).
 실거래 자료에는 층수·주차대수가 없어 직접 대조는 못 하므로, 이 둘은
 후보를 버리는 기준이 아니라 여러 후보 중 맞는 쪽을 고르는 기준으로만 쓴다.
 후보가 하나면 '대장 일치', 여러 개면 후보 수를 남긴다.
@@ -84,7 +89,7 @@ def parcels(items):
         bun, ji = int(num(it.get("bun"))), int(num(it.get("ji")))
         if not bun:
             continue
-        p = out.setdefault(f"{bun}-{ji}", {"bun": bun, "ji": ji, "plat": 0, "tot": 0, "yr": [], "nm": "", "fl": 0, "ug": 0, "arch": 0, "pkng": 0, "yr_main": 0, "use": "", "zone": ""})
+        p = out.setdefault(f"{bun}-{ji}", {"bun": bun, "ji": ji, "plat": 0, "tot": 0, "yr": [], "nm": "", "fl": 0, "ug": 0, "arch": 0, "pkng": 0, "yr_main": 0, "use": "", "zone": "", "road": ""})
         p["plat"] = max(p["plat"], num(it.get("platArea")))
         p["tot"] += num(it.get("totArea"))
         p["arch"] += num(it.get("archArea"))
@@ -100,6 +105,9 @@ def parcels(items):
             p["yr_main"] = int(y) if y.isdigit() else 0
             p["use"] = (it.get("mainPurpsCdNm") or "").strip()
             p["zone"] = (it.get("jiyukCdNm") or "").strip()
+            # 새주소(도로명주소)에서 도로명만 뽑는다. 실거래 자료의 도로명과 대조한다.
+            toks = (it.get("newPlatPlc") or "").split()
+            p["road"] = next((t for t in toks if re.search(r"(로|길)$", t)), "")
     for p in out.values():
         p.pop("_big", None)
     return list(out.values())
@@ -115,7 +123,9 @@ def load(path):
 def dong(key, code):
     path = os.path.join(CACHE, f"{code}.json")
     old = load(path)
-    if old and time.time() - old["t"] < MAX_AGE + (int(code[-5:-2]) % 10) * 86400:  # 갱신일을 동마다 흩어 놓는다
+    # 도로명 필드가 없는 옛 보관본은 한 번 새로 받아 도로명 대조를 바로 켠다 (호출 한도 안에서는 거래 많은 동부터).
+    has_road = bool(old and (not old["p"] or "road" in old["p"][0]))
+    if old and has_road and time.time() - old["t"] < MAX_AGE + (int(code[-5:-2]) % 10) * 86400:  # 갱신일을 동마다 흩어 놓는다
         return old["p"]
     items, total, page = [], None, 1
     while total is None or len(items) < total:
@@ -145,6 +155,14 @@ def use_match(deal_use, ledger_use):
     return bool(a and b and a == b)
 
 
+def zone_match(deal_zone, ledger_zone):
+    """실거래는 '제3종일반주거', 대장은 '제3종일반주거지역'으로 적혀 접미사를 떼고 맞춘다."""
+    def norm(s):
+        return re.sub(r"[\s·]", "", (s or "")).removesuffix("지역")
+    a, b = norm(deal_zone), norm(ledger_zone)
+    return bool(a and b and a == b)
+
+
 def floor_plausible(p, land, floor):
     """층수 타당성: 평균 층면적(연면적÷지상+지하층수)이 대지면적을 크게 넘으면 불가능하다."""
     fl = (p.get("fl") or 0) + (p.get("ug") or 0)
@@ -165,12 +183,13 @@ def parking_plausible(p, floor, year):
     return True
 
 
-def narrow(cands, land, floor, year, use, zone):
+def narrow(cands, land, floor, year, use, zone, road=""):
     """후보가 여러 곳일 때만, 맞는 쪽 부분집합이 있으면 그쪽으로 좁힌다. 전부 탈락하면 원래 후보 유지."""
     steps = [
+        lambda p: bool(road and p.get("road") and road.strip() == p["road"]),
         lambda p: bool(year and p.get("yr_main") == year),
         lambda p: bool(year and year in p.get("yr", [])),
-        lambda p: bool(zone and p.get("zone") and zone.strip() == p["zone"]),
+        lambda p: zone_match(zone, p.get("zone", "")),
         lambda p: use_match(use, p.get("use", "")),
         lambda p: floor_plausible(p, land, floor),
         lambda p: parking_plausible(p, floor, year),
@@ -184,30 +203,68 @@ def narrow(cands, land, floor, year, use, zone):
     return cands
 
 
-def match(mask, land, floor, year, use, ps, zone=""):
+def match(mask, land, floor, year, use, ps, zone="", road=""):
     m = re.fullmatch(r"(\d)(\**)", mask.strip())
     if not m:
         return []
     head, width = m.group(1), 1 + len(m.group(2))
-    c = [p for p in ps if len(str(p["bun"])) == width and str(p["bun"])[0] == head and near(p["plat"], land, 0.01, 1)]
+    same_bun = [p for p in ps if len(str(p["bun"])) == width and str(p["bun"])[0] == head]
+    c = [p for p in same_bun if near(p["plat"], land, 0.01, 1)]
+
+    def zone_ok(p):
+        return not zone or zone in ("기타", "용도미지정") or not p.get("zone") or zone_match(zone, p["zone"])
+
+    def road_ok(p):
+        return not road or not p.get("road") or road.strip() == p["road"]
+
     exact = [p for p in c
              if land and abs(p["plat"] - land) <= 0.01
              and floor and abs(p["tot"] - floor) <= 0.01
              and (not year or year in p["yr"])
              and (not use or use_match(use, p.get("use", "")))
-             and (not zone or not p.get("zone") or zone.strip() == p["zone"])]
+             and zone_ok(p) and road_ok(p)]
     if exact:
-        return narrow(exact, land, floor, year, use, zone)
+        return narrow(exact, land, floor, year, use, zone, road)
     strict = [p for p in c
               if (not floor or near(p["tot"], floor, 0.03, 1))
               and (not year or year in p["yr"])
               and (not use or use_match(use, p.get("use", "")))]
     if strict:
-        return narrow(strict, land, floor, year, use, zone)
+        return narrow(strict, land, floor, year, use, zone, road)
+    # 여기부터는 대지면적이 어긋나 표시 없음이 되던 건을 강한 조건으로만 되살린다.
+    # ① 여러 필지 거래: 실거래 대지면적은 필지 합계라 대표 필지보다 크다.
+    #    연면적 소수점·연도·주용도·용도지역·도로명이 모두 맞아야 한다.
+    multi = [p for p in same_bun
+             if land and floor and year and use
+             and abs(p["tot"] - floor) <= 0.01
+             and year in p["yr"] and (use == "기타" or use_match(use, p.get("use", "")))
+             and zone_ok(p) and road_ok(p)
+             and land * 0.3 <= p["plat"] < land * 0.99]
+    if multi:
+        return narrow(multi, land, floor, year, use, zone, road)
+    # ② 증축·일부 멸실: 대지 소수점·연도·주용도·용도지역·도로명이 맞고 연면적만 ±10% 안.
+    changed = [p for p in c
+               if land and floor and year and use
+               and abs(p["plat"] - land) <= 0.01
+               and near(p["tot"], floor, 0.10, 1)
+               and year in p["yr"] and (use == "기타" or use_match(use, p.get("use", "")))
+               and zone_ok(p) and road_ok(p)]
+    if changed:
+        return narrow(changed, land, floor, year, use, zone, road)
+    # ③ 건축년도가 사용승인연도와 1년 어긋난 경우: 대지·연면적 소수점과 주용도·용도지역·도로명 일치.
+    year_off = [p for p in c
+                if land and floor and year and use
+                and abs(p["plat"] - land) <= 0.01
+                and abs(p["tot"] - floor) <= 0.01
+                and any(abs(y - year) == 1 for y in p["yr"])
+                and (use == "기타" or use_match(use, p.get("use", "")))
+                and zone_ok(p) and road_ok(p)]
+    if year_off:
+        return narrow(year_off, land, floor, year, use, zone, road)
     good = [p for p in c if near(p["tot"], floor, 0.03, 1) or (year and year in p["yr"])]
     if good:
-        return narrow(good, land, floor, year, use, zone)
-    return [] if floor or year else narrow(c, land, floor, year, use, zone)
+        return narrow(good, land, floor, year, use, zone, road)
+    return [] if floor or year else narrow(c, land, floor, year, use, zone, road)
 
 
 def deal_key(r):
@@ -249,7 +306,7 @@ def main():
             continue
         for r in rs:
             yr = int(r[10]) if r[10].isdigit() and int(r[10]) > 1900 else 0
-            hit = match(r[2], num(r[6]), num(r[5]), yr, r[4], ps, r[3])
+            hit = match(r[2], num(r[6]), num(r[5]), yr, r[4], ps, r[3], r[12] if len(r) > 12 else "")
             if not hit:
                 continue
             if len(hit) == 1:

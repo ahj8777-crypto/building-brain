@@ -20,7 +20,7 @@ GU = {"11110": "종로구", "11140": "중구", "11170": "용산구", "11200": "�
       "11560": "영등포구", "11590": "동작구", "11620": "관악구", "11650": "서초구", "11680": "강남구", "11710": "송파구",
       "11740": "강동구"}
 HEAD = ["시군구", "유형", "지번", "용도지역", "건축물주용도", "연면적(㎡)", "대지면적(㎡)", "거래금액(만원)",
-        "계약년월", "계약일", "건축년도", "거래유형"]
+        "계약년월", "계약일", "건축년도", "거래유형", "도로명"]
 
 
 class Fatal(Exception):
@@ -68,7 +68,7 @@ def month(key, kind, code, ym):
             typ = ("다가구" if "다가구" in g("houseType") else "단독") if house else g("buildingType") or "일반"
             year = "" if g("buildYear") == "1900" else g("buildYear")  # 1900은 미상
             rows.append([f"서울특별시 {GU[code]} {g('umdNm')}", typ, g("jibun"), g("landUse"), g("houseType") if house else g("buildingUse"),
-                         g("totalFloorAr") if house else g("buildingAr"), g("plottageAr"), g("dealAmount"), ym, g("dealDay"), year, g("dealingGbn")])
+                         g("totalFloorAr") if house else g("buildingAr"), g("plottageAr"), g("dealAmount"), ym, g("dealDay"), year, g("dealingGbn"), g("roadNm")])
         if not items or page * PAGE >= int(root.findtext(".//totalCount") or 0):
             return rows
         page += 1
@@ -88,7 +88,7 @@ def main():
     recent = 48 if "--full" in sys.argv else RECENT  # 일요일엔 최근 4년을 다시 받고, 그 이전 자료는 그대로 둔다
     if os.path.exists(OUT):
         with open(OUT, encoding="utf-8-sig", newline="") as f:
-            old = [r for r in csv.reader(f) if len(r) == len(HEAD) and r[8].isdigit()]
+            old = [(r + [""] * len(HEAD))[:len(HEAD)] for r in csv.reader(f) if len(r) >= 12 and r[8].isdigit()]
     rows = []
     t0 = time.time()
     budget = int(os.environ.get("DEAL_SECONDS", "6600"))  # 받기는 최대 110분, 넘으면 받은 만큼 저장하고 나머지는 다음 날
