@@ -308,7 +308,7 @@ tr{border-top:1px solid var(--line)}.r{text-align:right}td.p{font-weight:600;col
 <label>대지면적<select id="fL"><option value="">전체</option><option value="0-50">50평 이하</option><option value="50-100">50~100평</option><option value="100-200">100~200평</option><option value="200-">200평 이상</option></select></label>
 <label>핀 표시<select id="fV"><option value="p">거래 총액</option><option value="u">대지 평당가</option></select></label>
 <div class="mt" id="mt"><button type="button" data-m="road" aria-pressed="true">지도</button><button type="button" data-m="sky" aria-pressed="false">스카이뷰</button><button type="button" data-m="cad" aria-pressed="false">지적편집도</button><button type="button" data-m="rv" aria-pressed="false">로드뷰 길</button></div></div>
-<p class="mlg"><span class="d hot"></span>안형준이 중개한 거래<span class="d"></span>그 밖의 실거래</p>
+<p class="mlg"><span class="d"></span>실거래</p>
 <div id="mapw"><div id="lmap" role="region" aria-label="서울 동별 시세 지도"></div><div id="mp"><p class="small">동을 눌러 보세요.</p></div></div>
 <div class="leg" id="leg"></div><p class="small" style="margin-top:8px" id="mnote">자료: 국토교통부 실거래가, 건축물대장. 핀은 실거래의 가려진 지번을 건축물대장의 대지·연면적·준공연도와 맞춰 한 필지로 확정된 상업·업무용 거래만 표시합니다. 단독·다가구는 구·동 단위로만 보여드려요.</p></section>
 
@@ -714,7 +714,7 @@ function kdraw(){if(!KM)return;for(const o of KOV)o.setMap(null);KOV=[];const lv
  const tag=(x)=>V=='u'?n0(x.u)+'만/평':eok(x.p);
  if(lv>=8){const by={};for(const d of a)(by[d.g]??=[]).push(d);for(const g in by)if(GUC[g])kov(new kakao.maps.LatLng(...GUC[g]),`<div class="kgu">${esc(g)}<b>${stat(by[g])}</b>${by[g].length}건</div>`,()=>{KM.setLevel(6,{anchor:new kakao.maps.LatLng(...GUC[g])})},1)}
  else if(lv>=6){const by={};for(const d of a)(by[d.g+' '+d.d]??=[]).push(d);for(const k in by){const c=DOC[k];if(!c)continue;const ll=new kakao.maps.LatLng(...c);if(!b.contain(ll))continue;kov(ll,`<div class="kdo">${esc(k.split(' ')[1])} <b>${stat(by[k])}</b> · ${by[k].length}건</div>`,()=>{KM.setLevel(4,{anchor:ll});kside(k)},1)}}
- else{let n=0;const vis=[];for(const d of a){const ll=kpos(d);if(!ll||!b.contain(ll))continue;vis.push(d);if(n++<400)kov(ll,`<div class="kpin${TR.some(t=>t.g==d.g&&t.d==d.d&&Math.round(t.p)==Math.round(d.p))?' hot':''}"><b>${tag(d)}</b>${String(Math.floor(d.y/100)).slice(2)}.${String(d.y%100).padStart(2,'0')}</div>`,()=>deal(d))}
+ else{let n=0;const vis=[];for(const d of a){const ll=kpos(d);if(!ll||!b.contain(ll))continue;vis.push(d);if(n++<400)kov(ll,`<div class="kpin"><b>${tag(d)}</b>${String(Math.floor(d.y/100)).slice(2)}.${String(d.y%100).padStart(2,'0')}</div>`,()=>deal(d))}
   kside(null,vis)}
  $('leg').innerHTML=lv>=8?'구를 누르면 동별로, 동을 누르면 건별 거래가 보여요.':lv>=6?'동을 누르면 그 동네 거래가 건물 위에 표시돼요.':'초록 핀: 건축물대장으로 지번이 확정된 실거래. 숫자는 '+(V=='u'?'대지 평당가':'거래 총액')+', 아래는 계약 연월.'}
 function kside(k,vis){let a=vis||kpool().filter(d=>d.g+' '+d.d==k);a=a.slice().sort((x,y)=>y.y-x.y);const s=k?k:'지금 화면의 거래';
