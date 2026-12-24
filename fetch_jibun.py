@@ -5,7 +5,12 @@
   ② 대지면적이 거의 같고(±1% 또는 ±1㎡)
   ③ 연면적(±3%)·사용승인연도(건축년도)·건축물주용도가 모두 맞는
 필지를 먼저 찾는다. 그런 필지가 없으면 연면적 또는 준공연도 중 하나만
-맞는 필지로 넓혀 후보를 남긴다. 후보가 하나면 '대장 일치', 여러 개면 후보 수를 남긴다.
+맞는 필지로 넓혀 후보를 남긴다. 후보가 여러 곳이면 주건축물 사용승인연도,
+용도지역, 주용도, 층수 타당성(연면적÷층수가 대지면적을 넘지 않는지),
+주차 타당성(연면적 대비 주차대수가 과하지 않은지) 순으로 좁힌다.
+실거래 자료에는 층수·주차대수가 없어 직접 대조는 못 하므로, 이 둘은
+후보를 버리는 기준이 아니라 여러 후보 중 맞는 쪽을 고르는 기준으로만 쓴다.
+후보가 하나면 '대장 일치', 여러 개면 후보 수를 남긴다.
 상업·업무용 거래에만 적용한다. 단독·다가구(주거)는 동까지만 공개한다.
 
 입력: site/deals.csv, site/dong.geojson   출력: site/jibun.csv
@@ -79,9 +84,11 @@ def parcels(items):
         bun, ji = int(num(it.get("bun"))), int(num(it.get("ji")))
         if not bun:
             continue
-        p = out.setdefault(f"{bun}-{ji}", {"bun": bun, "ji": ji, "plat": 0, "tot": 0, "yr": [], "nm": "", "fl": 0, "use": "", "zone": ""})
+        p = out.setdefault(f"{bun}-{ji}", {"bun": bun, "ji": ji, "plat": 0, "tot": 0, "yr": [], "nm": "", "fl": 0, "ug": 0, "arch": 0, "pkng": 0, "yr_main": 0, "use": "", "zone": ""})
         p["plat"] = max(p["plat"], num(it.get("platArea")))
         p["tot"] += num(it.get("totArea"))
+        p["arch"] += num(it.get("archArea"))
+        p["pkng"] += int(num(it.get("totPkngCnt")))
         y = str(it.get("useAprDay") or "")[:4]
         if y.isdigit():
             p["yr"].append(int(y))
@@ -89,6 +96,8 @@ def parcels(items):
             p["_big"] = num(it.get("totArea"))
             p["nm"] = (it.get("bldNm") or "").strip()
             p["fl"] = int(num(it.get("grndFlrCnt")))
+            p["ug"] = int(num(it.get("ugrndFlrCnt")))
+            p["yr_main"] = int(y) if y.isdigit() else 0
             p["use"] = (it.get("mainPurpsCdNm") or "").strip()
             p["zone"] = (it.get("jiyukCdNm") or "").strip()
     for p in out.values():
@@ -136,6 +145,45 @@ def use_match(deal_use, ledger_use):
     return bool(a and b and a == b)
 
 
+def floor_plausible(p, land, floor):
+    """층수 타당성: 평균 층면적(연면적÷지상+지하층수)이 대지면적을 크게 넘으면 불가능하다."""
+    fl = (p.get("fl") or 0) + (p.get("ug") or 0)
+    if not fl or not land or not floor:
+        return True  # 정보가 없으면 버리지 않는다
+    return floor / fl <= land * 1.1
+
+
+def parking_plausible(p, floor, year):
+    """주차 타당성: 연면적 대비 주차대수가 과하거나, 큰 신축인데 0대면 의심한다."""
+    pk = p.get("pkng")
+    if pk is None or not floor:
+        return True
+    if pk > max(20, floor / 25):
+        return False
+    if pk == 0 and year >= 2000 and floor >= 2000:
+        return False
+    return True
+
+
+def narrow(cands, land, floor, year, use, zone):
+    """후보가 여러 곳일 때만, 맞는 쪽 부분집합이 있으면 그쪽으로 좁힌다. 전부 탈락하면 원래 후보 유지."""
+    steps = [
+        lambda p: bool(year and p.get("yr_main") == year),
+        lambda p: bool(year and year in p.get("yr", [])),
+        lambda p: bool(zone and p.get("zone") and zone.strip() == p["zone"]),
+        lambda p: use_match(use, p.get("use", "")),
+        lambda p: floor_plausible(p, land, floor),
+        lambda p: parking_plausible(p, floor, year),
+    ]
+    for step in steps:
+        if len(cands) <= 1:
+            break
+        sub = [p for p in cands if step(p)]
+        if sub:
+            cands = sub
+    return cands
+
+
 def match(mask, land, floor, year, use, ps, zone=""):
     m = re.fullmatch(r"(\d)(\**)", mask.strip())
     if not m:
@@ -149,15 +197,17 @@ def match(mask, land, floor, year, use, ps, zone=""):
              and (not use or use_match(use, p.get("use", "")))
              and (not zone or not p.get("zone") or zone.strip() == p["zone"])]
     if exact:
-        return exact
+        return narrow(exact, land, floor, year, use, zone)
     strict = [p for p in c
               if (not floor or near(p["tot"], floor, 0.03, 1))
               and (not year or year in p["yr"])
               and (not use or use_match(use, p.get("use", "")))]
     if strict:
-        return strict
+        return narrow(strict, land, floor, year, use, zone)
     good = [p for p in c if near(p["tot"], floor, 0.03, 1) or (year and year in p["yr"])]
-    return good or ([] if floor or year else c)
+    if good:
+        return narrow(good, land, floor, year, use, zone)
+    return [] if floor or year else narrow(c, land, floor, year, use, zone)
 
 
 def deal_key(r):
