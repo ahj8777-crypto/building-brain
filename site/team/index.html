@@ -773,6 +773,7 @@ const OB_WEEKS = [
 ];
 const OB_ROLEPLAY = ["30초 이내 소속·목적을 밝힌다","매각 의사와 금액·조건을 압박 없이 질문한다","상대의 거절을 존중하고 재연락 허용 여부를 묻는다","없는 매수자·가격제안·거래사례를 만들지 않는다","통화 후 3분 안에 핵심 요지를 기록한다"];
 const OB_SUBMITS = ["매도인 통화 연습 녹취 또는 대본 2건","검증 가능한 물건카드 1건 + 현장사진 체크리스트","매수자 프로필 1건 + 추천물건 2건","비교거래 3개를 포함한 1페이지 가격 검토","1분 브리핑 발표 + 결론형 업무보고 1개","다음 30일 개인 영업계획과 피드백 반영"];
+const OB_OUTPUTS = ["우선순위물건 IM작성","적정매매가 약식작성","적정매매가 ppt작성"];
 const OB_HABITS = ["완료카드 = 담당자의 신용이라는 생각으로 작성한다","보고는 결론부터, 다음 행동과 기한까지 명확히 한다","물건 추천은 선택이 아니라 기본 업무로 수행한다","남과 비교하지 말고 내 주간 성과를 복기한다","소스발굴부터 사후관리까지 경험을 넓힌다","고객 문제에 답할 수 있는 네트워크를 만든다","작은 계약·진성 고객 1명도 소중히 관리한다","모르면 묻고, 근거 없는 확신 대신 확인한다"];
 const OB_AI_CHECK = ["중요한 판단은 AI 두 개 이상에 물어 비교했다","AI 답변을 근거로 내 판단을 설명할 수 있다","숫자·금액은 원본 자료로 다시 확인했다","반복 업무는 뮤즈 자동화로 넘길 수 있는지 검토했다"];
 const OB_QUESTIONS = [
@@ -827,7 +828,8 @@ function renderOnboarding(){
   const el=$("onboarding"); if(!el) return;
   const connected = Array.isArray(S.onboardingRecords);
   const weekRates=OB_WEEKS.map(([title,items],wi)=>({title,...obRate("w"+(wi+1)+"-",items)}));
-  const totalDone=weekRates.reduce((a,w)=>a+w.done,0), totalItems=weekRates.reduce((a,w)=>a+w.total,0);
+  const outputRate=obRate("output-",OB_OUTPUTS);
+  const totalDone=weekRates.reduce((a,w)=>a+w.done,0)+outputRate.done, totalItems=weekRates.reduce((a,w)=>a+w.total,0)+outputRate.total;
   const scores={call:num(obGet("score","call")),listing:num(obGet("score","listing")),briefing:num(obGet("score","briefing")),report:num(obGet("score","report"))};
   const scoreTotal=Object.values(scores).reduce((a,v)=>a+v,0);
   const grade=scoreTotal>=90?"우수 수료":scoreTotal>=80?"수료":scoreTotal>=70?"보완 후 재평가":"재교육 필요";
@@ -839,7 +841,7 @@ function renderOnboarding(){
     ["뮤즈(몽실이)","업무 자동화·기록·보고 연결","대시보드, 아침 보고, 반복 업무 자동화","고객 개인정보는 넣지 않기"]
   ];
   el.innerHTML = section("🎓 수습 온보딩",
-    `${nameBadge(OB)}<span class="badge">커리큘럼 ${totalDone}/${totalItems} (${totalItems?Math.round(totalDone/totalItems*100):0}%)</span>`,
+    `${nameBadge(OB)}<span class="badge">온보딩 체크 ${totalDone}/${totalItems} (${totalItems?Math.round(totalDone/totalItems*100):0}%)</span>`,
     `<div class="chips">${OB_TARGETS.map(id=>`<button class="chip member ${OB===id?"on":""}" style="--mc:${memberColor(id)}" onclick="OB=${id};renderOnboarding()"><span class="dot"></span>${esc(memberName(id))}</button>`).join("")}</div>
     ${connected?"":'<div class="notice"><b>저장 연결 업데이트 중입니다.</b> 내용은 볼 수 있고, 체크·점수·답안 저장은 연동 코드 재배포 후부터 됩니다.</div>'}
     <div class="meta">교육 목표: 전화할 수 있다 · 매물을 확보할 수 있다 · 추천할 수 있다 · 다음 행동을 만든다. 매출 = 계약수 × 수수료, 계약수는 계약될 물건과 계약될 고객의 만남에서 생깁니다.</div>
@@ -874,6 +876,10 @@ function renderOnboarding(){
 
     <h2 style="margin-top:16px">첫 달 수료 제출물</h2>
     ${obCheckList("submit-",OB_SUBMITS)}
+
+    <h2 style="margin-top:16px">실무 산출물 <span class="badge">${outputRate.done}/${outputRate.total} · 달성률 ${outputRate.pct}%</span></h2>
+    <div class="bar"><i style="width:${outputRate.pct}%"></i></div>
+    ${obCheckList("output-",OB_OUTPUTS)}
 
     <h2 style="margin-top:16px">전환율 기록</h2>
     <div class="meta">활동보다 중요한 것은 전환율입니다. 분자/분모를 적으면 비율이 계산됩니다.</div>
