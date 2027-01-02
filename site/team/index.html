@@ -210,6 +210,8 @@ function renderAlerts(){
   const noContact = tasks.filter(t=>!t.lastContactDate);
   const stale14 = tasks.filter(t=>{const d=daysAgo(t.lastContactDate); return d!==null && d>=14;});
   const stale7 = tasks.filter(t=>{const d=daysAgo(t.lastContactDate); return d!==null && d>=7 && d<14;});
+  const stale90 = tasks.filter(t=>{const d=daysAgo(t.lastContactDate); return d!==null && d>=90;})
+    .sort((a,b)=>daysAgo(b.lastContactDate)-daysAgo(a.lastContactDate));
   const deals = scope(S.contractDeals);
   const noContractDate = deals.filter(c=>!c.contractDate);
   const ex = scope(S.exclusiveReports);
@@ -218,6 +220,7 @@ function renderAlerts(){
   if(noContact.length) parts.push(`<span class="badge bad">최근소통 미입력 ${noContact.length}건</span>`);
   if(stale14.length) parts.push(`<span class="badge bad">최근소통 14일+ ${stale14.length}건</span>`);
   if(stale7.length) parts.push(`<span class="badge warn">최근소통 7일+ ${stale7.length}건</span>`);
+  if(stale90.length) parts.push(`<span class="badge bad">3개월 미통화 ${stale90.length}건</span>`);
   if(noContractDate.length) parts.push(`<span class="badge bad">필수 날짜 누락: 계약일 ${noContractDate.length}건 (${noContractDate.map(c=>esc(c.propertyName)).join(", ")})</span>`);
   if(exMissing.length){
     const cnt = f => exMissing.filter(x=>x.miss.includes(f)).length;
@@ -226,7 +229,11 @@ function renderAlerts(){
   }
   $("alerts").innerHTML = parts.length
     ? `<div class="alert"><b>⚠ 먼저 채워야 할 것</b><div style="margin-top:6px">${parts.join(" ")}</div>
-       <div class="meta">날짜를 채우면 실거래신고 기한과 보고 노티가 자동으로 잡힙니다.</div></div>`
+       <div class="meta">날짜를 채우면 실거래신고 기한과 보고 노티가 자동으로 잡힙니다.</div>
+       ${stale90.length?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">3개월 미통화 목록 ${stale90.length}건 보기</summary>
+         ${stale90.map(t=>`<div class="meta">· ${esc(memberName(t.memberId))} · ${esc(t.category)} · ${esc(t.title)} · 마지막 소통 ${fmtDate(t.lastContactDate)} (${daysAgo(t.lastContactDate)}일 지남)</div>`).join("")}
+         ${noContact.length?`<div class="meta">최근소통 미입력 ${noContact.length}건은 미입력이라 판단 불가입니다. 날짜를 채우면 3개월 미통화 여부를 가릴 수 있습니다.</div>`:""}
+       </details>`:""}</div>`
     : "";
 }
 
@@ -318,6 +325,7 @@ function renderToday(){
     $("today").innerHTML = `<h2>팀 전체 현황</h2>
       <div class="meta">개인 목표(운동·감량·독서·태도)는 전체 화면에서 숨겨집니다. 본인 이름을 누르면 본인 화면에서만 보입니다.</div>
       ${trendHtml(comp)}
+      ${dmHtml(S.dmRecords||[])}
       <h2 style="margin-top:18px">팀원별 완료 기준</h2>${memberStandardsHtml()}`;
     return;
   }
@@ -354,6 +362,12 @@ function renderToday(){
     <label>미팅 기록하기</label>
     <div class="row"><input id="meetTitle" placeholder="미팅한 고객·물건명"><input id="meetDate" type="date" value="${today}" class="fixed" style="width:160px">
       <button class="fixed" onclick="addRecord('meetings','meetTitle','meetDate')">기록</button></div>
+    ${dmHtml(mine(S.dmRecords||[]))}
+    <label>DM 발송 기록하기</label>
+    <div class="row"><input id="dmCount" type="number" min="1" placeholder="발송 건수" class="fixed" style="width:120px">
+      <input id="dmMemo" placeholder="메모 (선택)"><input id="dmDate" type="date" value="${today}" class="fixed" style="width:160px">
+      <button class="fixed" onclick="addDm()">기록</button></div>
+    ${dmList(mine(S.dmRecords||[]))}
     ${recentList("최근 완료", comp, "completions")}
     ${recentList("최근 미팅", meet, "meetings")}`;
 }
@@ -363,6 +377,37 @@ function recentList(label, rows, table){
   return `<label>${label}</label>` + recent.map(r=>`
     <div class="row" style="padding:4px 0"><span>${fmtDate(r.date)} · ${esc(r.title)}</span>
     <button class="small ghost fixed" onclick="confirmDelete('${table}',${num(r.id)},'${esc(String(r.title||"").replace(/'/g,""))}')">삭제</button></div>`).join("");
+}
+function dmSum(rows, from){ return rows.filter(r=>String(r.date).slice(0,10)>=from).reduce((a,r)=>a+num(r.count),0); }
+function dmHtml(rows){
+  const today=todayStr();
+  const t=rows.filter(r=>String(r.date).slice(0,10)===today).reduce((a,r)=>a+num(r.count),0);
+  return `<h2 style="margin-top:18px">DM 발송 숫자</h2>
+    <div class="grid">
+      <div class="metric"><div>오늘 DM</div><div class="n">${t}건</div></div>
+      <div class="metric"><div>이번 주 DM</div><div class="n">${dmSum(rows,weekStart())}건</div></div>
+      <div class="metric"><div>이번 달 DM</div><div class="n">${dmSum(rows,monthStart())}건</div></div>
+    </div>`;
+}
+function dmList(rows){
+  const recent=[...rows].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,7);
+  if(!recent.length) return "";
+  return `<label>최근 DM 기록</label>`+recent.map(r=>`
+    <div class="row" style="padding:4px 0"><span>${fmtDate(r.date)} · ${num(r.count)}건${r.memo?" · "+esc(r.memo):""}</span>
+    <button class="small ghost fixed" onclick="editDm(${num(r.id)},${num(r.count)})">수정</button>
+    <button class="small ghost fixed" onclick="confirmDelete('dmRecords',${num(r.id)},'DM ${num(r.count)}건')">삭제</button></div>`).join("");
+}
+function addDm(){
+  const count=num($("dmCount").value), date=$("dmDate").value||todayStr(), memo=$("dmMemo").value.trim();
+  if(!count){ alert("DM 발송 건수를 입력해 주세요."); return; }
+  act(()=>post("append",{table:"dmRecords",row:{memberId:ME,memberName:memberName(ME),date,count,memo}}));
+}
+function editDm(id, oldCount){
+  const v=prompt("DM 발송 건수를 고쳐 주세요.", oldCount);
+  if(v===null) return;
+  const count=num(v);
+  if(!count){ alert("건수를 숫자로 입력해 주세요."); return; }
+  act(()=>post("update",{table:"dmRecords",id,fields:{count}}));
 }
 function addRecord(table, titleId, dateId){
   const title = $(titleId).value.trim(), date = $(dateId).value || todayStr();
