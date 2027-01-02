@@ -33,7 +33,7 @@
   .mindbtns button { font-size:22px; font-weight:800; padding:14px 20px; border-radius:999px; border:3px solid #f0c040; background:#fff8e1; cursor:pointer; min-height:56px; }
   .mindbtns button.on { background:#f5a623; color:#fff; border-color:#f5a623; }
   textarea, input[type=text] { width:100%; font-size:22px; padding:14px; border:3px solid #ddd; border-radius:14px; font-family:inherit; }
-  textarea { min-height:120px; resize:vertical; }
+  textarea { min-height:190px; resize:vertical; line-height:1.9; }
   .saved { font-size:15px; color:#2e9e5b; font-weight:700; min-height:22px; }
   .grid { display:grid; gap:6px; justify-content:center; margin:16px 0; }
   .cell { width:64px; height:64px; }
@@ -100,11 +100,20 @@
     });
     html += '</div>';
 
+    if (issue.practice) {
+      html += '<div class="card" style="background:#fff3d6;border:3px solid #f5a623"><h3 class="section">' + esc(issue.practice.title || '오늘 실천해 보기 🌱') + '</h3>';
+      html += '<p style="font-size:23px;font-weight:700;margin:0 0 8px">' + esc(issue.practice.line || '') + '</p>';
+      if (issue.practice.manners) html += '<p style="margin:0;color:#7a4d00">💛 오늘의 인성 한 줄: ' + esc(issue.practice.manners) + '</p>';
+      html += '</div>';
+    }
+
     html += '<div class="playhead">🎈 뒷면 놀이터</div>';
 
     // 마음 단어
     var minds = ['기뻐요 😊','신나요 🤩','차분해요 😌','초조해요 😟','속상해요 😢','궁금해요 🤔'];
-    html += '<div class="card"><h3 class="section">💛 지금 너의 마음은 어때?</h3><div class="mindbtns" id="minds">';
+    html += '<div class="card"><h3 class="section">💛 지금 너의 마음은 어때?</h3>';
+    if (issue.mindWord) html += '<p style="font-size:21px;margin:0 0 12px">오늘의 마음 단어: <b style="font-size:26px">' + esc(issue.mindWord) + '</b></p>';
+    html += '<div class="mindbtns" id="minds">';
     minds.forEach(function(m){ html += '<button data-m="' + esc(m) + '"' + (state.mind===m?' class="on"':'') + '>' + esc(m) + '</button>'; });
     html += '</div><p class="saved" id="mindSaved">' + (state.mind ? '오늘의 마음: ' + esc(state.mind) : '') + '</p></div>';
 
