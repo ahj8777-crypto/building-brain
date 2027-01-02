@@ -190,7 +190,7 @@ function render(){
   $("members").innerHTML =
     `<button class="chip ${ME===null?"on":""}" onclick="ME=null;render()">전체</button>` +
     S.members.map(m =>
-    `<button class="chip ${ME===num(m.id)?"on":""}" onclick="ME=${num(m.id)};render()">${esc(m.name)}${m.title?" "+esc(m.title):""}</button>`).join("");
+    `<button class="chip ${ME===num(m.id)?"on":""}" onclick="ME=${num(m.id)};render()">${esc(m.name)}</button>`).join("");
   renderAlerts(); renderTop3(); renderToday(); renderPipeline(); renderSections();
 }
 
@@ -309,7 +309,7 @@ function trendHtml(comp){
 }
 function memberStandardsHtml(){
   return `<table><tr><th>이름</th><th>일</th><th>주</th><th>월</th><th>미팅(주)</th></tr>
-    ${S.members.map(m=>`<tr><td>${esc(m.name)} ${esc(m.title||"")}</td><td>${num(m.minDaily)}</td><td>${num(m.minWeekly)}</td><td>${num(m.minMonthly)}</td><td>${num(m.minMeetingsWeekly)||4}</td></tr>`).join("")}
+    ${S.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${num(m.minDaily)}</td><td>${num(m.minWeekly)}</td><td>${num(m.minMonthly)}</td><td>${num(m.minMeetingsWeekly)||4}</td></tr>`).join("")}
     </table><div class="meta">최소 완료개수 기준입니다. 멤버마다 기준이 다르니 이 표로 통일해서 봅니다.</div>`;
 }
 function renderToday(){
@@ -329,7 +329,7 @@ function renderToday(){
   const inRange = (rows, from) => rows.filter(r=>String(r.date).slice(0,10) >= from).length;
   const today = todayStr();
   $("today").innerHTML = `
-    <h2>내 하루 · ${esc(m.name||"")} ${esc(m.title||"")}</h2>
+    <h2>내 하루 · ${esc(m.name||"")}</h2>
     <div class="direction">${esc(m.direction||"")}</div>
     ${goals.map(g=>{const pct=g.target?Math.min(100,Math.round(num(g.current)/num(g.target)*100)):0;return `
       <div class="goal"><b>${esc(g.title)}</b> <span class="badge">${esc(g.current)}/${esc(g.target)}${esc(g.unit||"")}</span>
