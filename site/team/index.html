@@ -100,6 +100,7 @@ th{color:var(--muted)}td:first-child,th:first-child{text-align:left;font-weight:
     <section class="card" id="today"></section>
     <div id="pipeline"></div>
     <div id="sections"></div>
+    <div id="onboarding"></div>
   </div>
 </main>
 <script>
@@ -196,7 +197,7 @@ function render(){
     `<button class="chip ${ME===null?"on":""}" onclick="ME=null;render()">전체</button>` +
     S.members.map(m =>
     `<button class="chip ${ME===num(m.id)?"on":""}" onclick="ME=${num(m.id)};render()">${esc(m.name)}</button>`).join("");
-  renderAlerts(); renderTop3(); renderToday(); renderPipeline(); renderSections();
+  renderAlerts(); renderTop3(); renderToday(); renderPipeline(); renderSections(); renderOnboarding();
 }
 
 /* ---------- 상단 경고: 미입력·필수 날짜 누락 ---------- */
@@ -729,6 +730,179 @@ function renderSections(){
         return `<div class="item"><div class="t">${esc(s.eventTitle)} · ${esc(s.label)} <span class="badge ${d!==null&&d>=-30&&d<=0?"warn":""}">${fmtDate(s.date)} ${dd}</span></div></div>`;}).join(""), false) +
     (ME!==null ? section("팀원별 완료 기준", "", memberStandardsHtml(), false) : "");
 }
+/* ---------- 수습 온보딩 ---------- */
+let OB = 6; // 기본 대상: 김재우
+const OB_TARGETS = [6,4,5]; // 김재우, 홍명래, 채희진
+const OB_WEEKS = [
+  ["W1 기본기", ["업무 흐름(소스→접촉→확보→분석→추천→계약) 이해","WCD 상태 4가지(준비·보류·완료·매각) 구분","보류전화: 정중하게 매각 의사 확인하기","개인정보·정보공개 범위 지키기","매도인 첫 통화 6단계 연습","전화 롤플레이 짝 연습 + 피드백"]],
+  ["W2 물건확보", ["매도인 필수 체크 12가지 확인","현장답사: 사진이 아니라 검증하기","공적자료(토지·건축·등기)와 현장 맞춰보기","임대차 조사표 채우기(빈칸=리스크)","완료카드 작성: 팩트와 추정 구분, 확인일·확인자 표기"]],
+  ["W3 영업전환", ["매수고객 미팅 7개 필수 질문","30초 물건추천 구조로 설명하기","거래사례·가격분석 4가지 비교축","협상: 조건·가격·수수료를 함께 다루기","브리핑 자료 최소 구성(P1 요약~P4 가격 근거)"]],
+  ["W4 독립실습", ["모의 전 과정 실습","업무보고: 결론 → 근거 → 요청 → 후속","4주 차 실기평가(전화·매물·브리핑·보고)","다음 30일 개인 영업계획 세우기"]]
+];
+const OB_ROLEPLAY = ["30초 이내 소속·목적을 밝힌다","매각 의사와 금액·조건을 압박 없이 질문한다","상대의 거절을 존중하고 재연락 허용 여부를 묻는다","없는 매수자·가격제안·거래사례를 만들지 않는다","통화 후 3분 안에 핵심 요지를 기록한다"];
+const OB_SUBMITS = ["매도인 통화 연습 녹취 또는 대본 2건","검증 가능한 물건카드 1건 + 현장사진 체크리스트","매수자 프로필 1건 + 추천물건 2건","비교거래 3개를 포함한 1페이지 가격 검토","1분 브리핑 발표 + 결론형 업무보고 1개","다음 30일 개인 영업계획과 피드백 반영"];
+const OB_HABITS = ["완료카드 = 담당자의 신용이라는 생각으로 작성한다","보고는 결론부터, 다음 행동과 기한까지 명확히 한다","물건 추천은 선택이 아니라 기본 업무로 수행한다","남과 비교하지 말고 내 주간 성과를 복기한다","소스발굴부터 사후관리까지 경험을 넓힌다","고객 문제에 답할 수 있는 네트워크를 만든다","작은 계약·진성 고객 1명도 소중히 관리한다","모르면 묻고, 근거 없는 확신 대신 확인한다"];
+const OB_AI_CHECK = ["중요한 판단은 AI 두 개 이상에 물어 비교했다","AI 답변을 근거로 내 판단을 설명할 수 있다","숫자·금액은 원본 자료로 다시 확인했다","고객 개인정보·민감 조건을 AI에 넣지 않았다","반복 업무는 뮤즈 자동화로 넘길 수 있는지 검토했다"];
+const OB_QUESTIONS = [
+  "완료카드를 믿고 추천할 수 있게 쓰려면 무엇을 구분해야 하나요?",
+  "매도인 첫 통화 6단계 순서를 적어 보세요.",
+  "WCD 상태 4가지와 각각의 뜻을 적어 보세요.",
+  "총 통화 환산에서 DM·연락처 확인·완료·답사·미팅은 각각 몇 통인가요?",
+  "일일 업무보고 순서를 적어 보세요.",
+  "전속계약의 유효기간, 정보 공개 기한, 보고 주기 기준은 무엇인가요?",
+  "내가 고객이라면 어떤 담당자에게 맡기고 싶은지 4가지를 적어 보세요.",
+  "계약이 안 나올 때 4개월 동안 지킬 기준을 적어 보세요."
+];
+const OB_CONVERSION = [["source","소스 접촉","전화·DM → 대화/답신"],["secure","매물 확보","접촉 → 확인 → 완료"],["market","시장 반응","완료 → 추천 → 답사"],["contract","계약 성과","답사/매수미팅 → 제안 → 계약"]];
+function obRows(){ return (S.onboardingRecords||[]).filter(r=>num(r.memberId)===OB); }
+function obGet(kind,key){ const r=obRows().find(r=>r.kind===kind && r.key===key); return r?r.value:""; }
+function obChecked(key){ return truthy(obGet("check",key)); }
+async function obSet(kind,key,value){
+  const r=obRows().find(r=>r.kind===kind && r.key===key);
+  const updatedAt=todayStr();
+  if(r) await post("update",{table:"onboardingRecords",id:num(r.id),fields:{value:String(value),updatedAt}});
+  else await post("append",{table:"onboardingRecords",row:{memberId:OB,memberName:memberName(OB),kind,key,value:String(value),updatedAt}});
+}
+function obToggle(key, el){ act(()=>obSet("check",key,el.checked?"TRUE":"FALSE")); }
+function obCheckList(prefix, items){
+  return items.map((t,i)=>`<label class="chk"><input type="checkbox" ${obChecked(prefix+i)?"checked":""} onchange="obToggle('${prefix}${i}',this)"> ${esc(t)}</label>`).join("");
+}
+function obRate(prefix, items){
+  const done=items.filter((_,i)=>obChecked(prefix+i)).length;
+  return {done, total:items.length, pct:items.length?Math.round(done/items.length*100):0};
+}
+function obSaveScores(){
+  const vals={};
+  ["call","listing","briefing","report"].forEach(k=>{ vals[k]=$("obScore-"+k).value; });
+  act(async()=>{ for(const k of Object.keys(vals)) await obSet("score",k,vals[k]); });
+}
+function obSaveAnswers(){
+  act(async()=>{ for(let i=0;i<OB_QUESTIONS.length;i++) await obSet("answer","q"+i,$("obAnswer-"+i).value.trim()); });
+}
+function obSaveConversion(){
+  act(async()=>{ for(const [k] of OB_CONVERSION){
+    await obSet("conversion",k+"Num",$("obConv-"+k+"Num").value);
+    await obSet("conversion",k+"Den",$("obConv-"+k+"Den").value);
+  }});
+}
+function obSaveMetrics(){
+  act(async()=>{
+    await obSet("metric","completedListings",$("obMetricListings").value);
+    await obSet("metric","assistContracts",$("obMetricAssists").value);
+  });
+}
+function renderOnboarding(){
+  const el=$("onboarding"); if(!el) return;
+  const connected = Array.isArray(S.onboardingRecords);
+  const weekRates=OB_WEEKS.map(([title,items],wi)=>({title,...obRate("w"+(wi+1)+"-",items)}));
+  const totalDone=weekRates.reduce((a,w)=>a+w.done,0), totalItems=weekRates.reduce((a,w)=>a+w.total,0);
+  const scores={call:num(obGet("score","call")),listing:num(obGet("score","listing")),briefing:num(obGet("score","briefing")),report:num(obGet("score","report"))};
+  const scoreTotal=Object.values(scores).reduce((a,v)=>a+v,0);
+  const grade=scoreTotal>=90?"우수 수료":scoreTotal>=80?"수료":scoreTotal>=70?"보완 후 재평가":"재교육 필요";
+  const listings=num(obGet("metric","completedListings")), assists=num(obGet("metric","assistContracts"));
+  const aiRows=[
+    ["GPT","범용 글쓰기·아이디어·자료 정리","고객 응대 문안 초안, 시장 자료 요약","숫자·사례를 지어낼 수 있어 원본 확인 필수"],
+    ["클로드","긴 문서 분석·논리 정리","계약서·자료 검토, 긴 글 요약","최신 정보는 별도 확인 필요"],
+    ["제미나이","검색 연계·최신 정보 확인","시장 뉴스·사례 검색 보조","출처 링크를 직접 열어 확인"],
+    ["뮤즈(몽실이)","업무 자동화·기록·보고 연결","대시보드, 아침 보고, 반복 업무 자동화","고객 개인정보는 넣지 않기"]
+  ];
+  el.innerHTML = section("🎓 수습 온보딩",
+    `<span class="badge">${esc(memberName(OB))}</span><span class="badge">커리큘럼 ${totalDone}/${totalItems} (${totalItems?Math.round(totalDone/totalItems*100):0}%)</span>`,
+    `<div class="chips">${OB_TARGETS.map(id=>`<button class="chip ${OB===id?"on":""}" onclick="OB=${id};renderOnboarding()">${esc(memberName(id))}</button>`).join("")}</div>
+    ${connected?"":'<div class="notice"><b>저장 연결 업데이트 중입니다.</b> 내용은 볼 수 있고, 체크·점수·답안 저장은 연동 코드 재배포 후부터 됩니다.</div>'}
+    <div class="meta">교육 목표: 전화할 수 있다 · 매물을 확보할 수 있다 · 추천할 수 있다 · 다음 행동을 만든다. 매출 = 계약수 × 수수료, 계약수는 계약될 물건과 계약될 고객의 만남에서 생깁니다.</div>
+
+    <h2 style="margin-top:16px">4주 커리큘럼 체크</h2>
+    ${OB_WEEKS.map(([title,items],wi)=>{const r=weekRates[wi];return `
+      <div class="goal"><b>${esc(title)}</b> <span class="badge">${r.done}/${r.total} · 달성률 ${r.pct}%</span>
+      <div class="bar"><i style="width:${r.pct}%"></i></div></div>
+      ${obCheckList("w"+(wi+1)+"-",items)}`;}).join("")}
+
+    <h2 style="margin-top:16px">90일 기준표</h2>
+    <table><tr><th>시기</th><th>기준</th><th>핵심</th></tr>
+      <tr><td>1개월</td><td>기본기</td><td>전화·답사·완료카드의 기본 동작 익히기</td></tr>
+      <tr><td>2개월</td><td>속도</td><td>활동량을 늘리고 응답·기록 속도를 높이기</td></tr>
+      <tr><td>3개월</td><td>질</td><td>계약될 물건·고객을 가려내는 안목과 추천의 질</td></tr></table>
+    <div style="margin-top:8px"><span class="badge">주간 완료 4개</span><span class="badge">일 총 통화 30통</span><span class="badge">3개월 완료 50개</span></div>
+    <div class="meta">총 통화 환산과 오늘 활동량 기록은 위 '내 하루'에서 바로 입력합니다. 환산표·보고 순서도 그곳에서 확인하세요.</div>
+
+    <h2 style="margin-top:16px">성장 4단계</h2>
+    <div class="meta">1단계 보류전화(의사 확인) → 2단계 준비·작업중(소스 작업) → 3단계 소스 발굴(새 물건 만들기) → 4단계 완료 네고(조건을 계약 가능하게 다듬기, 네고 반응 5% 목표)</div>
+
+    <h2 style="margin-top:16px">전화 롤플레이 평가</h2>
+    ${obCheckList("roleplay-",OB_ROLEPLAY)}
+
+    <h2 style="margin-top:16px">4주 차 실기평가 (각 25점)</h2>
+    <div class="grid">
+      ${[["call","전화: 소속 고지·질문·거절대응·후속설정"],["listing","매물: 공적자료·임대차·현장·완료카드"],["briefing","브리핑: 고객적합성·거래사례·숫자·리스크"],["report","보고: 결론·근거·기한·팀 협업"]]
+        .map(([k,label])=>`<label style="margin:0">${label}<input id="obScore-${k}" type="number" min="0" max="25" value="${esc(obGet("score",k))}" placeholder="0~25점"></label>`).join("")}
+    </div>
+    <div style="font-weight:900;font-size:18px;margin:8px 0">합계 ${scoreTotal}/100점 · ${grade}</div>
+    <button class="small" onclick="obSaveScores()">점수 저장</button>
+
+    <h2 style="margin-top:16px">첫 달 수료 제출물</h2>
+    ${obCheckList("submit-",OB_SUBMITS)}
+
+    <h2 style="margin-top:16px">전환율 기록</h2>
+    <div class="meta">활동보다 중요한 것은 전환율입니다. 분자/분모를 적으면 비율이 계산됩니다.</div>
+    ${OB_CONVERSION.map(([k,label,desc])=>{const n=num(obGet("conversion",k+"Num")),d=num(obGet("conversion",k+"Den"));
+      return `<label>${label} · ${desc} ${d?`<span class="badge">${Math.round(n/d*100)}%</span>`:""}</label>
+      <div class="row"><input id="obConv-${k}Num" type="number" min="0" placeholder="분자" value="${esc(obGet("conversion",k+"Num"))}">
+      <input id="obConv-${k}Den" type="number" min="0" placeholder="분모" value="${esc(obGet("conversion",k+"Den"))}"></div>`;}).join("")}
+    <div style="margin-top:10px"><button class="small" onclick="obSaveConversion()">전환율 저장</button></div>
+
+    <h2 style="margin-top:16px">완료·통화·미팅·전속 기준</h2>
+    <div class="meta">완료 조건: 소유주 매각 의사·가격·임대차·답사 등 핵심정보를 확인한 영업 가능 매물. 확인되지 않은 내용은 추정 대신 '미확인'으로 표시합니다.</div>
+    <div class="meta">통화: 하루 총통 30통 최소기준, 통화 후 3분 안에 기록. 미팅: 주간 미팅 3회 이상, 미팅 후 후속 연락일 확정.</div>
+    <div class="meta">전속 기준: 유효기간 3개월, 계약 후 7일 이내 정보 공개, 2주 1회 이상 보고. 전속을 받았으면 기한 내 결과를 내는 습관을 만듭니다.</div>
+
+    <h2 style="margin-top:16px">확인 문제 8개</h2>
+    ${OB_QUESTIONS.map((q,i)=>`<label>${i+1}. ${esc(q)}</label><textarea id="obAnswer-${i}" rows="2" placeholder="답안을 적어 주세요">${esc(obGet("answer","q"+i))}</textarea>`).join("")}
+    <div style="margin-top:10px"><button class="small" onclick="obSaveAnswers()">답안 저장</button></div>
+
+    <h2 style="margin-top:16px">팀장 진급 기준</h2>
+    <div class="goal"><b>물건완료 200건</b> <span class="badge">${listings}/200 · ${Math.min(100,Math.round(listings/200*100))}%</span>
+      <div class="bar"><i style="width:${Math.min(100,Math.round(listings/200*100))}%"></i></div></div>
+    <div class="goal"><b>계약 어시스트 6건</b> <span class="badge">${assists}/6 · ${Math.min(100,Math.round(assists/6*100))}%</span>
+      <div class="bar"><i style="width:${Math.min(100,Math.round(assists/6*100))}%"></i></div></div>
+    <div class="row"><input id="obMetricListings" type="number" min="0" placeholder="물건완료 현재 건수" value="${esc(obGet("metric","completedListings"))}">
+    <input id="obMetricAssists" type="number" min="0" placeholder="계약 어시스트 현재 건수" value="${esc(obGet("metric","assistContracts"))}">
+    <button class="small fixed" onclick="obSaveMetrics()">저장</button></div>
+
+    <h2 style="margin-top:16px">습득능력 1·2</h2>
+    <div class="meta"><b>습득능력 1 (발굴+작업):</b> 소스가 있으면 작업할 수 있는 능력(임차작업·직접방문·DM발송), 그리고 소스를 만들 수 있는 능력(인터넷·블로그·유튜브·SNS·DM·소개·3개월/네고/전속·퍼스널브랜딩).</div>
+    <div class="meta"><b>습득능력 2 (계약될 물건 만들기):</b> 작업한 물건을 관리하며 가격·조건·가치 변동으로 계약될 물건으로 만드는 능력, 계약되는 물건을 보는 안목, Selling Point를 찾아 자료화·마케팅하는 능력, 물건들의 조건 관리와 우선순위 배분 능력.</div>
+
+    <h2 style="margin-top:16px">하루 루틴</h2>
+    <div class="meta">출근 전: 한해 목표 점검 + 오늘 To-do 우선순위와 이미지화. 오전: WCD/보류/매각 확인, 광고·추천·매도인 관리전화. 오후: 신규 답사·미팅·물건분석·매수고객 관리. 마감 전: DB 업데이트, 피드백, 업무보고, 콘텐츠 준비, 오늘 복기.</div>
+
+    <h2 style="margin-top:16px">준비물</h2>
+    <div class="meta">마인드·태도가 먼저입니다. 업무 도구: 카톡 내게쓰기(키워드 기억), 구글 캘린더(일정·약속), 클로바노트(긴 통화 기록), AI 도구(검증과 큰 틀 잡기 — 단, 판단을 설명할 수 있어야 합니다).</div>
+
+    <h2 style="margin-top:16px">자질</h2>
+    <div class="meta">협상능력(무엇을 주고 무엇을 받을지), 계약이 된 이유와 안 된 이유를 복기하는 습관, 묻는 질문에 기한 내에 답하는 사람, 고객이 문제라고 느끼는 것을 해결해 줄 수 있는 사람.</div>
+
+    <h2 style="margin-top:16px">내가 고객이라면</h2>
+    <div class="meta">1. 정직하고 담백한 사람 — 시간약속·기한을 지키고 먼저 피드백 주는 사람. 2. 일처리가 빠른 사람 — 부재중 2~3시간 내 콜백, 가벼운 질문은 하루 이내, 고민이 필요한 건 기한을 정해 답변. 3. 어떤 부분에서든 도움이 되려는 사람 — 돈이 되지 않는 관리·임대·명도·세무상담에도 적극적. 4. 문제 해결 능력이 있는 사람 — 다양한 질문에 자기 논리로 답하고 결정 전에 의견을 묻고 싶은 사람.</div>
+
+    <h2 style="margin-top:16px">계약이 안 나올 때 4개월 기준</h2>
+    <div class="meta">열심히의 기준을 높이고 4개월만 해 봅니다: 주간완료 4개, 미팅 1회, 일간 전화/카톡 10통, 소개고객 만들기, 21시 퇴근, 휴일 출근, 전체 물건을 계약이 되는 물건으로 조건 던지기, 1~3순위 만들어 자료제작. 그래도 안 나오면 작은 성공(소액 매매·임대차 계약, 충성고객 1명)부터 만듭니다.</div>
+
+    <h2 style="margin-top:16px">팀장 발령 전 경험 8가지</h2>
+    <div class="meta">1. 임차인 명도 전 과정. 2. 신축/리모델링 고객 건축 A~Z 참여. 3. 건물 관리와 지출·업체 네트워크. 4. 충성고객 1~2명 형성. 5. 전속계약 받아 기한 내 결과 내기. 6. 제공한 가치를 설명하고 받을 것을 확실히 받는 습관. 7. 계약이 되는 물건 분석 — 누가, 왜 샀을까. 8. 계약의 트렌드 분석 — 금리와 수요·공급.</div>
+
+    <h2 style="margin-top:16px">직원 8가지 습관</h2>
+    ${obCheckList("habit-",OB_HABITS)}
+
+    <h2 style="margin-top:16px">AI 동시활용 비교</h2>
+    <table><tr><th>AI</th><th>잘하는 것</th><th>업무 활용</th><th>주의할 점</th></tr>
+    ${aiRows.map(r=>`<tr><td>${esc(r[0])}</td><td style="text-align:left">${esc(r[1])}</td><td style="text-align:left">${esc(r[2])}</td><td style="text-align:left">${esc(r[3])}</td></tr>`).join("")}
+    </table>
+    <h2 style="margin-top:16px">AI 동시활용 체크리스트</h2>
+    ${obCheckList("ai-",OB_AI_CHECK)}`,
+    false);
+}
+
 load();
 </script>
 </body>
