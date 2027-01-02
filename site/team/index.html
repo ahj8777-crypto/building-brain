@@ -14,6 +14,16 @@ main{max-width:860px;margin:0 auto;padding:14px 14px 60px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer}
 .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip{--mc:#141414}
+.chip .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--mc);margin-right:7px;vertical-align:-1px}
+.chip.member{border-color:var(--mc);color:var(--mc);background:#fff}
+.chip.member.on{background:var(--mc);border-color:var(--mc);color:#fff}
+.chip.member.on .dot{background:#fff}
+.mbadge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:900;color:#fff;margin:2px 4px 2px 0}
+.mname{font-weight:900}
+.mname .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.rec{border-left:6px solid var(--mc,#ccc);padding:8px 0 8px 12px;margin:8px 0;background:#fff}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
 .card h2{font-size:19px;margin:0 0 10px}
 .direction{font-size:19px;font-weight:800;color:var(--teal)}
@@ -184,6 +194,12 @@ function unlockBoss(){
 function lockBoss(){ BOSS_PIN=""; localStorage.removeItem("teamBossPin"); load(); }
 
 function memberName(id){ const m=(S.members||[]).find(m=>num(m.id)===num(id)); return m?m.name:""; }
+const MEMBER_COLORS={1:"#0e7c86",2:"#f26522",3:"#2563eb",4:"#16a34a",5:"#db2777",6:"#7c3aed"};
+const MEMBER_COLOR_BY_NAME={"안형준":"#0e7c86","조두영":"#f26522","문종훈":"#2563eb","홍명래":"#16a34a","채희진":"#db2777","김재우":"#7c3aed"};
+function memberColor(id){ return MEMBER_COLORS[num(id)] || MEMBER_COLOR_BY_NAME[memberName(id)] || "#141414"; }
+function nameBadge(id){ const n=memberName(id); if(!n) return ""; return `<span class="mbadge" style="background:${memberColor(id)}">${esc(n)}</span>`; }
+function nameCell(id){ const n=memberName(id); const c=memberColor(id); return `<span class="mname" style="color:${c}"><span class="dot" style="background:${c}"></span>${esc(n)}</span>`; }
+function colorLegend(){ return `<div class="legend">${S.members.map(m=>nameBadge(m.id)).join("")}</div>`; }
 function isBossView(){ const m=(S.members||[]).find(m=>num(m.id)===ME); return !!m && m.name==="안형준"; }
 function bossUnlocked(){ return !!(S && S.bossUnlocked) && isBossView(); }
 function mine(rows){ return (rows||[]).filter(r=>ME===null || num(r.memberId)===ME); }
@@ -196,7 +212,7 @@ function render(){
   $("members").innerHTML =
     `<button class="chip ${ME===null?"on":""}" onclick="ME=null;render()">전체</button>` +
     S.members.map(m =>
-    `<button class="chip ${ME===num(m.id)?"on":""}" onclick="ME=${num(m.id)};render()">${esc(m.name)}</button>`).join("");
+    `<button class="chip member ${ME===num(m.id)?"on":""}" style="--mc:${memberColor(m.id)}" onclick="ME=${num(m.id)};render()"><span class="dot"></span>${esc(m.name)}</button>`).join("");
   renderAlerts(); renderTop3(); renderToday(); renderPipeline(); renderSections(); renderOnboarding();
 }
 
@@ -237,7 +253,7 @@ function renderAlerts(){
     ? `<div class="alert"><b>⚠ 먼저 채워야 할 것</b><div style="margin-top:6px">${parts.join(" ")}</div>
        <div class="meta">날짜를 채우면 실거래신고 기한과 보고 노티가 자동으로 잡힙니다.</div>
        ${stale90.length?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">3개월 미통화 목록 ${stale90.length}건 보기</summary>
-         ${stale90.map(t=>`<div class="meta">· ${esc(memberName(t.memberId))} · ${esc(t.category)} · ${esc(t.title)} · 마지막 소통 ${fmtDate(t.lastContactDate)} (${daysAgo(t.lastContactDate)}일 지남)</div>`).join("")}
+         ${stale90.map(t=>`<div class="meta">· ${nameCell(t.memberId)} · ${esc(t.category)} · ${esc(t.title)} · 마지막 소통 ${fmtDate(t.lastContactDate)} (${daysAgo(t.lastContactDate)}일 지남)</div>`).join("")}
          ${noContact.length?`<div class="meta">최근소통 미입력 ${noContact.length}건은 미입력이라 판단 불가입니다. 날짜를 채우면 3개월 미통화 여부를 가릴 수 있습니다.</div>`:""}
        </details>`:""}</div>`
     : "";
@@ -292,7 +308,7 @@ function renderTop3(){
   $("top3").innerHTML = `<h2>오늘 꼭 할 3개 · ${esc(who)}</h2>` +
     (items.length ? items.map((i,idx)=>`
       <div class="item"><div class="t">${idx+1}. ${esc(i.title)}
-      ${ME===null && i.memberId?`<span class="badge">${esc(memberName(i.memberId))}</span>`:""}
+      ${ME===null && i.memberId?`${nameBadge(i.memberId)}`:""}
       <span class="badge ${i.score<=2?"bad":"warn"}">${esc(i.reason)}</span></div></div>`).join("")
       : `<div class="meta">급한 항목이 없습니다.</div>`);
 }
@@ -322,8 +338,23 @@ function trendHtml(comp){
 }
 function memberStandardsHtml(){
   return `<table><tr><th>이름</th><th>일</th><th>주</th><th>월</th><th>미팅(주)</th></tr>
-    ${S.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${num(m.minDaily)}</td><td>${num(m.minWeekly)}</td><td>${num(m.minMonthly)}</td><td>${num(m.minMeetingsWeekly)||4}</td></tr>`).join("")}
+    ${S.members.map(m=>`<tr><td>${nameCell(m.id)}</td><td>${num(m.minDaily)}</td><td>${num(m.minWeekly)}</td><td>${num(m.minMonthly)}</td><td>${num(m.minMeetingsWeekly)||4}</td></tr>`).join("")}
     </table><div class="meta">최소 완료개수 기준입니다. 멤버마다 기준이 다르니 이 표로 통일해서 봅니다.</div>`;
+}
+function teamRecordsHtml(title, excludeMe){
+  const recs=[];
+  (S.completions||[]).forEach(r=>recs.push({date:String(r.date).slice(0,10),memberId:r.memberId,kind:"완료",text:r.title||""}));
+  (S.meetings||[]).forEach(r=>recs.push({date:String(r.date).slice(0,10),memberId:r.memberId,kind:"미팅",text:r.title||""}));
+  (S.activityRecords||[]).forEach(r=>recs.push({date:String(r.date).slice(0,10),memberId:r.memberId,kind:"활동량",
+    text:`총 통화 ${actTotal(r)}통 (전화 ${num(r.calls)}·DM ${num(r.dm)}·연락처 ${num(r.contactCheck)}·완료 ${num(r.completions)}·답사 ${num(r.visits)}·미팅 ${num(r.meetings)})${r.memo?" · "+r.memo:""}`}));
+  const rows=recs.filter(r=>r.date && (!excludeMe || num(r.memberId)!==ME))
+    .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
+  return `<h2 style="margin-top:18px">${title}</h2>${colorLegend()}
+    <div class="meta">완료·미팅·활동량 기록은 업무 기록이라 전원이 서로 볼 수 있습니다. 개인 목표(운동·감량·독서·태도)는 본인 화면에서만 보입니다.</div>` +
+    (rows.length ? rows.map(r=>`<div class="rec" style="--mc:${memberColor(r.memberId)}">
+      <div>${nameBadge(r.memberId)}<span class="badge">${esc(r.kind)}</span><span class="meta">${fmtDate(r.date)}</span></div>
+      <div style="font-weight:700">${esc(r.text)}</div></div>`).join("")
+      : `<div class="meta">아직 기록이 없습니다. 각자 완료·미팅·활동량을 기록하면 여기에 색상별로 모입니다.</div>`);
 }
 function renderToday(){
   if(ME===null){
@@ -336,9 +367,9 @@ function renderToday(){
       ${S.members.map(m=>{const rows=(S.activityRecords||[]).filter(r=>num(r.memberId)===num(m.id));
         const t=rows.filter(r=>String(r.date).slice(0,10)===todayStr()).reduce((a,r)=>a+actTotal(r),0);
         const w=rows.filter(r=>String(r.date).slice(0,10)>=weekStart()).reduce((a,r)=>a+actTotal(r),0);
-        return `<tr><td>${esc(m.name)}</td><td><b>${t}통</b></td><td>${t>=30?"달성":"부족"}</td><td>${w}통</td></tr>`;}).join("")}
+        return `<tr><td>${nameCell(m.id)}</td><td><b>${t}통</b></td><td>${t>=30?"달성":"부족"}</td><td>${w}통</td></tr>`;}).join("")}
       </table>${actGuide()}
-      <h2 style="margin-top:18px">팀원별 완료 기준</h2>${memberStandardsHtml()}`;
+      <h2 style="margin-top:18px">팀원별 완료 기준</h2>${memberStandardsHtml()}${teamRecordsHtml("팀 전체 기록 (서로 보기)", false)}`;
     return;
   }
   const m = S.members.find(x=>num(x.id)===ME) || {};
@@ -349,11 +380,11 @@ function renderToday(){
   const inRange = (rows, from) => rows.filter(r=>String(r.date).slice(0,10) >= from).length;
   const today = todayStr();
   $("today").innerHTML = `
-    <h2>내 하루 · ${esc(m.name||"")}</h2>
+    <h2>내 하루 · ${nameCell(ME)}</h2>
     <div class="direction">${esc(m.direction||"")}</div>
     ${goals.map(g=>{const pct=g.target?Math.min(100,Math.round(num(g.current)/num(g.target)*100)):0;return `
       <div class="goal"><b>${esc(g.title)}</b> <span class="badge">${esc(g.current)}/${esc(g.target)}${esc(g.unit||"")}</span>
-      <div class="bar"><i style="width:${pct}%"></i></div></div>`;}).join("")}
+      <div class="bar"><i style="width:${pct}%;background:${memberColor(ME)}"></i></div></div>`;}).join("")}
     ${personal.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;color:var(--muted)">개인 습관 목표 ${personal.length}개 (본인 화면에서만 보임)</summary>
       ${personal.map(g=>`<div class="meta">· ${esc(g.title)}${g.detail?" — "+esc(g.detail):""}</div>`).join("")}</details>`:""}
     <h2 style="margin-top:18px">최소 완료개수 <span class="badge">일 ${num(m.minDaily)} · 주 ${num(m.minWeekly)} · 월 ${num(m.minMonthly)}</span></h2>
@@ -384,7 +415,8 @@ function renderToday(){
       <button class="fixed" onclick="addActivity()">기록</button></div>
     ${activityList(mine(S.activityRecords||[]))}
     ${recentList("최근 완료", comp, "completions")}
-    ${recentList("최근 미팅", meet, "meetings")}`;
+    ${recentList("최근 미팅", meet, "meetings")}
+    ${teamRecordsHtml("다른 멤버 기록 (서로 보기)", true)}`;
 }
 function recentList(label, rows, table){
   const recent = [...rows].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
@@ -549,7 +581,7 @@ function contactBadge(t){
 }
 function taskItem(t){
   return `<div class="item">
-    <div class="t">${esc(t.title)} <span class="badge">${esc(memberName(t.memberId))}</span>${contactBadge(t)}${gradeProbBadges(t)}
+    <div class="t">${esc(t.title)} ${nameBadge(t.memberId)}${contactBadge(t)}${gradeProbBadges(t)}
     ${truthy(t.priorityChanged)?'<span class="badge bad">우선순위 변경됨</span>':""}</div>
     <div class="meta">현재: ${esc(t.currentStatus||"-")}${t.currentDate?" ("+fmtDate(t.currentDate)+")":""}</div>
     <div class="meta">다음: ${esc(t.nextAction||"-")}${t.nextDate?" ("+fmtDate(t.nextDate)+")":""}</div>
@@ -581,7 +613,7 @@ function exclusiveItem(r){
   const needUpdate = truthy(r.imUpdateNeeded) || channels.some(c=>truthy(c.updateNeeded));
   const miss = missingExclusiveFields(r);
   return `<div class="item">
-    <div class="t">${esc(r.propertyName)} <span class="badge">${esc(memberName(r.memberId))}</span>
+    <div class="t">${esc(r.propertyName)} ${nameBadge(r.memberId)}
     <span class="badge ${r.imStatus==="완료"||r.imStatus==="배포 완료"?"":"warn"}">IM ${esc(r.imStatus||"미착수")}</span>
     ${needUpdate?'<span class="badge bad">자료 업데이트 필요</span>':""}${gradeProbBadges(r)}
     ${miss.length?`<span class="badge bad">필수 날짜 누락: ${miss.join("·")}</span>`:""}</div>
@@ -645,7 +677,7 @@ function contractItem(c){
   const items=(S.dealItems||[]).filter(i=>num(i.dealId)===num(c.id));
   const dates=[["계약",c.contractDate],["중도금",c.interimDate],["명도",c.vacateDate],["잔금",c.balanceDate]]
     .map(([k,d])=>`${k} ${d?fmtDate(d):"미입력"}`).join(" · ");
-  return `<div class="item"><div class="t">${esc(c.propertyName)} <span class="badge">${esc(memberName(c.memberId))}</span>
+  return `<div class="item"><div class="t">${esc(c.propertyName)} ${nameBadge(c.memberId)}
     ${!c.contractDate?'<span class="badge bad">필수 날짜 누락: 계약일</span>':""}${gradeProbBadges(c)}</div>
     <div class="meta">${esc(dates)}</div>
     ${items.map(i=>`<div class="meta">${i.kind==="done"?"✅ 한 것":"⬜ 해야 할 것"}: ${esc(i.title)}${i.date?" ("+fmtDate(i.date)+")":""}</div>`).join("")}
@@ -696,7 +728,7 @@ function renderSections(){
       const rows=byCat(cat);
       if(!rows.length && !byCatAll(cat).length) return "";
       return `<h2 style="margin-top:16px">${esc(cat)} ${countBadge(byCatAll(cat))}</h2>` +
-        rows.map(t=>`<div class="item"><div class="t">${esc(t.title)} <span class="badge">${esc(memberName(t.memberId))}</span>${gradeProbBadges(t)}</div>
+        rows.map(t=>`<div class="item"><div class="t">${esc(t.title)} ${nameBadge(t.memberId)}${gradeProbBadges(t)}</div>
           <div class="meta">${esc(t.currentStatus||"")}${t.nextAction?" · 다음: "+esc(t.nextAction):""}${t.nextDate?" ("+fmtDate(t.nextDate)+")":""}</div></div>`).join("");
     }).join("");
   const otherCount = otherCats.reduce((s,cat)=>s+byCat(cat).length,0);
@@ -704,7 +736,7 @@ function renderSections(){
     section("지금 챙길 일 (오늘·지연·3일 이내)",
       `<span class="badge warn">${urgent.length}건</span>`,
       urgent.map(i=>`<div class="item"><div class="t">${esc(i.title)}
-        ${i.memberId?`<span class="badge">${esc(memberName(i.memberId))}</span>`:""}
+        ${i.memberId?`${nameBadge(i.memberId)}`:""}
         <span class="badge ${i.score<=2?"bad":"warn"}">${esc(i.reason)}</span></div></div>`).join(""), true) +
     section("우선순위 물건관리 (매도)",
       `${countBadge(byCatAll("매도"))}${noContact(sell)?`<span class="badge bad">최근소통 미입력 ${noContact(sell)}건</span>`:""}${stale14(sell)?`<span class="badge bad">14일+ ${stale14(sell)}건</span>`:""}`,
@@ -807,8 +839,8 @@ function renderOnboarding(){
     ["뮤즈(몽실이)","업무 자동화·기록·보고 연결","대시보드, 아침 보고, 반복 업무 자동화","고객 개인정보는 넣지 않기"]
   ];
   el.innerHTML = section("🎓 수습 온보딩",
-    `<span class="badge">${esc(memberName(OB))}</span><span class="badge">커리큘럼 ${totalDone}/${totalItems} (${totalItems?Math.round(totalDone/totalItems*100):0}%)</span>`,
-    `<div class="chips">${OB_TARGETS.map(id=>`<button class="chip ${OB===id?"on":""}" onclick="OB=${id};renderOnboarding()">${esc(memberName(id))}</button>`).join("")}</div>
+    `${nameBadge(OB)}<span class="badge">커리큘럼 ${totalDone}/${totalItems} (${totalItems?Math.round(totalDone/totalItems*100):0}%)</span>`,
+    `<div class="chips">${OB_TARGETS.map(id=>`<button class="chip member ${OB===id?"on":""}" style="--mc:${memberColor(id)}" onclick="OB=${id};renderOnboarding()"><span class="dot"></span>${esc(memberName(id))}</button>`).join("")}</div>
     ${connected?"":'<div class="notice"><b>저장 연결 업데이트 중입니다.</b> 내용은 볼 수 있고, 체크·점수·답안 저장은 연동 코드 재배포 후부터 됩니다.</div>'}
     <div class="meta">교육 목표: 전화할 수 있다 · 매물을 확보할 수 있다 · 추천할 수 있다 · 다음 행동을 만든다. 매출 = 계약수 × 수수료, 계약수는 계약될 물건과 계약될 고객의 만남에서 생깁니다.</div>
 
