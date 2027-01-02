@@ -127,6 +127,7 @@ if(DEFAULT_API){
   document.getElementById("setupDesc").textContent = "팀 PIN을 한 번 입력하면 이 기기에 저장되고, 다음부터는 바로 열립니다.";
 }
 let S = null, ME = undefined; // ME: memberId, null=전체, undefined=아직 선택 전
+let NOTE_DATE = null; // 오늘 한 일 기록 날짜 (null=오늘)
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -347,14 +348,15 @@ function teamRecordsHtml(title, excludeMe){
   (S.meetings||[]).forEach(r=>recs.push({date:String(r.date).slice(0,10),memberId:r.memberId,kind:"미팅",text:r.title||""}));
   (S.activityRecords||[]).forEach(r=>recs.push({date:String(r.date).slice(0,10),memberId:r.memberId,kind:"활동량",
     text:`총 통화 ${actTotal(r)}통 (전화 ${num(r.calls)}·DM ${num(r.dm)}·연락처 ${num(r.contactCheck)}·완료 ${num(r.completions)}·답사 ${num(r.visits)}·미팅 ${num(r.meetings)})${r.memo?" · "+r.memo:""}`}));
+  (S.dailyNotes||[]).forEach(r=>recs.push({date:String(r.date).slice(0,10),memberId:r.memberId,kind:"오늘 한 일",text:r.content||""}));
   const rows=recs.filter(r=>r.date && (!excludeMe || num(r.memberId)!==ME))
     .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
   return `<h2 style="margin-top:18px">${title}</h2>${colorLegend()}
-    <div class="meta">완료·미팅·활동량 기록은 업무 기록이라 전원이 서로 볼 수 있습니다. 개인 목표(운동·감량·독서·태도)는 본인 화면에서만 보입니다.</div>` +
+    <div class="meta">완료·미팅·활동량·오늘 한 일 기록은 업무 기록이라 전원이 서로 볼 수 있습니다. 개인 목표(운동·감량·독서·태도)는 본인 화면에서만 보입니다.</div>` +
     (rows.length ? rows.map(r=>`<div class="rec" style="--mc:${memberColor(r.memberId)}">
       <div>${nameBadge(r.memberId)}<span class="badge">${esc(r.kind)}</span><span class="meta">${fmtDate(r.date)}</span></div>
-      <div style="font-weight:700">${esc(r.text)}</div></div>`).join("")
-      : `<div class="meta">아직 기록이 없습니다. 각자 완료·미팅·활동량을 기록하면 여기에 색상별로 모입니다.</div>`);
+      <div style="font-weight:700;white-space:pre-wrap">${esc(r.text)}</div></div>`).join("")
+      : `<div class="meta">아직 기록이 없습니다. 각자 완료·미팅·활동량·오늘 한 일을 기록하면 여기에 색상별로 모입니다.</div>`);
 }
 function renderToday(){
   if(ME===null){
@@ -414,6 +416,7 @@ function renderToday(){
     <div class="row"><input id="actMemo" placeholder="메모 (선택)"><input id="actDate" type="date" value="${today}" class="fixed" style="width:160px">
       <button class="fixed" onclick="addActivity()">기록</button></div>
     ${activityList(mine(S.activityRecords||[]))}
+    ${dailyNoteHtml(mine(S.dailyNotes||[]))}
     ${recentList("최근 완료", comp, "completions")}
     ${recentList("최근 미팅", meet, "meetings")}
     ${teamRecordsHtml("다른 멤버 기록 (서로 보기)", true)}`;
@@ -458,6 +461,37 @@ function activityList(rows){
     <div class="row" style="padding:4px 0"><span>${fmtDate(r.date)} · 총 ${actTotal(r)}통 (전화 ${num(r.calls)}·DM ${num(r.dm)}·연락처 ${num(r.contactCheck)}·완료 ${num(r.completions)}·답사 ${num(r.visits)}·미팅 ${num(r.meetings)})</span>
     <button class="small ghost fixed" onclick="editActivity(${num(r.id)})">수정</button>
     <button class="small ghost fixed" onclick="confirmDelete('activityRecords',${num(r.id)},'${fmtDate(r.date)} 활동량 ${actTotal(r)}통')">삭제</button></div>`).join("");
+}
+function dailyNoteHtml(rows){
+  const date = NOTE_DATE || todayStr();
+  const connected = Array.isArray(S.dailyNotes);
+  const cur = rows.find(r=>String(r.date).slice(0,10)===date);
+  const recent=[...rows].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,7);
+  return `<h2 style="margin-top:18px">오늘 한 일</h2>
+    ${connected?"":'<div class="notice"><b>저장 연결 업데이트 중입니다.</b> 오늘 한 일 저장은 연동 코드 재배포 후부터 됩니다.</div>'}
+    <div class="meta">수치 말고 오늘 한 일을 자유롭게 적어 주세요. 저장하면 팀 전체 기록에 색상과 함께 서로 보입니다. 날짜를 바꾸면 지난 날짜 기록도 볼 수 있습니다.</div>
+    <div class="row" style="margin:8px 0"><input id="noteDate" type="date" value="${date}" class="fixed" style="width:170px" onchange="NOTE_DATE=this.value;render()">
+      <span class="meta">${cur?"이미 저장된 기록이 있습니다. 고쳐서 다시 저장하면 수정됩니다.":"이 날짜 기록이 아직 없습니다."}</span></div>
+    <textarea id="noteContent" rows="4" placeholder="예: 오전 삼성동 소유주 통화, 오후 답사 2곳, IM 초안 작성">${esc(cur?cur.content||"":"")}</textarea>
+    <div class="row" style="margin-top:8px"><button class="fixed" onclick="saveDailyNote()">${cur?"수정 저장":"저장"}</button></div>
+    ${recent.length?`<label>내 최근 오늘 한 일</label>`+recent.map(r=>`
+      <div class="rec" style="--mc:${memberColor(ME)}">
+        <div><span class="meta">${fmtDate(r.date)}</span></div>
+        <div style="font-weight:700;white-space:pre-wrap">${esc(r.content||"")}</div>
+        <div class="row" style="margin-top:6px">
+          <button class="small ghost fixed" onclick="NOTE_DATE='${String(r.date).slice(0,10)}';render()">수정</button>
+          <button class="small ghost fixed" onclick="confirmDelete('dailyNotes',${num(r.id)},'${fmtDate(r.date)} 오늘 한 일')">삭제</button>
+        </div></div>`).join(""):""}`;
+}
+function saveDailyNote(){
+  const date=$("noteDate").value||todayStr();
+  const content=$("noteContent").value.trim();
+  if(!content){ alert("오늘 한 일을 적어 주세요."); return; }
+  const cur=(S.dailyNotes||[]).find(r=>num(r.memberId)===ME && String(r.date).slice(0,10)===date);
+  const updatedAt=todayStr();
+  NOTE_DATE=date;
+  if(cur) act(()=>post("update",{table:"dailyNotes",id:num(cur.id),fields:{content,updatedAt}}));
+  else act(()=>post("append",{table:"dailyNotes",row:{memberId:ME,memberName:memberName(ME),date,content,updatedAt}}));
 }
 function actInputVals(prefix){
   const v={}; Object.keys(ACT_W).forEach(k=>v[k]=num($(prefix+k).value)); return v;
