@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>하루한장 키즈신문</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:#fdf6e3; color:#222; font-size:20px; line-height:1.65; }
+  .wrap { max-width:860px; margin:0 auto; padding:16px 16px 60px; }
+  .masthead { background:linear-gradient(90deg,#f5a623,#f7c948); border-radius:18px; padding:18px 20px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+  .masthead .small { font-size:15px; font-weight:700; color:#7a4d00; }
+  .masthead h1 { margin:4px 0; font-size:44px; letter-spacing:-1px; color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.15); }
+  .meta { display:flex; justify-content:space-between; font-size:16px; font-weight:700; color:#8a6d00; margin:12px 4px; flex-wrap:wrap; gap:6px; }
+  .card { background:#fff; border-radius:18px; padding:22px; margin:16px 0; box-shadow:0 3px 12px rgba(0,0,0,.08); }
+  .category { display:inline-block; background:#2e9e5b; color:#fff; font-weight:800; font-size:16px; padding:4px 14px; border-radius:999px; }
+  h2.headline { font-size:36px; line-height:1.3; margin:12px 0 6px; letter-spacing:-.5px; }
+  .sub { font-size:21px; color:#555; margin:0 0 16px; font-weight:600; }
+  .illust { border-radius:16px; min-height:200px; display:flex; align-items:center; justify-content:center; font-size:110px; padding:24px; text-align:center; }
+  .wordbox { background:#eaf7ee; border:3px dashed #2e9e5b; border-radius:16px; padding:16px 18px; margin:18px 0; }
+  .wordbox .label { font-size:15px; font-weight:800; color:#2e9e5b; }
+  .wordbox .term { font-size:34px; font-weight:900; }
+  .body p { margin:0 0 16px; }
+  .source { font-size:15px; color:#777; }
+  .source a { color:#1a6fd4; }
+  h3.section { font-size:28px; margin:0 0 14px; }
+  .short { border-left:8px solid #f5a623; padding:4px 0 4px 16px; margin:18px 0; }
+  .short b { font-size:22px; }
+  .short p { margin:6px 0; }
+  .playhead { text-align:center; background:linear-gradient(90deg,#7b5ea7,#b388ff); color:#fff; border-radius:18px; padding:16px; font-size:30px; font-weight:900; margin:28px 0 4px; }
+  .mindbtns { display:flex; flex-wrap:wrap; gap:10px; }
+  .mindbtns button { font-size:22px; font-weight:800; padding:14px 20px; border-radius:999px; border:3px solid #f0c040; background:#fff8e1; cursor:pointer; min-height:56px; }
+  .mindbtns button.on { background:#f5a623; color:#fff; border-color:#f5a623; }
+  textarea, input[type=text] { width:100%; font-size:22px; padding:14px; border:3px solid #ddd; border-radius:14px; font-family:inherit; }
+  textarea { min-height:120px; resize:vertical; }
+  .saved { font-size:15px; color:#2e9e5b; font-weight:700; min-height:22px; }
+  .grid { display:grid; gap:6px; justify-content:center; margin:16px 0; }
+  .cell { width:64px; height:64px; }
+  .cell input { width:100%; height:100%; text-align:center; font-size:30px; font-weight:800; border:3px solid #999; border-radius:10px; padding:0; }
+  .cell.block { background:#333; border-radius:10px; }
+  .cell input.good { border-color:#2e9e5b; background:#eaf7ee; }
+  .cell input.bad { border-color:#e05252; background:#fdecec; }
+  .clues { font-size:19px; }
+  .clues li { margin-bottom:8px; }
+  .bigbtn { font-size:22px; font-weight:900; padding:16px 28px; border:none; border-radius:999px; background:#2e9e5b; color:#fff; cursor:pointer; min-height:60px; }
+  .bigbtn:active { transform:scale(.97); }
+  .chain { font-size:26px; font-weight:800; word-break:keep-all; line-height:1.8; }
+  .chainrow { display:flex; gap:10px; margin-top:12px; }
+  .chainrow input { flex:1; }
+  canvas#draw { width:100%; height:340px; background:#fff; border:3px dashed #bbb; border-radius:16px; touch-action:none; display:block; }
+  .colors { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; align-items:center; }
+  .colors button { width:52px; height:52px; border-radius:50%; border:4px solid #fff; box-shadow:0 0 0 2px #ccc; cursor:pointer; }
+  .colors button.on { box-shadow:0 0 0 4px #222; }
+  .readbtn { width:100%; font-size:26px; font-weight:900; padding:20px; border:none; border-radius:18px; background:#f5a623; color:#fff; cursor:pointer; }
+  .readbtn.done { background:#2e9e5b; }
+  .streak { text-align:center; font-size:20px; font-weight:800; color:#b97b00; margin-top:12px; }
+  .loading { text-align:center; padding:80px 20px; font-size:26px; font-weight:800; }
+  footer { text-align:center; color:#999; font-size:15px; margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="loading">🐣 오늘의 신문을 펼치는 중…</div></div>
+<script>
+(function(){
+  var app = document.getElementById('app');
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  fetch('issue.json?t=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(function(){ app.innerHTML = '<div class="loading">신문을 불러오지 못했어요.<br>잠시 뒤 다시 열어 봐요 🐣</div>'; });
+
+  function render(issue){
+    var key = 'kidsnews:' + issue.date;
+    var state = {};
+    try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e){ state = {}; }
+    function save(){ try { localStorage.setItem(key, JSON.stringify(state)); } catch(e){} }
+    var d = new Date(issue.date + 'T00:00:00');
+    var days = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+    var dateText = d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + days[d.getDay()];
+
+    var html = '';
+    html += '<div class="masthead"><div class="small">세상 이야기가 궁금한 병아리들의 놀이터</div><h1>🐣 하루한장 키즈신문</h1></div>';
+    html += '<div class="meta"><span>NO.' + esc(issue.issueNo) + ' ' + esc(issue.category) + '</span><span>' + esc(dateText) + '</span></div>';
+
+    html += '<div class="card"><span class="category">' + esc(issue.category) + '</span>';
+    html += '<h2 class="headline">' + esc(issue.headline) + '</h2>';
+    html += '<p class="sub">' + esc(issue.subHeadline) + '</p>';
+    html += '<div class="illust" style="background:' + esc(issue.gradient || '#ffe9a8') + '">' + esc(issue.emoji || '🐣') + '</div>';
+    html += '<div class="wordbox"><div class="label">🥚 오늘의 단어</div><div class="term">' + esc(issue.word.term) + '</div><div>' + esc(issue.word.meaning) + '</div><div style="color:#555">' + esc(issue.word.example) + '</div></div>';
+    html += '<div class="body">' + issue.body.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+    if (issue.source) html += '<p class="source">기사 출처: <a href="' + esc(issue.source.url) + '" target="_blank" rel="noopener">' + esc(issue.source.name) + '</a></p>';
+    html += '</div>';
+
+    html += '<div class="card"><h3 class="section">🗞️ 짧은 소식</h3>';
+    (issue.shortNews || []).forEach(function(n){
+      html += '<div class="short"><b>' + esc(n.title) + '</b><p>' + esc(n.text) + '</p>';
+      if (n.sourceUrl) html += '<p class="source">출처: <a href="' + esc(n.sourceUrl) + '" target="_blank" rel="noopener">' + esc(n.sourceName || '원문 보기') + '</a></p>';
+      html += '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="playhead">🎈 뒷면 놀이터</div>';
+
+    // 마음 단어
+    var minds = ['기뻐요 😊','신나요 🤩','차분해요 😌','초조해요 😟','속상해요 😢','궁금해요 🤔'];
+    html += '<div class="card"><h3 class="section">💛 지금 너의 마음은 어때?</h3><div class="mindbtns" id="minds">';
+    minds.forEach(function(m){ html += '<button data-m="' + esc(m) + '"' + (state.mind===m?' class="on"':'') + '>' + esc(m) + '</button>'; });
+    html += '</div><p class="saved" id="mindSaved">' + (state.mind ? '오늘의 마음: ' + esc(state.mind) : '') + '</p></div>';
+
+    // 생각 쓰기
+    html += '<div class="card"><h3 class="section">✏️ 내 생각 쓰기</h3><p><b>' + esc(issue.thinkQuestion) + '</b></p>';
+    html += '<textarea id="think" placeholder="여기에 내 생각을 써 봐요">' + esc(state.think || '') + '</textarea><p class="saved" id="thinkSaved"></p></div>';
+
+    // 가로세로 퍼즐
+    var grid = (issue.puzzle && issue.puzzle.grid) || [];
+    var cols = grid.length ? grid[0].length : 0;
+    html += '<div class="card"><h3 class="section">🧩 가로세로 낱말 퍼즐</h3>';
+    html += '<div class="grid" style="grid-template-columns:repeat(' + cols + ',64px)">';
+    grid.forEach(function(row, r){
+      row.split('').forEach(function(ch, c){
+        if (ch === '#') html += '<div class="cell block"></div>';
+        else {
+          var v = (state.puzzle && state.puzzle[r+','+c]) || '';
+          html += '<div class="cell"><input maxlength="1" data-r="' + r + '" data-c="' + c + '" value="' + esc(v) + '"></div>';
+        }
+      });
+    });
+    html += '</div><div class="clues"><b>가로 퍼즐</b><ol>';
+    ((issue.puzzle && issue.puzzle.across) || []).forEach(function(q){ html += '<li value="' + esc(q.no) + '">' + esc(q.clue) + '</li>'; });
+    html += '</ol><b>세로 퍼즐</b><ol>';
+    ((issue.puzzle && issue.puzzle.down) || []).forEach(function(q){ html += '<li value="' + esc(q.no) + '">' + esc(q.clue) + '</li>'; });
+    html += '</ol></div><button class="bigbtn" id="checkPuzzle">정답 확인하기 ✔</button> <span class="saved" id="puzzleMsg"></span></div>';
+
+    // 끝말잇기
+    var chain = state.chain && state.chain.length ? state.chain : [issue.wordChainStart || issue.word.term];
+    html += '<div class="card"><h3 class="section">🔗 끝말잇기 해보자</h3><div class="chain" id="chain">' + chain.map(esc).join(' → ') + '</div>';
+    html += '<div class="chainrow"><input type="text" id="chainInput" placeholder="다음 낱말을 써 봐요"><button class="bigbtn" id="chainBtn">잇기</button></div><p class="saved" id="chainMsg"></p></div>';
+
+    // 그림 그리기
+    html += '<div class="card"><h3 class="section">🎨 오늘 기사 그림 그리기</h3><canvas id="draw" width="800" height="340"></canvas>';
+    html += '<div class="colors" id="colors"></div>';
+    html += '<button class="bigbtn" id="clearDraw" style="background:#e05252">지우기</button> <span class="saved" id="drawSaved"></span></div>';
+
+    // 다 읽었어요
+    html += '<div class="card"><button class="readbtn' + (state.read?' done':'') + '" id="readBtn">' + (state.read ? '⭐ 오늘 신문 다 읽었어요!' : '다 읽었으면 눌러 봐요 ⭐') + '</button><div class="streak" id="streak"></div></div>';
+    html += '<footer>하루한장 키즈신문 · 매일 아침 새 신문이 와요 🐣</footer>';
+
+    app.innerHTML = html;
+
+    function streakText(){
+      var n = 0, cur = new Date(issue.date + 'T00:00:00');
+      for (var i=0;i<365;i++){
+        var k = 'kidsnews:' + cur.toISOString().slice(0,10);
+        var s = null; try { s = JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){}
+        if (s && s.read) { n++; cur.setDate(cur.getDate()-1); }
+        else if (i===0) { cur.setDate(cur.getDate()-1); }
+        else break;
+      }
+      return n > 0 ? '🔥 ' + n + '일 연속으로 읽고 있어요!' : '';
+    }
+    document.getElementById('streak').textContent = streakText();
+
+    document.getElementById('minds').addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      state.mind = b.dataset.m; save();
+      Array.prototype.forEach.call(this.children, function(x){ x.classList.toggle('on', x===b); });
+      document.getElementById('mindSaved').textContent = '오늘의 마음: ' + state.mind;
+    });
+
+    var think = document.getElementById('think');
+    think.addEventListener('input', function(){
+      state.think = think.value; save();
+      document.getElementById('thinkSaved').textContent = '저장했어요 ✔';
+    });
+
+    app.querySelectorAll('.cell input').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        state.puzzle = state.puzzle || {};
+        state.puzzle[inp.dataset.r + ',' + inp.dataset.c] = inp.value.trim();
+        inp.classList.remove('good','bad'); save();
+      });
+    });
+    document.getElementById('checkPuzzle').addEventListener('click', function(){
+      var ok = 0, total = 0;
+      app.querySelectorAll('.cell input').forEach(function(inp){
+        total++;
+        var ans = grid[+inp.dataset.r][+inp.dataset.c];
+        var good = inp.value.trim() === ans;
+        inp.classList.toggle('good', good); inp.classList.toggle('bad', !good);
+        if (good) ok++;
+      });
+      document.getElementById('puzzleMsg').textContent = ok === total ? '🎉 전부 맞혔어요!' : ok + ' / ' + total + '개 맞혔어요. 조금만 더!';
+    });
+
+    function addChain(){
+      var inp = document.getElementById('chainInput');
+      var w = inp.value.trim(); if(!w) return;
+      var last = chain[chain.length-1];
+      var need = last.charAt(last.length-1);
+      var msg = document.getElementById('chainMsg');
+      if (w.charAt(0) !== need) { msg.textContent = '앗, "' + need + '"(으)로 시작하는 낱말이어야 해요!'; return; }
+      chain.push(w); state.chain = chain; save();
+      document.getElementById('chain').textContent = chain.join(' → ');
+      inp.value = ''; msg.textContent = '좋아요! 다음은 "' + w.charAt(w.length-1) + '"(으)로 시작해요.';
+    }
+    document.getElementById('chainBtn').addEventListener('click', addChain);
+    document.getElementById('chainInput').addEventListener('keydown', function(e){ if(e.key==='Enter') addChain(); });
+
+    // 그림
+    var canvas = document.getElementById('draw'), ctx = canvas.getContext('2d');
+    ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#222';
+    if (state.drawing) { var img = new Image(); img.onload = function(){ ctx.drawImage(img,0,0); }; img.src = state.drawing; }
+    var palette = ['#222222','#e05252','#f5a623','#2e9e5b','#1a6fd4','#7b5ea7','#ff7bac'];
+    var colorsEl = document.getElementById('colors');
+    palette.forEach(function(col, i){
+      var b = document.createElement('button');
+      b.style.background = col; if(i===0) b.className='on';
+      b.setAttribute('aria-label','색 고르기');
+      b.addEventListener('click', function(){
+        ctx.strokeStyle = col;
+        Array.prototype.forEach.call(colorsEl.children, function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+      });
+      colorsEl.appendChild(b);
+    });
+    var drawing = false, lastPt = null;
+    function pt(e){
+      var r = canvas.getBoundingClientRect();
+      return { x:(e.clientX-r.left) * canvas.width / r.width, y:(e.clientY-r.top) * canvas.height / r.height };
+    }
+    canvas.addEventListener('pointerdown', function(e){ drawing = true; lastPt = pt(e); canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', function(e){
+      if(!drawing) return;
+      var p = pt(e);
+      ctx.beginPath(); ctx.moveTo(lastPt.x, lastPt.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      lastPt = p;
+    });
+    function endDraw(){
+      if(!drawing) return; drawing = false;
+      try { state.drawing = canvas.toDataURL('image/png'); save(); document.getElementById('drawSaved').textContent = '그림 저장했어요 ✔'; } catch(e){}
+    }
+    canvas.addEventListener('pointerup', endDraw);
+    canvas.addEventListener('pointercancel', endDraw);
+    document.getElementById('clearDraw').addEventListener('click', function(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      delete state.drawing; save();
+      document.getElementById('drawSaved').textContent = '';
+    });
+
+    document.getElementById('readBtn').addEventListener('click', function(){
+      state.read = !state.read; save();
+      this.classList.toggle('done', !!state.read);
+      this.textContent = state.read ? '⭐ 오늘 신문 다 읽었어요!' : '다 읽었으면 눌러 봐요 ⭐';
+      document.getElementById('streak').textContent = streakText();
+    });
+  }
+})();
+</script>
+</body>
+</html>
