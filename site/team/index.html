@@ -325,7 +325,13 @@ function renderToday(){
     $("today").innerHTML = `<h2>팀 전체 현황</h2>
       <div class="meta">개인 목표(운동·감량·독서·태도)는 전체 화면에서 숨겨집니다. 본인 이름을 누르면 본인 화면에서만 보입니다.</div>
       ${trendHtml(comp)}
-      ${dmHtml(S.dmRecords||[])}
+      <h2 style="margin-top:18px">멤버별 오늘 총 통화</h2>
+      <table><tr><th>이름</th><th>오늘 총 통화</th><th>30통 기준</th><th>이번 주</th></tr>
+      ${S.members.map(m=>{const rows=(S.activityRecords||[]).filter(r=>num(r.memberId)===num(m.id));
+        const t=rows.filter(r=>String(r.date).slice(0,10)===todayStr()).reduce((a,r)=>a+actTotal(r),0);
+        const w=rows.filter(r=>String(r.date).slice(0,10)>=weekStart()).reduce((a,r)=>a+actTotal(r),0);
+        return `<tr><td>${esc(m.name)}</td><td><b>${t}통</b></td><td>${t>=30?"달성":"부족"}</td><td>${w}통</td></tr>`;}).join("")}
+      </table>${actGuide()}
       <h2 style="margin-top:18px">팀원별 완료 기준</h2>${memberStandardsHtml()}`;
     return;
   }
@@ -362,12 +368,15 @@ function renderToday(){
     <label>미팅 기록하기</label>
     <div class="row"><input id="meetTitle" placeholder="미팅한 고객·물건명"><input id="meetDate" type="date" value="${today}" class="fixed" style="width:160px">
       <button class="fixed" onclick="addRecord('meetings','meetTitle','meetDate')">기록</button></div>
-    ${dmHtml(mine(S.dmRecords||[]))}
-    <label>DM 발송 기록하기</label>
-    <div class="row"><input id="dmCount" type="number" min="1" placeholder="발송 건수" class="fixed" style="width:120px">
-      <input id="dmMemo" placeholder="메모 (선택)"><input id="dmDate" type="date" value="${today}" class="fixed" style="width:160px">
-      <button class="fixed" onclick="addDm()">기록</button></div>
-    ${dmList(mine(S.dmRecords||[]))}
+    ${activityHtml(mine(S.activityRecords||[]))}
+    <label>오늘 활동량 입력</label>
+    <div class="grid">
+      ${Object.keys(ACT_W).map(k=>`<label style="margin:0">${ACT_LABEL[k]} (${ACT_W[k]}통)<input id="act${k}" type="number" min="0" value="0" oninput="calcActPreview()"></label>`).join("")}
+    </div>
+    <div id="actPreview" style="font-weight:900;font-size:18px;margin:8px 0">환산 총 통화 0통 · 30통까지 30통 부족</div>
+    <div class="row"><input id="actMemo" placeholder="메모 (선택)"><input id="actDate" type="date" value="${today}" class="fixed" style="width:160px">
+      <button class="fixed" onclick="addActivity()">기록</button></div>
+    ${activityList(mine(S.activityRecords||[]))}
     ${recentList("최근 완료", comp, "completions")}
     ${recentList("최근 미팅", meet, "meetings")}`;
 }
@@ -377,6 +386,63 @@ function recentList(label, rows, table){
   return `<label>${label}</label>` + recent.map(r=>`
     <div class="row" style="padding:4px 0"><span>${fmtDate(r.date)} · ${esc(r.title)}</span>
     <button class="small ghost fixed" onclick="confirmDelete('${table}',${num(r.id)},'${esc(String(r.title||"").replace(/'/g,""))}')">삭제</button></div>`).join("");
+}
+const ACT_W={calls:1,dm:2,contactCheck:5,completions:5,visits:5,meetings:15};
+const ACT_LABEL={calls:"전화",dm:"DM",contactCheck:"연락처 확인",completions:"완료",visits:"답사",meetings:"미팅"};
+function actTotal(r){ return Object.keys(ACT_W).reduce((a,k)=>a+num(r[k])*ACT_W[k],0); }
+function actGuide(){ return `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--teal)">환산표 · 보고 순서 보기</summary>
+  <div class="meta">전화 1건=1통 · DM 1건=2통 · 연락처 확인 1건=5통 · 완료 1건=5통 · 답사 1건=5통 · 미팅 1건=15통</div>
+  <div class="meta">보고 순서: 통화 → 미팅 → 답사 → 완료진행 → 연락처 확인 → 매수진행상황 → 특이사항 → 완료</div>
+  <div class="meta">회사 최소기준: 하루 총통 30통</div></details>`; }
+function activityHtml(rows){
+  const today=todayStr();
+  const sumFrom=from=>rows.filter(r=>String(r.date).slice(0,10)>=from).reduce((a,r)=>a+actTotal(r),0);
+  const todayTotal=rows.filter(r=>String(r.date).slice(0,10)===today).reduce((a,r)=>a+actTotal(r),0);
+  const weekRows=rows.filter(r=>String(r.date).slice(0,10)>=weekStart());
+  const monthRows=rows.filter(r=>String(r.date).slice(0,10)>=monthStart());
+  const avg=rs=>rs.length?Math.round(rs.reduce((a,r)=>a+actTotal(r),0)/new Set(rs.map(r=>String(r.date).slice(0,10))).size):0;
+  const dmFrom=from=>rows.filter(r=>String(r.date).slice(0,10)>=from).reduce((a,r)=>a+num(r.dm),0);
+  const dmToday=rows.filter(r=>String(r.date).slice(0,10)===today).reduce((a,r)=>a+num(r.dm),0);
+  return `<h2 style="margin-top:18px">오늘 활동량 · 총 통화 환산</h2>
+    <div class="metric ${todayTotal>=30?"good":"bad"}" style="text-align:center;padding:14px">
+      <div>오늘 총 통화</div><div class="n" style="font-size:40px">${todayTotal}통</div>
+      <div>${todayTotal>=30?"최소기준 30통 달성":"최소기준 30통까지 "+(30-todayTotal)+"통 부족"}</div></div>
+    <div class="grid">
+      <div class="metric"><div>이번 주 합계</div><div class="n">${sumFrom(weekStart())}통</div><div>일평균 ${avg(weekRows)}통</div></div>
+      <div class="metric"><div>이번 달 합계</div><div class="n">${sumFrom(monthStart())}통</div><div>일평균 ${avg(monthRows)}통</div></div>
+      <div class="metric"><div>DM 오늘/주/월</div><div class="n">${dmToday}/${dmFrom(weekStart())}/${dmFrom(monthStart())}건</div></div>
+    </div>${actGuide()}`;
+}
+function activityList(rows){
+  const recent=[...rows].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,7);
+  if(!recent.length) return "";
+  return `<label>최근 활동량 기록</label>`+recent.map(r=>`
+    <div class="row" style="padding:4px 0"><span>${fmtDate(r.date)} · 총 ${actTotal(r)}통 (전화 ${num(r.calls)}·DM ${num(r.dm)}·연락처 ${num(r.contactCheck)}·완료 ${num(r.completions)}·답사 ${num(r.visits)}·미팅 ${num(r.meetings)})</span>
+    <button class="small ghost fixed" onclick="editActivity(${num(r.id)})">수정</button>
+    <button class="small ghost fixed" onclick="confirmDelete('activityRecords',${num(r.id)},'${fmtDate(r.date)} 활동량 ${actTotal(r)}통')">삭제</button></div>`).join("");
+}
+function actInputVals(prefix){
+  const v={}; Object.keys(ACT_W).forEach(k=>v[k]=num($(prefix+k).value)); return v;
+}
+function calcActPreview(){
+  const v=actInputVals("act"); const total=Object.keys(ACT_W).reduce((a,k)=>a+v[k]*ACT_W[k],0);
+  $("actPreview").textContent="환산 총 통화 "+total+"통"+(total>=30?" · 30통 달성":" · 30통까지 "+(30-total)+"통 부족");
+  $("actPreview").style.color=total>=30?"var(--teal)":"#c0392b";
+}
+function addActivity(){
+  const v=actInputVals("act"); const date=$("actDate").value||todayStr();
+  const total=Object.keys(ACT_W).reduce((a,k)=>a+v[k]*ACT_W[k],0);
+  if(!total){ alert("활동 건수를 하나 이상 입력해 주세요."); return; }
+  act(()=>post("append",{table:"activityRecords",row:{memberId:ME,memberName:memberName(ME),date,...v,totalCalls:total,memo:$("actMemo").value.trim()}}));
+}
+function editActivity(id){
+  const r=(S.activityRecords||[]).find(x=>num(x.id)===id); if(!r) return;
+  const fields={};
+  for(const k of Object.keys(ACT_W)){
+    const v=prompt(ACT_LABEL[k]+" 건수", num(r[k])); if(v===null) return; fields[k]=num(v);
+  }
+  fields.totalCalls=Object.keys(ACT_W).reduce((a,k)=>a+fields[k]*ACT_W[k],0);
+  act(()=>post("update",{table:"activityRecords",id,fields}));
 }
 function dmSum(rows, from){ return rows.filter(r=>String(r.date).slice(0,10)>=from).reduce((a,r)=>a+num(r.count),0); }
 function dmHtml(rows){
