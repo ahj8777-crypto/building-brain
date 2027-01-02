@@ -47,11 +47,12 @@ def build(spec):
     y26 = yrs.get("2026", [0, None])
     au = round(p * 10000 / A) if A else 0
     kpi = [[eok(p), "거래금액"], [man(u), "대지 평당"], [f"{L}평", "대지"], [f"{yr}년" if yr else zone, "준공" if yr else "용도지역"]]
-    ov = [["위치", spec["addr"]], ["건물명", case["n"]], ["용도지역", zone + ("지역" if not zone.endswith("지역") else "")], ["건물 용도", deal["주용도"]]]
+    ov = [["위치", spec["addr"]], ["건물명", spec.get("building_name", case["n"])], ["용도지역", zone + ("지역" if not zone.endswith("지역") else "")], ["건물 용도", deal["주용도"]]]
     if d["floors"]:
         ov.append(["규모", f"지상 {d['floors']}층 (건축물대장)"])
     if yr:
         ov.append(["준공", f"{yr}년 ({2026 - int(yr) + 1}년차)" if int(yr) < 2026 else "2026년 (신축)"])
+    ov += spec.get("overview_extra", [])
     ov += [["대지면적", f"{L}평 ({L * PY:,.1f}㎡)"], ["연면적", f"{A:,.1f}평 ({A * PY:,.1f}㎡)"], ["거래금액", f"{eok(p)} 원"],
            ["대지 평당가", f"{man(u)} 원"], ["연면적 평당가", f"{man(au)} 원"], ["계약일", f"{deal['계약'][:4]}년 {int(deal['계약'][5:])}월 {deal['계약일']}일 · {deal['거래유형']}"]]
     blocks = [{"t": "text", "h": spec["t1"]["h"], "html": spec["t1"]["html"]},
@@ -95,7 +96,7 @@ def build(spec):
     blocks.append({"t": "tips", "h": "이 거래에서 배울 점", "items": spec["tips"]})
     post = {k: spec[k] for k in ("slug", "date", "eyebrow", "addr", "title", "sub", "summary", "tags", "points", "take", "faq")}
     post.update({"ym": deal["계약"].replace(".", ""), "lat": d["lat"], "lng": d["lng"], "kpi": kpi, "overview": ov, "blocks": blocks,
-                 "sources": "국토교통부 실거래가 공개시스템(상업·업무용 매매, 2026년 12월 수집), 건축물대장, 서울특별시 도시계획 조례, 빌딩브레인 매매사례 조사"})
+                 "sources": "국토교통부 실거래가 공개시스템(상업·업무용 매매, 2026년 12월 수집), 건축물대장, 서울특별시 도시계획 조례, 빌딩브레인 매매사례 조사" + (", " + spec["sources_extra"] if spec.get("sources_extra") else "")})
     if spec.get("photo"):
         post["photo"] = spec["photo"]
     return post
