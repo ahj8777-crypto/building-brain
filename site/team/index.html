@@ -86,9 +86,9 @@ th{color:var(--muted)}td:first-child,th:first-child{text-align:left;font-weight:
       </div>
     </details>
   <div id="setup" class="notice hidden">
-    <b>아직 구글 시트와 연결되지 않았습니다.</b><br>
-    Apps Script 웹앱 배포 후 받은 주소를 아래에 한 번만 넣어 주세요. 팀 PIN도 함께 입력하면 이 기기에 저장됩니다.
-    <label>웹앱 주소</label><input id="apiInput" placeholder="https://script.google.com/macros/s/…/exec">
+    <b id="setupTitle">아직 구글 시트와 연결되지 않았습니다.</b><br>
+    <span id="setupDesc">Apps Script 웹앱 배포 후 받은 주소를 아래에 한 번만 넣어 주세요. 팀 PIN도 함께 입력하면 이 기기에 저장됩니다.</span>
+    <div id="apiRow"><label>웹앱 주소</label><input id="apiInput" placeholder="https://script.google.com/macros/s/…/exec"></div>
     <label>팀 PIN</label><input id="pinInput" inputmode="numeric" placeholder="팀만 아는 숫자">
     <div style="margin-top:10px"><button onclick="saveSetup()">연결하기</button></div>
   </div>
@@ -104,12 +104,17 @@ th{color:var(--muted)}td:first-child,th:first-child{text-align:left;font-weight:
 </main>
 <script>
 // 배포 후 웹앱 주소를 여기에 고정할 수도 있습니다. 비워 두면 첫 접속 때 입력받아 기기에 저장합니다.
-const DEFAULT_API = "";
+const DEFAULT_API = "https://script.google.com/macros/s/AKfycbxM5x7RblSseiyrBaEW207eAjrkn5NPuklNUCTvmVrgVOoy_7OtWJ86Zw1KQjq9TBYG/exec";
 const qs = new URLSearchParams(location.search);
 if (qs.get("api")) localStorage.setItem("teamApi", qs.get("api"));
 let API = qs.get("api") || localStorage.getItem("teamApi") || DEFAULT_API;
 let PIN = localStorage.getItem("teamPin") || "";
 let BOSS_PIN = localStorage.getItem("teamBossPin") || "";
+if(DEFAULT_API){
+  document.getElementById("apiRow").classList.add("hidden");
+  document.getElementById("setupTitle").textContent = "팀 PIN을 입력해 주세요.";
+  document.getElementById("setupDesc").textContent = "팀 PIN을 한 번 입력하면 이 기기에 저장되고, 다음부터는 바로 열립니다.";
+}
 let S = null, ME = undefined; // ME: memberId, null=전체, undefined=아직 선택 전
 
 const $ = id => document.getElementById(id);
@@ -131,7 +136,7 @@ function fmtMoney(manwon){ // 입력 단위: 만원
 }
 
 function saveSetup(){
-  API = $("apiInput").value.trim(); PIN = $("pinInput").value.trim();
+  API = $("apiInput").value.trim() || DEFAULT_API; PIN = $("pinInput").value.trim();
   if(!API){ alert("웹앱 주소를 넣어 주세요."); return; }
   localStorage.setItem("teamApi", API); localStorage.setItem("teamPin", PIN);
   load();
@@ -152,7 +157,7 @@ async function load(){
     $("loadedAt").textContent = new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}) + " 기준";
     render();
   }catch(e){
-    showErr("데이터를 불러오지 못했습니다. 웹앱 주소와 팀 PIN을 확인해 주세요. (" + e.message + ")");
+    showErr(PIN ? "데이터를 불러오지 못했습니다. 팀 PIN을 확인해 주세요. (" + e.message + ")" : "");
     $("setup").classList.remove("hidden");
     $("apiInput").value = API; $("pinInput").value = PIN;
   }
